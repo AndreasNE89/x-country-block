@@ -2,7 +2,7 @@
 
 Tamis (formerly X Country Block) is written in TypeScript and bundled with
 esbuild. This document explains how to rebuild the Firefox add-on submitted
-to AMO from the source archive `x-country-block-0.2.0-source.zip`.
+to AMO from the source archive `x-country-block-0.3.0-source.zip`.
 
 ## Requirements
 
@@ -43,13 +43,13 @@ npm --version
    This runs `node scripts/build.mjs --firefox --prod` and writes:
 
    - `dist-firefox/`, the unpacked add-on
-   - `release/x-country-block-0.2.0-firefox.zip`, the file uploaded to AMO
+   - `release/x-country-block-0.3.0-firefox.zip`, the file uploaded to AMO
 
 5. Compare with the submitted file. With the same Node.js version the zip is
    byte-for-byte identical:
 
    ```bash
-   sha256sum release/x-country-block-0.2.0-firefox.zip
+   sha256sum release/x-country-block-0.3.0-firefox.zip
    ```
 
    The compressed bytes come from the zlib bundled with Node.js, so another
@@ -57,7 +57,7 @@ npm --version
    In that case compare the contents instead:
 
    ```bash
-   mkdir submitted && cd submitted && unzip ../x-country-block-0.2.0-firefox.zip && cd ..
+   mkdir submitted && cd submitted && unzip ../x-country-block-0.3.0-firefox.zip && cd ..
    diff -r submitted dist-firefox
    ```
 

@@ -92,7 +92,7 @@ Dashboard: item `gbealimmmdpllngehcjmgaifdmodijhm`.
 
 ### Package
 
-`release/x-country-block-0.2.0-chrome.zip`, built by `npm run build:prod`.
+`release/x-country-block-0.3.0-chrome.zip`, built by `npm run build:prod`.
 `manifest.json` is at the zip root.
 
 ### Store listing tab
@@ -177,9 +177,9 @@ slug stays).
 
 ### Files
 
-- Add-on: `release/x-country-block-0.2.0-firefox.zip`, built by
+- Add-on: `release/x-country-block-0.3.0-firefox.zip`, built by
   `npm run build:firefox:prod`.
-- Source code: `release/x-country-block-0.2.0-source.zip`, built by
+- Source code: `release/x-country-block-0.3.0-source.zip`, built by
   `npm run source:zip`. Rebuild steps are in `BUILD.md`.
 
 ### Listing fields
@@ -225,31 +225,21 @@ Feedback: after a week and 5 days on which the filter acted, the popup shows a o
 **Release notes** (the version's "What's new" field)
 
 ```
-X Country Block is now Tamis: same add-on, new name and icon. Your picks and your Focus mode purchase carry over.
+Focus mode purchases are now confirmed with Stripe before Focus mode unlocks. If you already bought it, you keep it.
 
 New
-• Redesigned popup, in light and dark.
-• Filtering switch: pause without losing your picks.
-• Always show the accounts you choose. Your own posts are never hidden.
-• Highlight mode now says why a post matched, with a one-tap "Always show".
-• Search understands other names and ignores accents ("usa", "uk", "turkiye", "latam", "farsi").
-• 20 regions, including Latin America & Caribbean, Middle East and the European Union.
-• Focus mode: an explanation card, a trial countdown, and "Already bought? Restore".
-• If Firefox has not given Tamis access to x.com, or a tab needs a reload, the popup says so and offers a button.
+• "Already bought? Restore Focus mode" takes the purchase code shown on the thank-you page after checkout and unlocks Focus mode on another device (up to 3).
+• After you have used Tamis for a while, the popup asks once whether you would rate it, with a link to tell us what is off instead.
+• An optional short survey opens if you uninstall.
 
-Better
-• Far fewer wrong matches from profile locations ("In the clouds" is no longer India).
-• Indonesian, Hebrew, Kurdish and Chinese posts can now be filtered.
-• Posts are filtered before they scroll into view, so the feed no longer jumps.
-• When a Focus mode trial ends, filtering pauses instead of turning your list around.
-• Lighter on memory and storage. Account data saved by older versions is cleared.
+Firefox: the purchase code is only sent after you allow it from the popup.
 ```
 
 ---
 
 ## Microsoft Edge Add-ons
 
-New listing. Upload the Chrome package: `release/x-country-block-0.2.0-chrome.zip`.
+New listing. Upload the Chrome package: `release/x-country-block-0.3.0-chrome.zip`.
 
 | Field | Value |
 |-------|-------|

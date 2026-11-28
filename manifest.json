@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Tamis: Country & Language Filter for X",
   "short_name": "Tamis",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Filter your X feed by country, region, or post language via X’s “Account based in” label. Hide, highlight, or show only your picks.",
   "minimum_chrome_version": "120",
   "permissions": ["storage"],

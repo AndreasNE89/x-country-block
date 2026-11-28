@@ -3,7 +3,21 @@
 All notable changes to Tamis (formerly X Country Block). Versions match
 `package.json` and both manifests; `npm run check-version` enforces this.
 
-## 0.2.0 - unreleased
+## 0.3.0 - 2026-11-28
+
+### Focus mode purchases are checked
+
+- A Focus mode purchase now unlocks only after the tamis-verify Worker
+  (`worker/`) confirms the Stripe Checkout Session: paid, the Focus mode
+  Payment Link, at most 3 devices per purchase. Before, the `?paid=1`
+  success URL alone unlocked it.
+- Stripe now returns buyers to `privacy.html?session_id={CHECKOUT_SESSION_ID}`;
+  the page shows the purchase code and passes it to the background script.
+- Restore purchase: "Already bought? Restore Focus mode" takes a pasted
+  purchase code and runs the same check.
+- Firefox: the purchase code is sent only after the optional
+  `financialAndPaymentInfo` data permission is granted from the popup.
+- Existing paid users keep Focus mode; nothing to redo.
 
 ### Rate card and feedback
 
@@ -16,6 +30,8 @@ All notable changes to Tamis (formerly X Country Block). Versions match
 - An optional uninstall survey at ext-feedback.andreas-nelvik-engebretsen.workers.dev,
   set with `runtime.setUninstallURL` on install, update and startup. It and
   the feedback page get only the extension name, version and UI language.
+
+## 0.2.0 - 2026-09-25
 
 ### Rebrand: X Country Block is now Tamis
 

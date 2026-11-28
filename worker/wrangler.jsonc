@@ -12,7 +12,7 @@
     // The Focus mode Payment Link id (Stripe dashboard > Payment links > the link, "plink_...").
     // Only Checkout Sessions created by this link unlock Focus mode. While this is still the
     // placeholder the Worker answers {"status":"retry"} to every request.
-    "PAYMENT_LINK_ID": "plink_REPLACE"
+    "PAYMENT_LINK_ID": "plink_1UBVaNCmWOMDloLNRzk3X1Ef"
   }
 
   // Secret (never in this file): wrangler secret put STRIPE_KEY

@@ -4,12 +4,11 @@ import {
   formatBadgeText,
   isBadgeMessage,
 } from "../shared/badge.ts";
-import {
-  isStripePaidMessage,
-  LEGACY_EXTPAY_KEYS,
-  shouldClearLegacyPayData,
-} from "../shared/license.ts";
-import { isStripeSuccessUrl } from "../shared/stripe.ts";
+import { LEGACY_EXTPAY_KEYS, shouldClearLegacyPayData } from "../shared/license.ts";
+import { hasPurchaseConsent } from "../shared/data-consent.ts";
+import { isVerifyMessage } from "../shared/verify.ts";
+import { createPurchaseVerifier } from "./verify-purchase.ts";
+import { createWinRecorder, initRateCard, setUninstallSurvey } from "./rate-card.ts";
 
 type SyncArea = { remove: (keys: string[]) => Promise<void> };
 
@@ -31,9 +30,12 @@ function paintBadgeColors(tabId?: number): void {
   }
 }
 
-async function markPaid(): Promise<void> {
-  await chrome.storage.local.set({ onlyShowPaid: true });
-}
+// Focus mode unlocks only when the tamis-verify Worker confirms the Checkout Session.
+// On Firefox nothing is sent until the user grants the data-collection permission in the popup.
+const verifyPurchase = createPurchaseVerifier({
+  storage: chrome.storage.local,
+  allowed: () => hasPurchaseConsent(chrome.permissions, __XCB_FIREFOX__),
+});
 
 // 0.1.x also stored a derived onlyShowUnlocked flag; parseSettings ignores it, so drop it.
 const LEGACY_LOCAL_KEYS = ["onlyShowUnlocked"];
@@ -55,22 +57,41 @@ async function clearLegacyPayData(): Promise<void> {
 
 paintBadgeColors();
 
+// Counts days the filter did something, for the once-only rate card (stays on this device).
+const recordWin = createWinRecorder({ storage: chrome.storage.local });
+
+function uiLanguage(): string | undefined {
+  try {
+    return chrome.i18n?.getUILanguage?.() ?? globalThis.navigator?.language;
+  } catch {
+    return undefined;
+  }
+}
+
 chrome.runtime.onInstalled.addListener((details) => {
   if (shouldClearLegacyPayData(details)) void clearLegacyPayData();
+  void initRateCard({ storage: chrome.storage.local }, details.reason);
+  setUninstallSurvey(chrome.runtime, uiLanguage());
 });
 
+try {
+  chrome.runtime.onStartup?.addListener(() => setUninstallSurvey(chrome.runtime, uiLanguage()));
+} catch {
+  // no onStartup in this browser
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (isStripePaidMessage(message)) {
-    const from = sender.url ?? sender.tab?.url;
-    if (from && !isStripeSuccessUrl(from)) return;
-    // Keep the tab open: the page shows the confirmation once this answers.
-    markPaid().then(
-      () => sendResponse({ ok: true }),
-      () => sendResponse({ ok: false }),
+  // From the thank-you page or the popup's Restore. The id proves nothing by itself: the
+  // Worker checks it with Stripe, so it does not matter which of our pages sent it.
+  if (isVerifyMessage(message)) {
+    verifyPurchase(message.sessionId).then(
+      (status) => sendResponse({ status }),
+      () => sendResponse({ status: "retry" }),
     );
     return true;
   }
   if (!isBadgeMessage(message)) return;
+  recordWin(message.count);
   const text = formatBadgeText(message.count);
   const tabId = sender.tab?.id;
   quietly(() => chrome.action.setBadgeText(tabId === undefined ? { text } : { text, tabId }));

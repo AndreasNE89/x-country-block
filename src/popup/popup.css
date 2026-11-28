@@ -312,6 +312,72 @@ body.is-paused .status-card {
   font-variant-numeric: tabular-nums;
 }
 
+/* Payment check: shown until a purchase is confirmed or the message is dismissed */
+
+.verify-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  font-size: 12px;
+}
+
+.verify-row p {
+  flex: 1;
+  margin: 0;
+}
+
+.verify-row .icon-btn {
+  margin: -4px -4px -4px 0;
+}
+
+/* Firefox "Confirm your purchase": the longer line stays next to ×, the button goes under it */
+.verify-row:has(#verify-confirm:not([hidden])) {
+  flex-wrap: wrap;
+}
+
+.verify-row:has(#verify-confirm:not([hidden])) p {
+  flex-basis: calc(100% - 40px);
+}
+
+#verify-confirm {
+  order: 1;
+}
+
+/* Rate card: once, after a week and five days of use; never next to an offer or a warning */
+
+.rate-card {
+  flex: none;
+  padding: 8px 10px 2px 11px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 12px;
+}
+
+.rate-card p {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+
+.rate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.rate-head h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 /* Focus mode card */
 
 .pro-card {
@@ -435,6 +501,17 @@ body.is-paused .status-card {
   margin-top: 6px;
   padding-top: 8px;
   border-top: 1px solid var(--border);
+}
+
+.restore label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.pro-card .restore .error,
+.pro-card .restore .help {
+  margin: 4px 0 0;
 }
 
 /* Highlight switch */
@@ -739,7 +816,8 @@ body.card-open .panel {
   gap: 6px;
 }
 
-#handle-input {
+#handle-input,
+#restore-input {
   flex: 1;
   min-width: 0;
   height: 24px;
@@ -750,12 +828,14 @@ body.card-open .panel {
   font-size: 12px;
 }
 
-#handle-input::placeholder {
+#handle-input::placeholder,
+#restore-input::placeholder {
   color: var(--muted);
   opacity: 1;
 }
 
-#handle-input[aria-invalid="true"] {
+#handle-input[aria-invalid="true"],
+#restore-input[aria-invalid="true"] {
   border-color: var(--accent-ink);
 }
 

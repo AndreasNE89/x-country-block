@@ -1,5 +1,23 @@
+import { hasPurchaseConsent, requestPurchaseConsent } from "../shared/data-consent.ts";
 import { parseSettings, SETTINGS_KEYS, type SettingsKey } from "../shared/settings.ts";
 import { STRIPE_PAYMENT_LINK } from "../shared/stripe.ts";
+import {
+  parseSessionInput,
+  SESSION_KEY,
+  VERIFY_KEYS,
+  VERIFY_MESSAGE,
+  VERIFY_STATE_KEY,
+  VERIFY_CONSENT_TEXT,
+  VERIFY_DENIED_TEXT,
+  VERIFY_LIMIT_TEXT,
+  VERIFY_RETRY_TEXT,
+  VERIFY_UNPAID_TEXT,
+  verifyNote,
+  verifyStateFromUnknown,
+  verifyStatusOf,
+  type VerifyState,
+  type VerifyStatus,
+} from "../shared/verify.ts";
 import type { FilterMode, Settings } from "../shared/types.ts";
 import { addHandle, removeHandle } from "./accounts.ts";
 import { catalogRows, PICK_KINDS, type PickKind } from "./catalog.ts";
@@ -16,6 +34,7 @@ import {
   tabName,
   toggleCode,
 } from "./picks.ts";
+import { mountRateCard, type RateCardHandle } from "./rate-card.ts";
 import { FOCUS_BODY, priceLine, proView, trialButtonLabel, unlockLabel } from "./pro.ts";
 import { countText, highlightHelp, type PageState, pageNote, statusSummary, statusText } from "./status.ts";
 
@@ -27,6 +46,8 @@ export type PopupOptions = {
   prod?: boolean;
   /** How often to re-check the active tab while the popup is open; 0 turns it off. */
   pollMs?: number;
+  /** Firefox build: the purchase check needs the data-collection permission (default __XCB_FIREFOX__). */
+  firefox?: boolean;
 };
 
 export type PopupHandle = {
@@ -41,13 +62,16 @@ type ListField = PickField | "allowedHandles";
 const DEFAULT_POLL_MS = 2000;
 // After "Reload", keep saying so until the new page answers or this runs out.
 const RELOAD_GRACE_MS = 10_000;
-const PICK_FIELDS: readonly PickField[] = ["hiddenCountryCodes", "hiddenLanguageCodes", "hiddenRegionIds"];
+export const INVALID_CODE_TEXT =
+  "That isn't a purchase code. Paste the code that starts with cs_ from the thank-you page.";
+const PICK_FIELDS: readonly PickField[] =["hiddenCountryCodes", "hiddenLanguageCodes", "hiddenRegionIds"];
 
 export function startPopup(options: PopupOptions): PopupHandle {
   const { api, doc } = options;
   const now = options.now ?? Date.now;
   const prod = options.prod ?? true;
   const pollMs = options.pollMs ?? DEFAULT_POLL_MS;
+  const firefox = options.firefox ?? __XCB_FIREFOX__;
   const tabApi = extensionTabApi(api);
   const events = new AbortController();
 
@@ -92,9 +116,15 @@ export function startPopup(options: PopupOptions): PopupHandle {
     hideClear: $<HTMLButtonElement>("hide-clear"),
     hideCancel: $<HTMLButtonElement>("hide-cancel"),
     proRestore: $<HTMLButtonElement>("pro-restore"),
-    restoreConfirm: $("restore-confirm"),
-    restoreYes: $<HTMLButtonElement>("restore-yes"),
-    restoreNo: $<HTMLButtonElement>("restore-no"),
+    restoreForm: $<HTMLFormElement>("restore-form"),
+    restoreInput: $<HTMLInputElement>("restore-input"),
+    restoreSubmit: $<HTMLButtonElement>("restore-submit"),
+    restoreError: $("restore-error"),
+    verifyRow: $("verify-row"),
+    verifyText: $("verify-text"),
+    verifyRetry: $<HTMLButtonElement>("verify-retry"),
+    verifyConfirm: $<HTMLButtonElement>("verify-confirm"),
+    verifyDismiss: $<HTMLButtonElement>("verify-dismiss"),
     markOnly: $<HTMLButtonElement>("mark-only"),
     markHelp: $("mark-help"),
     tray: $("tray"),
@@ -136,6 +166,16 @@ export function startPopup(options: PopupOptions): PopupHandle {
   let changedEarly = false;
   // Tamis may not run on its thank-you page, so a payment would not unlock on its own.
   let paidPageBlocked = false;
+  // A purchase the background script could not confirm yet (stored apart from the settings).
+  let verifyState: VerifyState | null = null;
+  let storedSessionId: string | null = null;
+  let verifying = false;
+  let restoreMessage: string | null = null;
+  // Firefox: whether the data-collection permission the purchase check needs is granted
+  // (null until read), and whether the user just turned the prompt down.
+  let consentGranted: boolean | null = null;
+  let consentDenied = false;
+  let rateCard: RateCardHandle | null = null;
 
   // --- storage -------------------------------------------------------------
 
@@ -230,10 +270,17 @@ export function startPopup(options: PopupOptions): PopupHandle {
     paintStatus();
     paintMode();
     paintPro();
+    paintVerify();
     paintTray();
     paintTabs();
     paintRows();
     paintAccounts();
+    rateCard?.paint();
+  }
+
+  /** An offer, a payment message or a page warning is showing: the rate card stays out of the way. */
+  function rateCardBlocked(): boolean {
+    return !loaded || !ui.proCard.hidden || !ui.verifyRow.hidden || !ui.trialRow.hidden || !ui.pageAction.hidden;
   }
 
   function paintStatus(): void {
@@ -307,8 +354,29 @@ export function startPopup(options: PopupOptions): PopupHandle {
       hideConfirmOpen = false;
     }
     ui.hideConfirm.hidden = !hideConfirmOpen;
-    ui.restoreConfirm.hidden = !restoreOpen;
+    ui.restoreForm.hidden = !restoreOpen;
     ui.proRestore.setAttribute("aria-expanded", String(restoreOpen));
+    if (!restoreOpen) restoreMessage = null;
+    ui.restoreError.hidden = restoreMessage === null;
+    ui.restoreError.textContent = restoreMessage ?? "";
+    ui.restoreInput.setAttribute(
+      "aria-invalid",
+      String(restoreMessage === INVALID_CODE_TEXT || restoreMessage === VERIFY_UNPAID_TEXT),
+    );
+    ui.restoreSubmit.disabled = verifying;
+    ui.restoreSubmit.textContent = verifying ? "Checking…" : "Restore";
+  }
+
+  function paintVerify(): void {
+    // While the Restore form is open it shows the result itself.
+    const note = restoreOpen ? null : verifyNote(verifyState, settings.onlyShowPaid, consentDenied);
+    ui.verifyRow.hidden = note === null;
+    if (ui.verifyText.textContent !== (note?.text ?? "")) ui.verifyText.textContent = note?.text ?? "";
+    ui.verifyRetry.hidden = !note?.retry || storedSessionId === null;
+    ui.verifyRetry.disabled = verifying;
+    ui.verifyConfirm.hidden = !note?.confirm || storedSessionId === null;
+    ui.verifyConfirm.disabled = verifying;
+    ui.verifyDismiss.hidden = !note?.dismiss;
   }
 
   /** A removable chip; `fallback` gets focus when the last chip in its list goes. */
@@ -463,6 +531,71 @@ export function startPopup(options: PopupOptions): PopupHandle {
   function removePick(pick: Pick): void {
     undo = null;
     void updateList(PICK_FIELD[pick.kind], (list) => toggleCode(list, pick.id, false));
+  }
+
+  const RESTORE_TEXT: Record<Exclude<VerifyStatus, "paid">, string> = {
+    retry: VERIFY_RETRY_TEXT,
+    limit: VERIFY_LIMIT_TEXT,
+    unpaid: VERIFY_UNPAID_TEXT,
+    consent: VERIFY_CONSENT_TEXT,
+  };
+
+  /**
+   * Runs send once the purchase code may leave the device. On Firefox that needs the
+   * data-collection permission: already granted users go straight on, everyone else gets
+   * the browser prompt. Must be called synchronously from a click so the prompt can show.
+   */
+  function withConsent(send: () => void, denied: () => void): void {
+    if (!firefox || consentGranted === true) {
+      send();
+      return;
+    }
+    void requestPurchaseConsent(api.permissions, firefox).then((granted) => {
+      if (disposed) return;
+      consentGranted = granted;
+      if (granted) send();
+      else denied();
+    });
+  }
+
+  /** Asks the background script to check a purchase; unlocks only on its "paid". */
+  async function verify(sessionId: string, fromRestore: boolean): Promise<void> {
+    verifying = true;
+    consentDenied = false;
+    storedSessionId = sessionId;
+    if (fromRestore) restoreMessage = "Checking your purchase…";
+    else verifyState = "checking";
+    paint();
+    let status: VerifyStatus = "retry";
+    try {
+      const send = api.runtime?.sendMessage;
+      if (typeof send === "function") {
+        status = verifyStatusOf(await send.call(api.runtime, { type: VERIFY_MESSAGE, sessionId }));
+      }
+    } catch {
+      status = "retry";
+    }
+    verifying = false;
+    if (disposed) return;
+    if (status === "paid") {
+      // The background script stored the unlock; show it now rather than wait for the echo.
+      apply({ onlyShowPaid: true });
+      verifyState = null;
+      cardOpen = false;
+      restoreOpen = false;
+      restoreMessage = null;
+      ui.restoreInput.value = "";
+      void write({ filterMode: "only" });
+      say("Focus mode unlocked.");
+      ui.modeOnly.focus();
+      return;
+    }
+    // The permission was taken back after the popup read it.
+    if (status === "consent") consentGranted = false;
+    verifyState = status;
+    if (fromRestore) restoreMessage = RESTORE_TEXT[status];
+    paint();
+    say(RESTORE_TEXT[status]);
   }
 
   function openCheckout(): void {
@@ -647,22 +780,56 @@ export function startPopup(options: PopupOptions): PopupHandle {
   on(ui.proRestore, "click", () => {
     restoreOpen = !restoreOpen;
     hideConfirmOpen = false;
+    restoreMessage = null;
+    if (restoreOpen && !ui.restoreInput.value && storedSessionId) ui.restoreInput.value = storedSessionId;
     paint();
-    if (restoreOpen) ui.restoreYes.focus();
+    if (restoreOpen) ui.restoreInput.focus();
   });
-  on(ui.restoreNo, "click", () => {
-    restoreOpen = false;
+  on(ui.restoreInput, "input", () => {
+    if (restoreMessage === null || verifying) return;
+    restoreMessage = null;
     paint();
-    ui.proRestore.focus();
   });
-  // Honor-system restore by owner decision: there is no licence server to check against.
-  on(ui.restoreYes, "click", () => {
-    if (!loaded) return;
-    cardOpen = false;
-    restoreOpen = false;
-    void write({ onlyShowPaid: true, filterMode: "only" });
-    say("Focus mode restored.");
-    ui.modeOnly.focus();
+  // The pasted purchase code is checked by the tamis-verify Worker, through the background script.
+  on(ui.restoreForm, "submit", (event) => {
+    event.preventDefault();
+    if (!loaded || verifying) return;
+    const sessionId = parseSessionInput(ui.restoreInput.value);
+    if (!sessionId) {
+      restoreMessage = INVALID_CODE_TEXT;
+      paint();
+      say(restoreMessage);
+      return;
+    }
+    withConsent(
+      () => void verify(sessionId, true),
+      () => {
+        restoreMessage = VERIFY_DENIED_TEXT;
+        paint();
+        say(VERIFY_DENIED_TEXT);
+      },
+    );
+  });
+  const confirmStored = () => {
+    const sessionId = storedSessionId;
+    if (!loaded || !sessionId || verifying) return;
+    withConsent(
+      () => void verify(sessionId, false),
+      () => {
+        consentDenied = true;
+        verifyState = "consent";
+        paint();
+        say(VERIFY_DENIED_TEXT);
+      },
+    );
+  };
+  on(ui.verifyRetry, "click", confirmStored);
+  on(ui.verifyConfirm, "click", confirmStored);
+  on(ui.verifyDismiss, "click", () => {
+    verifyState = null;
+    paint();
+    checkedMode().focus();
+    void Promise.resolve(api.storage.local.remove([VERIFY_STATE_KEY])).catch(() => undefined);
   });
   // Dev builds only. The compile-time constant lets esbuild drop this whole block from
   // production, so neither the button nor its handler ships to the stores.
@@ -761,8 +928,24 @@ export function startPopup(options: PopupOptions): PopupHandle {
     }
   });
 
+  function readVerify(): Promise<void> {
+    return Promise.resolve(api.storage.local.get([...VERIFY_KEYS])).then(
+      (stored) => {
+        if (disposed) return;
+        const id = stored[SESSION_KEY];
+        storedSessionId = parseSessionInput(typeof id === "string" ? id : "");
+        // This popup's own check is still running: its answer decides what to show.
+        if (!verifying) verifyState = verifyStateFromUnknown(stored[VERIFY_STATE_KEY]);
+        paint();
+      },
+      () => undefined,
+    );
+  }
+
   api.storage.local.onChanged.addListener((changes) => {
-    if (disposed || !SETTINGS_KEYS.some((key) => key in changes)) return;
+    if (disposed) return;
+    if (VERIFY_KEYS.some((key) => key in changes)) void readVerify();
+    if (!SETTINGS_KEYS.some((key) => key in changes)) return;
     if (loaded) requestResync();
     else changedEarly = true;
   });
@@ -792,6 +975,21 @@ export function startPopup(options: PopupOptions): PopupHandle {
     },
   );
 
+  rateCard = mountRateCard({
+    api,
+    doc,
+    now,
+    signal: events.signal,
+    blocked: rateCardBlocked,
+    refocus: () => checkedMode().focus(),
+    firefox,
+  });
+
+  const consentRead = hasPurchaseConsent(api.permissions, firefox).then((granted) => {
+    consentGranted = granted;
+  });
+
+  const verifyRead = readVerify();
   const probed = refreshPage().catch(() => undefined);
   const paidPageChecked = paidPageAllowed(api).then((allowed) => {
     if (disposed || allowed) return;
@@ -809,7 +1007,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
       : undefined;
 
   return {
-    ready: Promise.all([load, probed, paidPageChecked]).then(() => undefined),
+    ready: Promise.all([load, probed, paidPageChecked, verifyRead, consentRead, rateCard.ready]).then(() => undefined),
     dispose: () => {
       disposed = true;
       events.abort();

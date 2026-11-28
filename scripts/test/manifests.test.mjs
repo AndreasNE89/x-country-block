@@ -58,6 +58,9 @@ describe("manifests", () => {
 
   it("keep the AMO add-on id and data consent", () => {
     expect(firefox.browser_specific_settings.gecko.id).toBe("x-country-block@andreasne89.github.io");
-    expect(firefox.browser_specific_settings.gecko.data_collection_permissions).toEqual({ required: ["none"] });
+    expect(firefox.browser_specific_settings.gecko.data_collection_permissions).toEqual({
+      required: ["none"],
+      optional: ["financialAndPaymentInfo"],
+    });
   });
 });

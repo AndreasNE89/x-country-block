@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tamis-verify",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-01",
+
+  // Off on purpose: Workers Logs would keep each request (with the caller's IP) in the
+  // account, and the privacy policy says the verify service keeps no logs.
+  "observability": { "enabled": false },
+
+  "vars": {
+    // The Focus mode Payment Link id (Stripe dashboard > Payment links > the link, "plink_...").
+    // Only Checkout Sessions created by this link unlock Focus mode. While this is still the
+    // placeholder the Worker answers {"status":"retry"} to every request.
+    "PAYMENT_LINK_ID": "plink_REPLACE"
+  }
+
+  // Secret (never in this file): wrangler secret put STRIPE_KEY
+}

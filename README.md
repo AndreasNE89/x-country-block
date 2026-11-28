@@ -60,7 +60,8 @@ only to you, saying why they matched.
 
 ## Privacy
 
-Everything runs in your browser. Tamis has no servers and no analytics.
+Everything runs in your browser. Tamis has no analytics; its only server
+checks a Focus mode purchase (worker/) when you buy or restore.
 Your picks, your Focus mode status and a cache of public profile data for
 accounts already shown stay in `chrome.storage.local` on your device, and
 uninstalling removes them. The cache keeps only accounts with a location

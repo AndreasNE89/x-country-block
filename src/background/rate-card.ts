@@ -1,0 +1,63 @@
+import { uninstallUrl } from "../shared/feedback.ts";
+import { localDayKey, RATE_CARD_KEY, rateCardOnInstalled, recordWinDay } from "../shared/rate-card.ts";
+
+type LocalArea = {
+  get: (keys: string[]) => Promise<Record<string, unknown>>;
+  set: (items: Record<string, unknown>) => Promise<void>;
+};
+
+type Deps = { storage: LocalArea; now?: () => number };
+
+/** Starts the rate-card record on install, or migrates it on the first update that has the card. */
+export async function initRateCard(deps: Deps, reason: string): Promise<void> {
+  const now = deps.now ?? Date.now;
+  try {
+    const stored = await deps.storage.get([RATE_CARD_KEY]);
+    const next = rateCardOnInstalled(stored[RATE_CARD_KEY], reason, now());
+    if (next) await deps.storage.set({ [RATE_CARD_KEY]: next });
+  } catch {
+    // storage unavailable: the card just never shows
+  }
+}
+
+/**
+ * Notes a day on which the filter hid or highlighted a post. Badge counts arrive often, so
+ * after the first one each day nothing touches storage until the day changes.
+ */
+export function createWinRecorder(deps: Deps): (count: number) => void {
+  const now = deps.now ?? Date.now;
+  let lastDay: string | null = null;
+  let running: Promise<void> = Promise.resolve();
+  return (count) => {
+    if (!(count > 0)) return;
+    const day = localDayKey(now());
+    if (day === lastDay) return;
+    lastDay = day;
+    running = running.then(async () => {
+      try {
+        const stored = await deps.storage.get([RATE_CARD_KEY]);
+        const next = recordWinDay(stored[RATE_CARD_KEY], day, now());
+        if (next) await deps.storage.set({ [RATE_CARD_KEY]: next });
+      } catch {
+        if (lastDay === day) lastDay = null; // try again on the next count
+      }
+    });
+  };
+}
+
+type RuntimeLike = {
+  getManifest?: () => { version: string };
+  setUninstallURL?: (url: string) => Promise<void> | void;
+};
+
+/** Points the uninstall survey at this version; a no-op where the browser lacks the API. */
+export function setUninstallSurvey(runtime: RuntimeLike | undefined, lang: string | undefined): void {
+  try {
+    const set = runtime?.setUninstallURL;
+    if (typeof set !== "function") return;
+    const version = runtime?.getManifest?.().version ?? "";
+    void Promise.resolve(set.call(runtime, uninstallUrl(version, lang ?? ""))).catch(() => undefined);
+  } catch {
+    // unsupported
+  }
+}

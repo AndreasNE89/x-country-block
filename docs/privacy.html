@@ -105,8 +105,19 @@
         border-left: 3px solid var(--accent);
         font-weight: 600;
       }
-      #paid-note[hidden] {
+      #paid-note[hidden],
+      #paid-session[hidden] {
         display: none;
+      }
+      #paid-session {
+        margin: -12px 0 24px;
+      }
+      #paid-session p {
+        margin: 0 0 6px;
+      }
+      #paid-session-id {
+        user-select: all;
+        word-break: break-all;
       }
       a {
         color: var(--link);
@@ -158,17 +169,22 @@
         </div>
       </div>
 
-      <p id="paid-note" hidden>Thanks for buying Focus mode. When Tamis confirms the unlock in this browser, this note changes. If it does not, open the Tamis popup and choose “Already bought? Restore Focus mode”.</p>
+      <p id="paid-note" hidden>Thanks for buying Focus mode. When Tamis confirms the unlock in this browser, this note changes. If it does not, open the Tamis popup and choose “Already bought? Restore Focus mode”, then paste the purchase code below.</p>
+      <div id="paid-session" hidden>
+        <p>Your purchase code. Copy it to restore Pro on another device: in the Tamis popup, choose “Already bought? Restore Focus mode” and paste it. One purchase unlocks up to 3 devices.</p>
+        <code id="paid-session-id"></code>
+      </div>
 
       <h1>Privacy policy</h1>
-      <p class="meta">Effective 25 September 2026. Tamis was previously called X Country Block.</p>
+      <p class="meta">Effective 28 November 2026. Tamis was previously called X Country Block.</p>
 
       <div class="summary">
         <ul>
-          <li>Tamis runs entirely in your browser. It has no servers of its own, no analytics and no account.</li>
+          <li>Tamis runs in your browser, with no analytics and no account. Its only server checks Focus mode purchases, and only when you buy or restore.</li>
           <li>It only uses what X has already loaded in your tab. It makes no extra requests to X.</li>
           <li>Everything it stores stays on your device and is removed when you uninstall it.</li>
           <li>Focus mode is paid once through Stripe. Stripe handles the payment details.</li>
+          <li>The optional feedback page and uninstall survey receive only what you choose to send, plus the extension name, version and language. No identifiers.</li>
         </ul>
       </div>
 
@@ -208,9 +224,29 @@
         </li>
         <li>
           <strong>Focus mode status:</strong> whether you have bought Focus mode, and when a free trial
-          started.
+          started. After a purchase or restore it also keeps the purchase code (the Stripe Checkout
+          Session ID), a random install ID and the result of the last purchase check, so a check that
+          could not finish can be retried.
+        </li>
+        <li>
+          <strong>Rate-card counters:</strong> when Tamis was installed, on how many days it hid or
+          highlighted at least one post (with the dates of the last 10 of them), and whether you rated it,
+          sent feedback or chose “Not now”. These decide when to ask, once, whether you are enjoying
+          Tamis. They stay on your device and are never sent anywhere.
         </li>
       </ul>
+
+      <h2>Feedback and the uninstall survey</h2>
+      <p>
+        The “Something's off?” link and the page that opens after you uninstall Tamis are both on
+        <code>ext-feedback.andreas-nelvik-engebretsen.workers.dev</code>, which runs on Cloudflare Workers.
+        Both are optional. The address of each page tells it only the extension name (Tamis), its version
+        and your browser's language. The page receives only what you choose to type or select and submit
+        there. There are no identifiers: no install ID, account, X handle, browsing data or picks. Cloudflare
+        handles the connection under the
+        <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>. “Rate it” opens
+        the extension's page in your browser's add-on store, which has its own privacy policy.
+      </p>
 
       <h2>Focus mode payments</h2>
       <p>
@@ -221,10 +257,29 @@
         name, country, amount and date) and uses it only for the purchase, refunds and support.
       </p>
       <p>
-        After payment, Stripe returns you to this page, and Tamis records on your device that Focus mode is
-        unlocked. There is no Tamis account, so the unlock lives only in that browser. If you reinstall
-        Tamis or move to another browser, email us from the address you paid with and we will help you
-        unlock it again.
+        After payment, Stripe returns you to this page with a purchase code (the Stripe Checkout Session
+        ID) in the address. To confirm the payment, Tamis sends that purchase code and a random install ID
+        to its verify service at <code>tamis-verify.andreas-nelvik-engebretsen.workers.dev</code>, which
+        runs on Cloudflare Workers. The service asks Stripe whether that checkout was paid, and records the
+        install ID on the Stripe purchase record so one purchase unlocks at most 3 devices. Nothing else is
+        sent: no name, email address, X account, browsing data or picks. The install ID is random, made by
+        Tamis on your device, and is not linked to you. The service keeps no logs and stores no IP
+        addresses; Cloudflare handles the connection under the
+        <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>. The same check
+        runs when you paste your purchase code into “Already bought? Restore Focus mode” in the popup.
+      </p>
+      <p>
+        In Firefox, this check is optional data collection (“financial and payment information”) that you
+        approve first. Tamis keeps the purchase code on your device and sends nothing until you choose
+        “Confirm your purchase” (or Restore) in the popup and allow the permission Firefox asks for. If you
+        decline, nothing is sent and Focus mode stays locked. You can withdraw the permission at any time in
+        Firefox's add-on settings; Focus mode already unlocked stays unlocked.
+      </p>
+      <p>
+        Once confirmed, Tamis records on your device that Focus mode is unlocked. There is no Tamis
+        account, so the unlock lives only in that browser. To unlock another browser or device, paste the
+        purchase code shown on this page after payment. If you lost it, email us from the address you paid
+        with and we will help.
       </p>
 
       <h2>This page</h2>
@@ -239,7 +294,7 @@
       <h2>What Tamis does not do</h2>
       <ul>
         <li>No analytics, tracking, advertising or data sales.</li>
-        <li>No servers of our own and no Tamis account.</li>
+        <li>No Tamis account, and no server of our own apart from the purchase check and the optional feedback pages described above.</li>
         <li>No requests to X beyond the ones X's own page makes.</li>
         <li>No remote code: everything Tamis runs ships inside the extension.</li>
       </ul>
@@ -260,9 +315,13 @@
       <footer>Tamis is not affiliated with or endorsed by X Corp.</footer>
     </main>
     <script>
-      const params = new URLSearchParams(location.search);
-      if (params.get("paid") === "1") {
+      // Shows the purchase code from the Stripe redirect. It stays on this page; only the
+      // Tamis extension, when installed, sends it to its verify service.
+      const sessionId = new URLSearchParams(location.search).get("session_id") || "";
+      if (/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)) {
         document.getElementById("paid-note").hidden = false;
+        document.getElementById("paid-session-id").textContent = sessionId;
+        document.getElementById("paid-session").hidden = false;
       }
     </script>
   </body>

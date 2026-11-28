@@ -3,16 +3,28 @@ export const STRIPE_SUCCESS_PATH = "https://andreasne89.github.io/x-country-bloc
 /** The paid-page content script's match pattern, as both manifests list it. */
 export const PAID_PAGE_MATCH = `${STRIPE_SUCCESS_PATH}*`;
 
-// Real Checkout Session ids look like cs_live_... or cs_test_...
-const SESSION_ID = /^cs_[A-Za-z0-9_]+$/;
+/** Real Checkout Session ids look like cs_live_... or cs_test_... (the worker checks the same). */
+export const SESSION_ID_PATTERN = /^cs_(live|test)_[A-Za-z0-9]+$/;
 
-export function isStripeSuccessUrl(url: string): boolean {
+export function isSessionId(value: unknown): value is string {
+  return typeof value === "string" && SESSION_ID_PATTERN.test(value);
+}
+
+/**
+ * The Checkout Session id on the Stripe success page, or null for any other URL.
+ * Only an id the verify server confirms unlocks anything; this just finds it.
+ */
+export function sessionIdFromSuccessUrl(url: string): string | null {
   try {
     const parsed = new URL(url);
-    if (`${parsed.origin}${parsed.pathname}` !== STRIPE_SUCCESS_PATH) return false;
-    if (parsed.searchParams.get("paid") === "1") return true;
-    return SESSION_ID.test(parsed.searchParams.get("session_id") ?? "");
+    if (`${parsed.origin}${parsed.pathname}` !== STRIPE_SUCCESS_PATH) return null;
+    const id = parsed.searchParams.get("session_id") ?? "";
+    return isSessionId(id) ? id : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function isStripeSuccessUrl(url: string): boolean {
+  return sessionIdFromSuccessUrl(url) !== null;
 }

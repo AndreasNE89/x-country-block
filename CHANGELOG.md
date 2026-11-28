@@ -5,6 +5,18 @@ All notable changes to Tamis (formerly X Country Block). Versions match
 
 ## 0.2.0 - unreleased
 
+### Rate card and feedback
+
+- After a week and 5 days on which the filter hid or highlighted a post, the
+  popup shows a small "Enjoying Tamis?" card once, with "Rate it" (the
+  store's review page) and "Something's off?" (the feedback page). "Not now"
+  asks again in 30 days; a second "Not now" ends it. It never shows next to
+  the Focus mode offer, a payment message or a page warning. The counters
+  stay in `chrome.storage.local` under `rateCard.v1`.
+- An optional uninstall survey at ext-feedback.andreas-nelvik-engebretsen.workers.dev,
+  set with `runtime.setUninstallURL` on install, update and startup. It and
+  the feedback page get only the extension name, version and UI language.
+
 ### Rebrand: X Country Block is now Tamis
 
 - New name in both manifests: "Tamis: Country & Language Filter for X",

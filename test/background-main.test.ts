@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { STRIPE_PAID_MESSAGE } from "../src/shared/license.ts";
 import { STRIPE_SUCCESS_PATH } from "../src/shared/stripe.ts";
+import { VERIFY_MESSAGE, VERIFY_URL } from "../src/shared/verify.ts";
 
 type Listener = (...args: any[]) => unknown;
 
@@ -77,26 +77,42 @@ describe("background Stripe unlock", () => {
     vi.unstubAllGlobals();
   });
 
-  it("should store the purchase, keep the tab open and answer the page", async () => {
+  it("should unlock only after the verify server answers paid", async () => {
+    const fetchMock = vi.fn(async () => Response.json({ status: "paid" }));
+    vi.stubGlobal("fetch", fetchMock);
     const { api, messageListeners } = await loadBackground();
     const sendResponse = vi.fn();
     const keepOpen = messageListeners[0](
-      { type: STRIPE_PAID_MESSAGE },
-      { tab: { id: 9 }, url: `${STRIPE_SUCCESS_PATH}?paid=1` },
+      { type: VERIFY_MESSAGE, sessionId: "cs_live_a1B2c3" },
+      { tab: { id: 9 }, url: `${STRIPE_SUCCESS_PATH}?session_id=cs_live_a1B2c3` },
       sendResponse,
     );
     expect(keepOpen).toBe(true);
     await flush();
+    await flush();
+    expect(fetchMock).toHaveBeenCalledWith(VERIFY_URL, expect.objectContaining({ method: "POST" }));
     expect(api.storage.local.set).toHaveBeenCalledWith({ onlyShowPaid: true });
     expect(api.tabs.remove).not.toHaveBeenCalled();
-    expect(sendResponse).toHaveBeenCalledWith({ ok: true });
+    expect(sendResponse).toHaveBeenCalledWith({ status: "paid" });
   });
 
-  it("should ignore a paid message sent from another page", async () => {
+  it("should ignore the old paid message and malformed session ids", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
     const { api, messageListeners } = await loadBackground();
-    messageListeners[0]({ type: STRIPE_PAID_MESSAGE }, { tab: { id: 9 }, url: "https://x.com/home" }, vi.fn());
+    const sendResponse = vi.fn();
+    expect(
+      messageListeners[0](
+        { type: "xcb-stripe-paid" },
+        { tab: { id: 9 }, url: `${STRIPE_SUCCESS_PATH}?paid=1` },
+        sendResponse,
+      ),
+    ).toBeUndefined();
+    messageListeners[0]({ type: VERIFY_MESSAGE, sessionId: "cs_fake" }, { tab: { id: 9 } }, sendResponse);
     await flush();
-    expect(api.storage.local.set).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(api.storage.local.set).not.toHaveBeenCalledWith({ onlyShowPaid: true });
+    expect(sendResponse).not.toHaveBeenCalled();
   });
 });
 

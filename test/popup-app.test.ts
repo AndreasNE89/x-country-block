@@ -25,6 +25,11 @@ type Options = {
   noPermissions?: boolean;
   /** Whether Tamis may run on its thank-you page (defaults to yes). */
   paidPage?: boolean;
+  /** Firefox build: the purchase check needs data-collection consent. */
+  firefox?: boolean;
+  /** Whether the Firefox data-collection permission is granted (and what its prompt answers). */
+  consent?: boolean;
+  promptAnswer?: boolean;
 };
 
 function makeStore(initial: Raw, holdGet: boolean, snapshotGet = false) {
@@ -77,10 +82,16 @@ function makeApi(store: ReturnType<typeof makeStore>, options: Options) {
     permissions: options.noPermissions
       ? undefined
       : {
-          contains: vi.fn(async ({ origins = [] }: { origins?: string[] }) =>
-            origins.includes(PAID_PAGE_MATCH) ? (options.paidPage ?? true) : (options.access ?? true),
+          contains: vi.fn(async ({ origins = [], data_collection }: { origins?: string[]; data_collection?: string[] }) =>
+            data_collection
+              ? (options.consent ?? false)
+              : origins.includes(PAID_PAGE_MATCH)
+                ? (options.paidPage ?? true)
+                : (options.access ?? true),
           ),
-          request: vi.fn(async () => true),
+          request: vi.fn(async ({ data_collection }: { data_collection?: string[] }) =>
+            data_collection ? (options.promptAnswer ?? true) : true,
+          ),
         },
     action: {},
     runtime: {},
@@ -103,6 +114,7 @@ async function open(initial: Raw = {}, options: Options = {}) {
     now: () => NOW,
     prod: options.prod ?? false,
     pollMs: 0,
+    firefox: options.firefox ?? false,
   });
   if (!options.holdGet) {
     await handle.ready;
@@ -575,16 +587,159 @@ describe("Focus mode", () => {
     expect($("status").textContent).not.toContain("Showing only");
   });
 
-  it("should restore Focus mode only after a confirm", async () => {
-    const { api } = await open();
+  it("should restore Focus mode only when the verify server confirms the pasted code", async () => {
+    const { api, store } = await open();
+    const sendMessage = vi.fn(async () => {
+      store.data.onlyShowPaid = true;
+      return { status: "paid" };
+    });
+    (api.runtime as { sendMessage?: unknown }).sendMessage = sendMessage;
     $("mode-only").click();
     $("pro-restore").click();
-    expect(visible("restore-confirm")).toBe(true);
-    expect(api.storage.local.set).not.toHaveBeenCalled();
-    $("restore-yes").click();
+    expect(visible("restore-form")).toBe(true);
+    $<HTMLInputElement>("restore-input").value = "  cs_live_a1B2c3 ";
+    $<HTMLFormElement>("restore-form").requestSubmit();
     await flush();
-    expect(api.storage.local.set).toHaveBeenCalledWith({ onlyShowPaid: true, filterMode: "only" });
+    expect(sendMessage).toHaveBeenCalledWith({ type: "xcb-verify", sessionId: "cs_live_a1B2c3" });
+    // The popup itself never writes the unlock; the background script does after "paid".
+    expect(api.storage.local.set).not.toHaveBeenCalledWith(expect.objectContaining({ onlyShowPaid: true }));
+    expect(api.storage.local.set).toHaveBeenCalledWith({ filterMode: "only" });
     expect(visible("pro-card")).toBe(false);
+    expect($("mode-only").getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("should reject a code that is not a Checkout Session id without asking anyone", async () => {
+    const { api } = await open();
+    const sendMessage = vi.fn();
+    (api.runtime as { sendMessage?: unknown }).sendMessage = sendMessage;
+    $("mode-only").click();
+    $("pro-restore").click();
+    $<HTMLInputElement>("restore-input").value = "I paid, honest";
+    $<HTMLFormElement>("restore-form").requestSubmit();
+    await flush();
+    expect(sendMessage).not.toHaveBeenCalled();
+    expect(visible("restore-error")).toBe(true);
+    expect($("restore-input").getAttribute("aria-invalid")).toBe("true");
+    expect(api.storage.local.set).not.toHaveBeenCalled();
+  });
+
+  it("should say when the purchase already unlocks 3 devices", async () => {
+    const { api } = await open();
+    (api.runtime as { sendMessage?: unknown }).sendMessage = vi.fn(async () => ({ status: "limit" }));
+    $("mode-only").click();
+    $("pro-restore").click();
+    $<HTMLInputElement>("restore-input").value = "cs_live_a1B2c3";
+    $<HTMLFormElement>("restore-form").requestSubmit();
+    await flush();
+    expect($("restore-error").textContent).toContain("3 devices");
+    expect(visible("pro-card")).toBe(true);
+  });
+
+  it("should offer a retry for a payment the server could not confirm yet", async () => {
+    const { api, store } = await open({}, {});
+    store.data.proSessionId = "cs_live_a1B2c3";
+    store.data.proVerify = "retry";
+    store.emit({ proVerify: { newValue: "retry" } });
+    await flush();
+    expect(visible("verify-row")).toBe(true);
+    expect($("verify-text").textContent).toBe("Couldn't confirm payment yet — retry");
+    expect(visible("verify-retry")).toBe(true);
+    const sendMessage = vi.fn(async () => ({ status: "paid" }));
+    (api.runtime as { sendMessage?: unknown }).sendMessage = sendMessage;
+    $("verify-retry").click();
+    await flush();
+    expect(sendMessage).toHaveBeenCalledWith({ type: "xcb-verify", sessionId: "cs_live_a1B2c3" });
+    expect(visible("verify-row")).toBe(false);
+  });
+
+  describe("on Firefox", () => {
+    const PURCHASE_DATA = { data_collection: ["financialAndPaymentInfo"] };
+    const perms = (api: ReturnType<typeof makeApi>) =>
+      api.permissions as { request: ReturnType<typeof vi.fn>; contains: ReturnType<typeof vi.fn> };
+
+    it("should ask for the data-collection permission before confirming a stored purchase", async () => {
+      const { api, store } = await open({ proVerify: "consent", proSessionId: "cs_live_a1B2c3" }, { firefox: true });
+      expect(visible("verify-row")).toBe(true);
+      expect(visible("verify-confirm")).toBe(true);
+      expect($("verify-confirm").textContent).toBe("Confirm your purchase");
+      expect($("verify-text").textContent).toContain("sends your purchase code");
+      const sendMessage = vi.fn(async () => {
+        store.data.onlyShowPaid = true;
+        return { status: "paid" };
+      });
+      (api.runtime as { sendMessage?: unknown }).sendMessage = sendMessage;
+      $("verify-confirm").click();
+      // Requested inside the click, before any await, so Firefox shows its prompt.
+      expect(perms(api).request).toHaveBeenCalledWith(PURCHASE_DATA);
+      await flush();
+      expect(sendMessage).toHaveBeenCalledWith({ type: "xcb-verify", sessionId: "cs_live_a1B2c3" });
+      expect(visible("verify-row")).toBe(false);
+    });
+
+    it("should explain and send nothing when the permission is denied", async () => {
+      const { api } = await open(
+        { proVerify: "consent", proSessionId: "cs_live_a1B2c3" },
+        { firefox: true, promptAnswer: false },
+      );
+      const sendMessage = vi.fn();
+      (api.runtime as { sendMessage?: unknown }).sendMessage = sendMessage;
+      $("verify-confirm").click();
+      await flush();
+      expect(sendMessage).not.toHaveBeenCalled();
+      expect($("verify-text").textContent).toBe(
+        "Focus mode can't be confirmed without sending the purchase code to Tamis's server.",
+      );
+      expect(visible("verify-confirm")).toBe(true);
+    });
+
+    it("should skip the prompt when the permission is already granted", async () => {
+      const { api } = await open({ proVerify: "consent", proSessionId: "cs_live_a1B2c3" }, { firefox: true, consent: true });
+      expect(perms(api).contains).toHaveBeenCalledWith(PURCHASE_DATA);
+      const sendMessage = vi.fn(async () => ({ status: "paid" }));
+      (api.runtime as { sendMessage?: unknown }).sendMessage = sendMessage;
+      $("verify-confirm").click();
+      await flush();
+      expect(perms(api).request).not.toHaveBeenCalledWith(PURCHASE_DATA);
+      expect(sendMessage).toHaveBeenCalledTimes(1);
+    });
+
+    it("should gate Restore behind the same permission", async () => {
+      const { api } = await open({}, { firefox: true, promptAnswer: false });
+      const sendMessage = vi.fn();
+      (api.runtime as { sendMessage?: unknown }).sendMessage = sendMessage;
+      $("mode-only").click();
+      $("pro-restore").click();
+      $<HTMLInputElement>("restore-input").value = "cs_live_a1B2c3";
+      $<HTMLFormElement>("restore-form").requestSubmit();
+      expect(perms(api).request).toHaveBeenCalledWith(PURCHASE_DATA);
+      await flush();
+      expect(sendMessage).not.toHaveBeenCalled();
+      expect($("restore-error").textContent).toContain("can't be confirmed without sending the purchase code");
+    });
+
+    it("should not ask Chrome users for anything", async () => {
+      const { api } = await open({ proVerify: "retry", proSessionId: "cs_live_a1B2c3" });
+      (api.runtime as { sendMessage?: unknown }).sendMessage = vi.fn(async () => ({ status: "paid" }));
+      $("verify-retry").click();
+      await flush();
+      expect(perms(api).request).not.toHaveBeenCalled();
+      expect(perms(api).contains).not.toHaveBeenCalledWith(PURCHASE_DATA);
+    });
+  });
+
+  it("should not show a stale payment message to someone who already has the unlock", async () => {
+    await open({ onlyShowPaid: true, proVerify: "retry", proSessionId: "cs_live_a1B2c3" });
+    expect(visible("verify-row")).toBe(false);
+  });
+
+  it("should dismiss a payment message", async () => {
+    const { api } = await open({ proVerify: "limit", proSessionId: "cs_live_a1B2c3" });
+    expect($("verify-text").textContent).toContain("3 devices");
+    expect(visible("verify-retry")).toBe(false);
+    $("verify-dismiss").click();
+    await flush();
+    expect(visible("verify-row")).toBe(false);
+    expect(api.storage.local.remove).toHaveBeenCalledWith(["proVerify"]);
   });
 
   it("should switch to Only show directly when unlocked", async () => {

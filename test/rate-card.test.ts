@@ -1,0 +1,214 @@
+import { describe, expect, it, vi } from "vitest";
+import { createWinRecorder, initRateCard, setUninstallSurvey } from "../src/background/rate-card.ts";
+import {
+  feedbackUrl,
+  storeReviewUrl,
+  storeTarget,
+  uiLang,
+  uninstallUrl,
+} from "../src/shared/feedback.ts";
+import {
+  DAY_MS,
+  isRateCardEligible,
+  LATER_MS,
+  localDayKey,
+  MAX_WIN_DAYS,
+  MIN_AGE_MS,
+  parseRateCard,
+  RATE_CARD_KEY,
+  rateCardActed,
+  rateCardDismissed,
+  rateCardOnInstalled,
+  recordWinDay,
+  type RateCardRecord,
+  WIN_THRESHOLD,
+} from "../src/shared/rate-card.ts";
+
+const NOW = 1_700_000_000_000;
+
+function record(over: Partial<RateCardRecord> = {}): RateCardRecord {
+  return { installedAt: NOW - MIN_AGE_MS, wins: WIN_THRESHOLD, winDays: [], state: "pending", dismissals: 0, ...over };
+}
+
+describe("rate card rules", () => {
+  it("should start a fresh record on install", () => {
+    expect(rateCardOnInstalled(undefined, "install", NOW)).toEqual({
+      installedAt: NOW,
+      wins: 0,
+      winDays: [],
+      state: "pending",
+      dismissals: 0,
+    });
+  });
+
+  it("should date an update with no record a week back, with no wins", () => {
+    const next = rateCardOnInstalled(undefined, "update", NOW);
+    expect(next?.installedAt).toBe(NOW - 7 * DAY_MS);
+    expect(next?.wins).toBe(0);
+    expect(isRateCardEligible(next, NOW)).toBe(false);
+  });
+
+  it("should never reset an existing record", () => {
+    const existing = record({ state: "done" });
+    expect(rateCardOnInstalled(existing, "install", NOW)).toBeNull();
+    expect(rateCardOnInstalled(existing, "update", NOW)).toBeNull();
+    expect(rateCardOnInstalled(undefined, "chrome_update", NOW)).toBeNull();
+  });
+
+  it("should wait seven days after install", () => {
+    expect(isRateCardEligible(record({ installedAt: NOW - MIN_AGE_MS + 1 }), NOW)).toBe(false);
+    expect(isRateCardEligible(record({ installedAt: NOW - MIN_AGE_MS }), NOW)).toBe(true);
+  });
+
+  it("should need five win days", () => {
+    expect(isRateCardEligible(record({ wins: WIN_THRESHOLD - 1 }), NOW)).toBe(false);
+    expect(isRateCardEligible(record({ wins: WIN_THRESHOLD }), NOW)).toBe(true);
+    expect(WIN_THRESHOLD).toBe(5);
+  });
+
+  it("should not show for done, never, or a later still in the future", () => {
+    expect(isRateCardEligible(null, NOW)).toBe(false);
+    expect(isRateCardEligible(record({ state: "done" }), NOW)).toBe(false);
+    expect(isRateCardEligible(record({ state: "never" }), NOW)).toBe(false);
+    expect(isRateCardEligible(record({ state: "later", laterUntil: NOW + 1 }), NOW)).toBe(false);
+    expect(isRateCardEligible(record({ state: "later", laterUntil: NOW }), NOW)).toBe(true);
+  });
+
+  it("should come back in 30 days after one Not now, and never after the second", () => {
+    const first = rateCardDismissed(record(), NOW);
+    expect(first).toMatchObject({ state: "later", laterUntil: NOW + LATER_MS, dismissals: 1 });
+    expect(isRateCardEligible(first, NOW + LATER_MS - 1)).toBe(false);
+    expect(isRateCardEligible(first, NOW + LATER_MS)).toBe(true);
+    const second = rateCardDismissed(first, NOW + LATER_MS);
+    expect(second.state).toBe("never");
+    expect(second.dismissals).toBe(2);
+    expect(isRateCardEligible(second, NOW + 10 * LATER_MS)).toBe(false);
+  });
+
+  it("should be done after Rate it or Something's off", () => {
+    expect(rateCardActed(record()).state).toBe("done");
+  });
+
+  it("should count each local day once and keep only the last ten", () => {
+    let current: RateCardRecord | null = record({ wins: 0 });
+    current = recordWinDay(current, "2026-11-01", NOW);
+    expect(current?.wins).toBe(1);
+    expect(recordWinDay(current, "2026-11-01", NOW)).toBeNull();
+    for (let day = 2; day <= 14; day += 1) {
+      current = recordWinDay(current, `2026-11-${String(day).padStart(2, "0")}`, NOW) ?? current;
+    }
+    expect(current?.wins).toBe(14);
+    expect(current?.winDays).toHaveLength(MAX_WIN_DAYS);
+    expect(current?.winDays?.[0]).toBe("2026-11-05");
+  });
+
+  it("should start a migrated record when a win lands before any record", () => {
+    const next = recordWinDay(undefined, "2026-11-01", NOW);
+    expect(next).toMatchObject({ installedAt: NOW - MIN_AGE_MS, wins: 1, winDays: ["2026-11-01"], state: "pending" });
+  });
+
+  it("should use the local calendar day", () => {
+    const local = new Date(2026, 0, 2, 23, 30).getTime();
+    expect(localDayKey(local)).toBe("2026-01-02");
+  });
+
+  it("should drop unreadable records", () => {
+    expect(parseRateCard(null)).toBeNull();
+    expect(parseRateCard({ installedAt: "x", state: "pending" })).toBeNull();
+    expect(parseRateCard({ installedAt: 1, state: "maybe" })).toBeNull();
+    expect(parseRateCard({ installedAt: 1, state: "later" })).toEqual({
+      installedAt: 1,
+      wins: 0,
+      state: "later",
+      dismissals: 0,
+    });
+  });
+});
+
+describe("feedback links", () => {
+  it("should build the uninstall and feedback URLs", () => {
+    expect(uninstallUrl("0.2.0", "nb-NO")).toBe(
+      "https://ext-feedback.andreas-nelvik-engebretsen.workers.dev/bye?ext=tamis&v=0.2.0&lang=nb",
+    );
+    expect(feedbackUrl("0.2.0", "en-US")).toBe(
+      "https://ext-feedback.andreas-nelvik-engebretsen.workers.dev/feedback?ext=tamis&v=0.2.0&lang=en",
+    );
+    expect(uiLang("")).toBe("en");
+  });
+
+  it("should send each browser to its own store", () => {
+    expect(storeReviewUrl("chrome", "abc")).toBe("https://chromewebstore.google.com/detail/abc/reviews");
+    expect(storeReviewUrl("firefox", "x@y")).toBe("https://addons.mozilla.org/firefox/addon/x-country-block/reviews/");
+    expect(storeReviewUrl("edge", "abc")).toBe("https://microsoftedge.microsoft.com/addons/detail/abc");
+    expect(storeTarget(true, "Edg/120")).toBe("firefox");
+    expect(storeTarget(false, "Mozilla/5.0 Chrome/120.0 Safari/537.36 Edg/120.0")).toBe("edge");
+    expect(storeTarget(false, "Mozilla/5.0 Chrome/120.0 Safari/537.36")).toBe("chrome");
+  });
+});
+
+function makeStorage(initial: Record<string, unknown> = {}) {
+  const data: Record<string, unknown> = { ...initial };
+  return {
+    data,
+    get: vi.fn(async (keys: string[]) => Object.fromEntries(keys.filter((k) => k in data).map((k) => [k, data[k]]))),
+    set: vi.fn(async (items: Record<string, unknown>) => void Object.assign(data, items)),
+  };
+}
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe("background rate card", () => {
+  it("should record a win day once, and only for a real hide or highlight", async () => {
+    const storage = makeStorage({ [RATE_CARD_KEY]: record({ wins: 0 }) });
+    const recordWin = createWinRecorder({ storage, now: () => NOW });
+    recordWin(0);
+    await flush();
+    expect(storage.get).not.toHaveBeenCalled();
+    recordWin(3);
+    recordWin(4);
+    recordWin(9);
+    await flush();
+    expect(storage.get).toHaveBeenCalledTimes(1);
+    expect(storage.set).toHaveBeenCalledTimes(1);
+    expect((storage.data[RATE_CARD_KEY] as RateCardRecord).wins).toBe(1);
+  });
+
+  it("should count the next day again", async () => {
+    let now = NOW;
+    const storage = makeStorage({ [RATE_CARD_KEY]: record({ wins: 0 }) });
+    const recordWin = createWinRecorder({ storage, now: () => now });
+    recordWin(1);
+    await flush();
+    now += DAY_MS;
+    recordWin(1);
+    await flush();
+    expect((storage.data[RATE_CARD_KEY] as RateCardRecord).wins).toBe(2);
+  });
+
+  it("should start and never reset the record on install", async () => {
+    const storage = makeStorage();
+    await initRateCard({ storage, now: () => NOW }, "install");
+    expect((storage.data[RATE_CARD_KEY] as RateCardRecord).installedAt).toBe(NOW);
+    await initRateCard({ storage, now: () => NOW + DAY_MS }, "update");
+    expect((storage.data[RATE_CARD_KEY] as RateCardRecord).installedAt).toBe(NOW);
+  });
+
+  it("should set the uninstall survey, and do nothing where the API is missing", () => {
+    const setUninstallURL = vi.fn(async () => undefined);
+    setUninstallSurvey({ getManifest: () => ({ version: "0.2.0" }), setUninstallURL }, "de-DE");
+    expect(setUninstallURL).toHaveBeenCalledWith(
+      "https://ext-feedback.andreas-nelvik-engebretsen.workers.dev/bye?ext=tamis&v=0.2.0&lang=de",
+    );
+    expect(() => setUninstallSurvey({}, "en")).not.toThrow();
+    expect(() =>
+      setUninstallSurvey(
+        {
+          setUninstallURL: () => {
+            throw new Error("nope");
+          },
+        },
+        "en",
+      ),
+    ).not.toThrow();
+  });
+});

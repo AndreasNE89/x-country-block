@@ -1,17 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  isStripePaidMessage,
   LEGACY_EXTPAY_KEYS,
   ONLY_SHOW_TRIAL_DAYS,
   ONLY_SHOW_TRIAL_MS,
   onlyShowAllowed,
   shouldClearLegacyPayData,
-  STRIPE_PAID_MESSAGE,
   TRIAL_CLOCK_SKEW_MS,
   trialDaysLeft,
   trialStartedAtFromUnknown,
 } from "../src/shared/license.ts";
-import { isStripeSuccessUrl, STRIPE_SUCCESS_PATH } from "../src/shared/stripe.ts";
+import { isStripeSuccessUrl, sessionIdFromSuccessUrl, STRIPE_SUCCESS_PATH } from "../src/shared/stripe.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = 1_700_000_000_000;
@@ -72,26 +70,23 @@ describe("trialStartedAtFromUnknown", () => {
   });
 });
 
-describe("isStripePaidMessage", () => {
-  it("should accept the paid message type", () => {
-    expect(isStripePaidMessage({ type: STRIPE_PAID_MESSAGE })).toBe(true);
-    expect(isStripePaidMessage({ type: "nope" })).toBe(false);
-  });
-});
-
-describe("isStripeSuccessUrl", () => {
-  it("should accept the paid redirect", () => {
-    expect(isStripeSuccessUrl(`${STRIPE_SUCCESS_PATH}?paid=1`)).toBe(true);
-    expect(isStripeSuccessUrl(`${STRIPE_SUCCESS_PATH}?session_id=cs_test`)).toBe(true);
+describe("sessionIdFromSuccessUrl", () => {
+  it("should find a real Checkout Session id on the success page", () => {
+    expect(sessionIdFromSuccessUrl(`${STRIPE_SUCCESS_PATH}?session_id=cs_live_a1B2c3`)).toBe("cs_live_a1B2c3");
+    expect(sessionIdFromSuccessUrl(`${STRIPE_SUCCESS_PATH}?session_id=cs_test_a1B2c3`)).toBe("cs_test_a1B2c3");
     expect(isStripeSuccessUrl(`${STRIPE_SUCCESS_PATH}?session_id=cs_live_a1B2c3`)).toBe(true);
-    expect(isStripeSuccessUrl(STRIPE_SUCCESS_PATH)).toBe(false);
-    expect(isStripeSuccessUrl("https://example.com/?paid=1")).toBe(false);
+    expect(sessionIdFromSuccessUrl("https://example.com/privacy.html?session_id=cs_live_a1B2c3")).toBeNull();
   });
 
-  it("should reject an empty or placeholder session id", () => {
-    expect(isStripeSuccessUrl(`${STRIPE_SUCCESS_PATH}?session_id=`)).toBe(false);
-    expect(isStripeSuccessUrl(`${STRIPE_SUCCESS_PATH}?session_id={CHECKOUT_SESSION_ID}`)).toBe(false);
-    expect(isStripeSuccessUrl(`${STRIPE_SUCCESS_PATH}?paid=0`)).toBe(false);
+  it("should no longer accept the old ?paid=1 redirect", () => {
+    expect(isStripeSuccessUrl(`${STRIPE_SUCCESS_PATH}?paid=1`)).toBe(false);
+    expect(isStripeSuccessUrl(STRIPE_SUCCESS_PATH)).toBe(false);
+  });
+
+  it("should reject an empty, placeholder or malformed session id", () => {
+    for (const id of ["", "{CHECKOUT_SESSION_ID}", "cs_test", "cs_abc123", "cs_live_a_b", "cs_live_a1%20b"]) {
+      expect(sessionIdFromSuccessUrl(`${STRIPE_SUCCESS_PATH}?session_id=${id}`), id).toBeNull();
+    }
   });
 });
 

@@ -35,6 +35,9 @@ type ChromeRuntime = {
       cb: (message: unknown, sender: ChromeMessageSender, sendResponse: (response?: unknown) => void) => boolean | void,
     ) => void;
   };
+  onStartup?: {
+    addListener: (cb: () => void) => void;
+  };
   onInstalled: {
     addListener: (cb: (details: { reason: "install" | "update" | "chrome_update" | "shared_module_update" | "browser_update"; previousVersion?: string }) => void) => void;
   };
@@ -48,9 +51,12 @@ type ChromeTabs = {
   sendMessage: (tabId: number, message: unknown) => Promise<unknown>;
 };
 
+/** data_collection is Firefox only (data_collection_permissions in manifest.firefox.json). */
+type ChromePermissionQuery = { origins?: string[]; permissions?: string[]; data_collection?: string[] };
+
 type ChromePermissions = {
-  contains: (permissions: { origins?: string[]; permissions?: string[] }) => Promise<boolean>;
-  request: (permissions: { origins?: string[]; permissions?: string[] }) => Promise<boolean>;
+  contains: (permissions: ChromePermissionQuery) => Promise<boolean>;
+  request: (permissions: ChromePermissionQuery) => Promise<boolean>;
 };
 
 type ChromeApi = {
@@ -62,15 +68,19 @@ type ChromeApi = {
   tabs: ChromeTabs;
   permissions: ChromePermissions;
   extension?: { inIncognitoContext?: boolean };
+  i18n?: { getUILanguage?: () => string };
 };
 
 declare const chrome: ChromeApi;
 
 declare const __XCB_PROD__: boolean;
+/** Set by the build: true in the Firefox (AMO) package. */
+declare const __XCB_FIREFOX__: boolean;
 
 declare global {
   var chrome: ChromeApi;
   var __XCB_PROD__: boolean;
+  var __XCB_FIREFOX__: boolean;
 }
 
 export {};

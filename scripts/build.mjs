@@ -33,7 +33,7 @@ await esbuild.build({
   format: "iife",
   platform: "browser",
   target: ["chrome120", "firefox128"],
-  define: { __XCB_PROD__: prod ? "true" : "false" },
+  define: { __XCB_PROD__: prod ? "true" : "false", __XCB_FIREFOX__: firefox ? "true" : "false" },
   logLevel: "info",
 });
 

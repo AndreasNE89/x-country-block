@@ -92,11 +92,11 @@ For an unminified build to read, run `npm run build:firefox`. It writes
 |------|---------|
 | `src/hook/inject.ts` | Runs in the page (MAIN world) on x.com; reads the GraphQL responses X already receives |
 | `src/content/main.ts` | Content script: matches posts, hides or highlights them, reports the badge count |
-| `src/background/main.ts` | Background script: toolbar badge, Focus mode unlock after Stripe checkout |
+| `src/background/main.ts` | Background script: toolbar badge, Focus mode unlock once the tamis-verify Worker confirms the checkout |
 | `src/popup/` | Popup UI |
 | `src/shared/` | Matching, settings, GraphQL parsing, country, region and language data |
-| `src/paid-page.ts` | Runs on the Stripe success page (the privacy page with `?paid=1`) |
-| `manifest.firefox.json` | Firefox manifest (add-on id, data consent) |
+| `src/paid-page.ts` | Runs on the Stripe success page (the privacy page with `?session_id=cs_...`): shows the purchase code and asks the background script to verify it |
+| `manifest.firefox.json` | Firefox manifest (add-on id, data consent: none required, financialAndPaymentInfo optional) |
 | `scripts/build.mjs`, `scripts/lib/` | Build, package check and zip writer |
 | `scripts/source-zip.mjs` | Creates this source archive |
 | `test/`, `scripts/test/` | Unit tests (vitest) |

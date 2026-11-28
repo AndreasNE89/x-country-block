@@ -60,6 +60,26 @@
           hidden>Unlock or switch to Hide</button>
       </div>
 
+      <div id="verify-row" class="verify-row" hidden>
+        <p id="verify-text" role="status"></p>
+        <button type="button" id="verify-confirm" class="btn btn-small btn-primary" hidden>Confirm your purchase</button>
+        <button type="button" id="verify-retry" class="btn btn-small btn-primary" hidden>Retry</button>
+        <button type="button" id="verify-dismiss" class="icon-btn" aria-label="Dismiss payment message"
+          hidden>×</button>
+      </div>
+
+      <section id="rate-card" class="rate-card" aria-labelledby="rate-title" hidden>
+        <div class="rate-head">
+          <h2 id="rate-title">Enjoying Tamis?</h2>
+          <button type="button" id="rate-close" class="icon-btn" aria-label="Not now" title="Not now">×</button>
+        </div>
+        <p>A quick rating helps other people find it.</p>
+        <div class="actions">
+          <button type="button" id="rate-review" class="btn btn-small btn-primary">Rate it</button>
+          <button type="button" id="rate-feedback" class="btn btn-small btn-ghost">Something's off?</button>
+        </div>
+      </section>
+
       <section id="pro-card" class="pro-card" aria-labelledby="pro-title" hidden>
         <div class="pro-head">
           <h2 id="pro-title" tabindex="-1">Focus mode <span class="pill">PRO</span></h2>
@@ -68,8 +88,8 @@
         <p id="pro-ended" class="notice" hidden></p>
         <p id="pro-body"></p>
         <p id="pro-price" class="muted"></p>
-        <p id="pro-hint" class="help" hidden>Tamis has no access to andreasne89.github.io, so after paying use
-          Restore below.</p>
+        <p id="pro-hint" class="help" hidden>Tamis has no access to andreasne89.github.io, so after paying
+          paste the purchase code from that page into Restore below.</p>
         <div id="pro-actions" class="actions">
           <button type="button" id="pro-pay" class="btn btn-primary">Unlock Focus mode</button>
           <button type="button" id="pro-trial" class="btn btn-ghost">Try it free</button>
@@ -84,14 +104,18 @@
           </div>
         </div>
         <button type="button" id="pro-restore" class="link link-muted" aria-expanded="false"
-          aria-controls="restore-confirm">Already bought? Restore Focus mode</button>
-        <div id="restore-confirm" class="restore" hidden>
-          <p>Restore Focus mode in this browser? Use this only if you already paid.</p>
-          <div class="actions">
-            <button type="button" id="restore-yes" class="btn btn-small btn-primary">Restore</button>
-            <button type="button" id="restore-no" class="btn btn-small btn-ghost">Cancel</button>
+          aria-controls="restore-form">Already bought? Restore Focus mode</button>
+        <form id="restore-form" class="restore" hidden novalidate>
+          <label for="restore-input" id="restore-label">Paste your purchase code</label>
+          <div class="handle-form">
+            <input id="restore-input" type="text" placeholder="cs_live_…" autocomplete="off" spellcheck="false"
+              aria-describedby="restore-error restore-help" />
+            <button type="submit" id="restore-submit" class="btn btn-small btn-primary">Restore</button>
           </div>
-        </div>
+          <p id="restore-error" class="error" hidden></p>
+          <p id="restore-help" class="help">It starts with cs_ and is shown on the thank-you page after
+            payment. One purchase unlocks up to 3 devices.</p>
+        </form>
       </section>
 
       <div class="switch-row">

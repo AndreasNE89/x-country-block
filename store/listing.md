@@ -58,7 +58,7 @@ Tamis only uses information already loaded on the page: the post's language tag,
 Location labels can be wrong, for example for people who use a VPN or travel. Tamis passes them on as they are.
 
 PRIVATE BY DESIGN
-• Runs entirely in your browser. No extra requests to X, no servers of our own, no analytics.
+• Runs in your browser. No extra requests to X, no analytics. The only server is a purchase check that runs when you buy or restore Focus mode.
 • Your picks, your Focus mode status and a cache of account locations you have already been shown stay on this device. Uninstalling removes them.
 • No flags or labels next to anyone's name. Highlight mode adds a short note inside matched posts, shown only to you, saying why they matched.
 
@@ -75,7 +75,9 @@ Served by GitHub Pages from the site repo `AndreasNE89/AndreasNE89.github.io`,
 file `x-country-block/privacy.html` (this repo has Pages turned off).
 `docs/privacy.html` here is the source: copy it there whenever it changes,
 and before submitting a release whose disclosures changed. Keep the path: it
-is also the Stripe success page that unlocks Focus mode.
+is also the Stripe success page (redirect
+`https://andreasne89.github.io/x-country-block/privacy.html?session_id={CHECKOUT_SESSION_ID}`)
+where Tamis picks up the purchase code to verify.
 
 ### Support
 
@@ -122,7 +124,7 @@ Filter posts on x.com and twitter.com by the countries, regions and languages th
 **Permission justification: storage**
 
 ```
-Saves the user's picks (countries, regions, languages), the filter mode, the highlight and pause settings, the accounts the user chooses to always show, and Focus mode purchase and trial status. Also keeps a local cache of public profile data (handle, profile location, "Account based in" or "Connected via", language) for accounts whose posts were already shown, so matching keeps working while scrolling. Everything stays in chrome.storage.local on the device and is never sent anywhere.
+Saves the user's picks (countries, regions, languages), the filter mode, the highlight and pause settings, the accounts the user chooses to always show, Focus mode purchase and trial status (including the Stripe purchase code and a random install ID used for the purchase check), and on-device counters for a one-time "rate this extension" card (install date, number of days the filter acted, whether the card was answered). Also keeps a local cache of public profile data (handle, profile location, "Account based in" or "Connected via", language) for accounts whose posts were already shown, so matching keeps working while scrolling. Everything stays in chrome.storage.local on the device. Only the purchase code and the random install ID are ever sent, to the developer's purchase-check service, when the user buys or restores Focus mode.
 ```
 
 **Permission justification: host permissions**
@@ -130,7 +132,7 @@ Saves the user's picks (countries, regions, languages), the filter mode, the hig
 ```
 x.com and twitter.com: the extension's only job is to filter posts on these sites. Its scripts read the posts and profile data that X has already loaded into the page, compare them with the user's picks, and hide or outline matching posts. It makes no requests of its own to X or anywhere else.
 
-andreasne89.github.io/x-country-block/privacy.html: a small script runs only on this one page, which is the developer's privacy policy and also the page Stripe returns buyers to after a Focus mode purchase. When the page is opened with the purchase confirmation, the script tells the extension to unlock Focus mode on this device. It reads nothing else and runs on no other page.
+andreasne89.github.io/x-country-block/privacy.html: a small script runs only on this one page, which is the developer's privacy policy and also the page Stripe returns buyers to after a Focus mode purchase. When the page is opened with a Stripe Checkout Session ID in its address, the script shows that purchase code to the buyer and passes it to the extension's background script, which confirms it with the developer's purchase-check service (tamis-verify.andreas-nelvik-engebretsen.workers.dev) before unlocking Focus mode on this device. It reads nothing else and runs on no other page. The purchase-check service needs no host permission: it answers with CORS headers for extension origins.
 ```
 
 **Are you using remote code?**
@@ -138,7 +140,7 @@ andreasne89.github.io/x-country-block/privacy.html: a small script runs only on 
 No, I am not using remote code.
 
 ```
-All JavaScript ships inside the package. The extension loads no remote scripts, uses no eval, and makes no network requests. Focus mode checkout is a Stripe Payment Link opened in a normal browser tab.
+All JavaScript ships inside the package. The extension loads no remote scripts and uses no eval. Its only network request is a JSON POST to the developer's purchase-check service (tamis-verify.andreas-nelvik-engebretsen.workers.dev) when the user buys or restores Focus mode; the answer is a status word, never code. Focus mode checkout is a Stripe Payment Link opened in a normal browser tab.
 ```
 
 **Data usage**
@@ -147,6 +149,12 @@ Tick only **Website content**, and describe it as:
 
 ```
 The extension reads the content of x.com and twitter.com pages (posts, their language and place tags, and the public profile fields X shows for their authors) to decide which posts to hide or highlight. This processing happens only on the user's device. A cache of public profile fields is kept in local extension storage to speed up matching; it is never transmitted, sold or shared.
+```
+
+Also tick **Financial and payment information**, and describe it as:
+
+```
+Only when the user buys or restores Focus mode: the Stripe Checkout Session ID (a purchase code, not card or account details) and a random install ID are sent to the developer's purchase-check service at tamis-verify.andreas-nelvik-engebretsen.workers.dev, which asks Stripe whether that checkout was paid and records the install ID on the purchase so one purchase unlocks at most 3 devices. No name, email, browsing data or picks are sent. The service keeps no logs and stores no IP addresses.
 ```
 
 Leave every other data category unticked. Payment happens on Stripe's own
@@ -196,17 +204,22 @@ Filter posts on X by country, region, or post language, using X's "Account based
 ```
 
 **Data collection**: the manifest declares
-`data_collection_permissions.required: ["none"]`. Nothing leaves the
-device.
+`data_collection_permissions` with `required: ["none"]` and
+`optional: ["financialAndPaymentInfo"]`. Only the Focus mode purchase check
+leaves the device (the Checkout Session ID and a random install ID), and on
+Firefox only after the user grants that optional permission from the popup's
+"Confirm your purchase" or Restore button; see the reviewer notes.
 
 **Notes to reviewer**
 
 ```
-Tamis (formerly X Country Block) filters posts on x.com by country, region and language, using only data X has already loaded; it makes no network requests.
+Tamis (formerly X Country Block) filters posts on x.com by country, region and language, using only data X has already loaded. Its only network request is the Focus mode purchase check described below.
 
 Build: see BUILD.md in the source archive (npm ci, then npm run build:firefox:prod). With Node.js 22.23.2, the version in BUILD.md, the zip rebuilds byte-for-byte. With another Node.js version the extracted files are identical, but the compressed bytes can differ (see BUILD.md step 5).
 
-Focus mode is a one-time Stripe payment. After checkout Stripe redirects to https://andreasne89.github.io/x-country-block/privacy.html?paid=1, where the paid-page.js content script tells the background script to unlock Focus mode locally. To test Focus mode without paying, start the free 7-day trial from the popup.
+Focus mode is a one-time Stripe payment. After checkout Stripe redirects to https://andreasne89.github.io/x-country-block/privacy.html?session_id={CHECKOUT_SESSION_ID}. The paid-page.js content script passes that Checkout Session ID to the background script, which POSTs it with a random install ID to https://tamis-verify.andreas-nelvik-engebretsen.workers.dev/verify (source in worker/ of the repo). Focus mode unlocks only when that service, after checking the session with Stripe, answers "paid". No host permission is used for it; the service sends CORS headers for extension origins. The popup's "Already bought? Restore Focus mode" sends a pasted session ID through the same check. Firefox data consent: the manifest declares required ["none"] and optional ["financialAndPaymentInfo"]. Until that permission is granted nothing is sent: the background script only stores the session ID and the popup shows "Confirm your purchase", which calls browser.permissions.request({ data_collection: ["financialAndPaymentInfo"] }) from the click (Restore does the same). If it is already granted (permissions.contains) there is no prompt; if it is declined, the popup explains that Focus mode can't be confirmed without sending the purchase code. To test Focus mode without paying, start the free 7-day trial from the popup.
+
+Feedback: after a week and 5 days on which the filter acted, the popup shows a one-time card with "Rate it" (opens this store's review page) and "Something's off?" (opens https://ext-feedback.andreas-nelvik-engebretsen.workers.dev/feedback in a new tab). The uninstall URL is https://ext-feedback.andreas-nelvik-engebretsen.workers.dev/bye. Both URLs carry only the extension name, version and UI language; the counters behind the card stay in local storage and are never sent.
 ```
 
 **Release notes** (the version's "What's new" field)

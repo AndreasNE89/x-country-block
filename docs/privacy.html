@@ -242,7 +242,7 @@
         <code>ext-feedback.andreas-nelvik-engebretsen.workers.dev</code>, which runs on Cloudflare Workers.
         Both are optional. The address of each page tells it only the extension name (Tamis), its version
         and your browser's language. The page receives only what you choose to type or select and submit
-        there. There are no identifiers: no install ID, account, X handle, browsing data or picks. Cloudflare
+        there. Like any web page, it also receives your IP address and the standard headers your browser sends; the IP address is used only to limit how many answers can be sent per minute and is never stored with an answer, and an answer is stored with its date only, not the time. There are no identifiers: no install ID, account, X handle, browsing data or picks. Cloudflare
         handles the connection under the
         <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>. “Rate it” opens
         the extension's page in your browser's add-on store, which has its own privacy policy.

@@ -13,7 +13,8 @@ All notable changes to Tamis (formerly X Country Block). Versions match
   by the extension's content script; `docs/privacy.html` is unchanged.
 - Focus mode price line: "$5.99 once · up to 3 devices · no subscription".
 - The popup rate card now waits for an X tab where Tamis has set something
-  aside (its other rules are unchanged).
+  aside (its other rules are unchanged). This is decided once, when the popup
+  opens, so the card never appears or disappears while the popup is open.
 - After Restore (or Retry / Confirm your purchase) unlocks Focus mode, the
   popup shows "Focus mode unlocked." with a × until dismissed, instead of
   only announcing it to screen readers.

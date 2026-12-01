@@ -15,7 +15,7 @@ const ELIGIBLE: RateCardRecord = { installedAt: NOW - MIN_AGE_MS, wins: 5, winDa
 
 let handle: PopupHandle | null = null;
 
-async function open(initial: Raw, tabUrl = "https://x.com/home", count = 12) {
+async function open(initial: Raw, tabUrl = "https://x.com/home", count = 12, pollMs = 0) {
   document.body.innerHTML = BODY;
   const data: Raw = structuredClone(initial);
   const api = {
@@ -41,7 +41,7 @@ async function open(initial: Raw, tabUrl = "https://x.com/home", count = 12) {
     runtime: { id: "abcdefghijklmnop", getManifest: () => ({ version: "0.2.0", name: "Tamis" }) },
     i18n: { getUILanguage: () => "nb-NO" },
   };
-  handle = startPopup({ api: api as unknown as typeof chrome, doc: document, now: () => NOW, prod: true, pollMs: 0 });
+  handle = startPopup({ api: api as unknown as typeof chrome, doc: document, now: () => NOW, prod: true, pollMs });
   await handle.ready;
   await new Promise((resolve) => setTimeout(resolve, 0));
   return { api, data };
@@ -81,6 +81,24 @@ describe("popup rate card", () => {
     expect(card().hidden).toBe(true);
     handle?.dispose();
     await open({ [RATE_CARD_KEY]: ELIGIBLE }, "https://x.com/home", 1);
+    expect(card().hidden).toBe(false);
+  });
+
+  it("should not pop in when the tab starts setting things aside while the popup is open", async () => {
+    const { api } = await open({ [RATE_CARD_KEY]: ELIGIBLE }, "https://x.com/home", 0, 10);
+    expect(card().hidden).toBe(true);
+    api.tabs.sendMessage.mockResolvedValue({ ok: true, count: 5, version: "0.2.0" });
+    const probes = api.tabs.sendMessage.mock.calls.length;
+    await vi.waitFor(() => expect(api.tabs.sendMessage.mock.calls.length).toBeGreaterThan(probes + 1));
+    expect(card().hidden).toBe(true);
+  });
+
+  it("should not vanish when the tab's count drops to 0 while the popup is open", async () => {
+    const { api } = await open({ [RATE_CARD_KEY]: ELIGIBLE }, "https://x.com/home", 12, 10);
+    expect(card().hidden).toBe(false);
+    api.tabs.sendMessage.mockResolvedValue({ ok: true, count: 0, version: "0.2.0" });
+    const probes = api.tabs.sendMessage.mock.calls.length;
+    await vi.waitFor(() => expect(api.tabs.sendMessage.mock.calls.length).toBeGreaterThan(probes + 1));
     expect(card().hidden).toBe(false);
   });
 

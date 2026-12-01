@@ -175,6 +175,9 @@ export function startPopup(options: PopupOptions): PopupHandle {
   let restoreMessage: string | null = null;
   // "Focus mode unlocked." after this popup's own check; kept in memory only, until ×.
   let unlockedShown = false;
+  // Whether this popup opened on an X tab where Tamis had set something aside. Decided once,
+  // on the tab's first answer, so the rate card never pops in or out under the pointer.
+  let rateMoment: boolean | null = null;
   // Firefox: whether the data-collection permission the purchase check needs is granted
   // (null until read), and whether the user just turned the prompt down.
   let consentGranted: boolean | null = null;
@@ -284,14 +287,16 @@ export function startPopup(options: PopupOptions): PopupHandle {
 
   /**
    * An offer, a payment message or a page warning is showing: the rate card stays out of the
-   * way. It also waits for an X tab where Tamis has set something aside right now, so it asks
-   * at a moment the filter visibly works.
+   * way. It also needs the popup to have opened on an X tab where Tamis had set something
+   * aside, so it asks at a moment the filter visibly works. That is decided once per popup
+   * (rateMoment), not on every 2 s re-probe, so the card never appears or vanishes under the
+   * pointer as the tab's count changes.
    */
   function rateCardBlocked(): boolean {
     if (!loaded || !ui.proCard.hidden || !ui.verifyRow.hidden || !ui.trialRow.hidden || !ui.pageAction.hidden) {
       return true;
     }
-    return page.kind !== "ready" || page.count === 0;
+    return rateMoment !== true;
   }
 
   function paintStatus(): void {
@@ -710,6 +715,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
     if (disposed) return;
     if (page.kind === "reloading" && next.kind !== "ready" && now() < reloadUntil) return;
     page = next;
+    if (rateMoment === null && next.kind !== "checking") rateMoment = next.kind === "ready" && next.count > 0;
     derive();
     paint();
   }

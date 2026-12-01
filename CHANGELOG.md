@@ -3,6 +3,20 @@
 All notable changes to Tamis (formerly X Country Block). Versions match
 `package.json` and both manifests; `npm run check-version` enforces this.
 
+## 0.3.1 - 2026-12-01
+
+New name in the store; nothing else changed.
+
+- Chrome Web Store and Edge name (`manifest.json`): "Tamis: Hide Posts
+  by Country, Location & Language for X (Twitter)".
+- Firefox Add-ons name (`manifest.firefox.json`): "Tamis: Hide Posts by
+  Country for X (Twitter)", since AMO allows 45 characters.
+- Summary in both manifests: "Filter X (Twitter) by account location,
+  country, region or language. Hide or highlight matching tweets, or show
+  only your picks."
+- Copy from `store/LISTING-2026-12.md`. English only: the translated names
+  and summaries wait for `_locales/` and a native review.
+
 ## 0.3.0 - 2026-11-28
 
 ### Focus mode purchases are checked

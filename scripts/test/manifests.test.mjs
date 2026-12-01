@@ -19,15 +19,25 @@ const X_HOSTS = [
 // Must equal STRIPE_SUCCESS_PATH and the Stripe Payment Link redirect.
 const PAID_PAGE = "https://andreasne89.github.io/x-country-block/privacy.html*";
 
+// The store titles from store/LISTING-2026-12.md. The CWS name is too long
+// for AMO (45 characters), so Firefox ships the shorter AMO name.
+const CWS_NAME = "Tamis: Hide Posts by Country, Location & Language for X (Twitter)";
+const AMO_NAME = "Tamis: Hide Posts by Country for X (Twitter)";
+const SUMMARY =
+  "Filter X (Twitter) by account location, country, region or language. Hide or highlight matching tweets, or show only your picks.";
+const chars = (text) => [...text].length;
+
 describe.each([
-  ["manifest.json", chrome],
-  ["manifest.firefox.json", firefox],
-])("%s", (_file, manifest) => {
+  ["manifest.json", chrome, CWS_NAME, 75],
+  ["manifest.firefox.json", firefox, AMO_NAME, 45],
+])("%s", (_file, manifest, name, nameLimit) => {
   it("uses the Tamis name and a summary within the store limit", () => {
-    expect(manifest.name).toBe("Tamis: Country & Language Filter for X");
+    expect(manifest.name).toBe(name);
+    expect(chars(manifest.name)).toBeLessThanOrEqual(nameLimit);
     expect(manifest.short_name).toBe("Tamis");
     expect(manifest.action.default_title).toBe("Tamis");
-    expect(manifest.description.length).toBeLessThanOrEqual(132);
+    expect(manifest.description).toBe(SUMMARY);
+    expect(chars(manifest.description)).toBeLessThanOrEqual(132);
     expect(`${manifest.name} ${manifest.description}`).not.toMatch(/block|ban\b|foreign/i);
   });
 
@@ -42,8 +52,8 @@ describe.each([
 });
 
 describe("manifests", () => {
-  it("agree on everything except browser-specific keys", () => {
-    const shared = ({ background, browser_specific_settings, minimum_chrome_version, action, ...rest }) => ({
+  it("agree on everything except browser-specific keys and the store name", () => {
+    const shared = ({ name, background, browser_specific_settings, minimum_chrome_version, action, ...rest }) => ({
       ...rest,
       action: { ...action, default_icon: undefined },
     });

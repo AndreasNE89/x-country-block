@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Tamis: Country & Language Filter for X",
+  "name": "Tamis: Hide Posts by Country for X (Twitter)",
   "short_name": "Tamis",
-  "version": "0.3.0",
-  "description": "Filter your X feed by country, region, or post language via X’s “Account based in” label. Hide, highlight, or show only your picks.",
+  "version": "0.3.1",
+  "description": "Filter X (Twitter) by account location, country, region or language. Hide or highlight matching tweets, or show only your picks.",
   "permissions": ["storage"],
   "host_permissions": [
     "https://x.com/*",

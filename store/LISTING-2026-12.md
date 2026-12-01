@@ -8,6 +8,21 @@ name, summary, description, category, tags and search terms.
 
 Status: draft, written 1 Dec 2026. Nothing has been pasted yet.
 
+Shipped in the package (0.3.1, built 1 Dec 2026, not uploaded yet):
+
+- Section 1 Name and Summary are the `manifest.json` `name` and
+  `description`. The Chrome zip is also the Edge zip, so section 3 Name
+  and Short description ship with it (the 65-character name, not the
+  45-character fallback).
+- Section 2 Name is the `manifest.firefox.json` `name`. The Firefox
+  manifest `description` is the section 1 Summary (prerequisite 2). The
+  section 2 AMO Summary (240 characters) is a Developer Hub field and is
+  not in the package.
+- Not shipped: section 4 translations and prerequisite 3 (`_locales/`,
+  `__MSG_` keys). They wait for native review and a later release.
+- Dashboard-only, still to paste: every Description, Category, AMO tags
+  and summary, and the Edge search terms.
+
 Why now, from the market check of 1 Dec 2026:
 
 - Tamis has 10 Chrome users and ranks #80 for "country". It has 4 daily

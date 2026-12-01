@@ -18,19 +18,29 @@ targeted country.
 
 ### Name (from the manifest)
 
+Chrome Web Store and Edge (`manifest.json`):
+
 ```
-Tamis: Country & Language Filter for X
+Tamis: Hide Posts by Country, Location & Language for X (Twitter)
 ```
 
-38 characters (CWS limit 75, AMO limit 50).
+65 characters (CWS limit 75). Since 0.3.1, from `store/LISTING-2026-12.md`.
+
+Firefox Add-ons (`manifest.firefox.json`):
+
+```
+Tamis: Hide Posts by Country for X (Twitter)
+```
+
+44 characters (AMO limit 45). The CWS name does not fit on AMO.
 
 ### Summary (from the manifest; CWS and Edge short description)
 
 ```
-Filter your X feed by country, region, or post language via X’s “Account based in” label. Hide, highlight, or show only your picks.
+Filter X (Twitter) by account location, country, region or language. Hide or highlight matching tweets, or show only your picks.
 ```
 
-131 characters (limit 132).
+128 characters (limit 132). The same in both manifests.
 
 ### Long description (CWS detailed description, Edge description, AMO description)
 
@@ -92,7 +102,7 @@ Dashboard: item `gbealimmmdpllngehcjmgaifdmodijhm`.
 
 ### Package
 
-`release/x-country-block-0.3.0-chrome.zip`, built by `npm run build:prod`.
+`release/x-country-block-0.3.1-chrome.zip`, built by `npm run build:prod`.
 `manifest.json` is at the zip root.
 
 ### Store listing tab
@@ -177,16 +187,16 @@ slug stays).
 
 ### Files
 
-- Add-on: `release/x-country-block-0.3.0-firefox.zip`, built by
+- Add-on: `release/x-country-block-0.3.1-firefox.zip`, built by
   `npm run build:firefox:prod`.
-- Source code: `release/x-country-block-0.3.0-source.zip`, built by
+- Source code: `release/x-country-block-0.3.1-source.zip`, built by
   `npm run source:zip`. Rebuild steps are in `BUILD.md`.
 
 ### Listing fields
 
 | Field | Value |
 |-------|-------|
-| Name | From the manifest (38 of 50 characters) |
+| Name | From the manifest (44 of 45 characters) |
 | Summary | See below (232 of 250 characters) |
 | Description | Long description (see Shared text) |
 | Categories | Social & Communication |
@@ -225,21 +235,14 @@ Feedback: after a week and 5 days on which the filter acted, the popup shows a o
 **Release notes** (the version's "What's new" field)
 
 ```
-Focus mode purchases are now confirmed with Stripe before Focus mode unlocks. If you already bought it, you keep it.
-
-New
-• "Already bought? Restore Focus mode" takes the purchase code shown on the thank-you page after checkout and unlocks Focus mode on another device (up to 3).
-• After you have used Tamis for a while, the popup asks once whether you would rate it, with a link to tell us what is off instead.
-• An optional short survey opens if you uninstall.
-
-Firefox: the purchase code is only sent after you allow it from the popup.
+New name in the store; nothing else changed.
 ```
 
 ---
 
 ## Microsoft Edge Add-ons
 
-New listing. Upload the Chrome package: `release/x-country-block-0.3.0-chrome.zip`.
+New listing. Upload the Chrome package: `release/x-country-block-0.3.1-chrome.zip`.
 
 | Field | Value |
 |-------|-------|

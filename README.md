@@ -96,9 +96,9 @@ Focus mode. Never upload them.
 
 | Command | Output | Upload to |
 |---------|--------|-----------|
-| `npm run build:prod` | `release/x-country-block-0.3.1-chrome.zip` | Chrome Web Store, Edge Add-ons |
-| `npm run build:firefox:prod` | `release/x-country-block-0.3.1-firefox.zip` | Firefox Add-ons |
-| `npm run source:zip` | `release/x-country-block-0.3.1-source.zip` | Firefox Add-ons (source code) |
+| `npm run build:prod` | `release/x-country-block-0.3.2-chrome.zip` | Chrome Web Store, Edge Add-ons |
+| `npm run build:firefox:prod` | `release/x-country-block-0.3.2-firefox.zip` | Firefox Add-ons |
+| `npm run source:zip` | `release/x-country-block-0.3.2-source.zip` | Firefox Add-ons (source code) |
 
 Mozilla reviewers: [BUILD.md](BUILD.md) explains how to rebuild the Firefox
 package from the source archive.

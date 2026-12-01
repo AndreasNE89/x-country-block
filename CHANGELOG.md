@@ -3,7 +3,9 @@
 All notable changes to Tamis (formerly X Country Block). Versions match
 `package.json` and both manifests; `npm run check-version` enforces this.
 
-## Unreleased
+## 0.3.2 - 2026-12-01
+
+A rating line on the thank-you page, a clearer price line, and popup fixes.
 
 - Thank-you page: once Tamis confirms the payment, a line under the unlock
   note says "Enjoying Tamis? A quick rating helps other people find it."

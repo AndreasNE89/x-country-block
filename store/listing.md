@@ -102,7 +102,7 @@ Dashboard: item `gbealimmmdpllngehcjmgaifdmodijhm`.
 
 ### Package
 
-`release/x-country-block-0.3.1-chrome.zip`, built by `npm run build:prod`.
+`release/x-country-block-0.3.2-chrome.zip`, built by `npm run build:prod`.
 `manifest.json` is at the zip root.
 
 ### Store listing tab
@@ -187,9 +187,9 @@ slug stays).
 
 ### Files
 
-- Add-on: `release/x-country-block-0.3.1-firefox.zip`, built by
+- Add-on: `release/x-country-block-0.3.2-firefox.zip`, built by
   `npm run build:firefox:prod`.
-- Source code: `release/x-country-block-0.3.1-source.zip`, built by
+- Source code: `release/x-country-block-0.3.2-source.zip`, built by
   `npm run source:zip`. Rebuild steps are in `BUILD.md`.
 
 ### Listing fields
@@ -229,20 +229,25 @@ Build: see BUILD.md in the source archive (npm ci, then npm run build:firefox:pr
 
 Focus mode is a one-time Stripe payment. After checkout Stripe redirects to https://andreasne89.github.io/x-country-block/privacy.html?session_id={CHECKOUT_SESSION_ID}. The paid-page.js content script passes that Checkout Session ID to the background script, which POSTs it with a random install ID to https://tamis-verify.andreas-nelvik-engebretsen.workers.dev/verify (source in worker/ of the repo). Focus mode unlocks only when that service, after checking the session with Stripe, answers "paid". No host permission is used for it; the service sends CORS headers for extension origins. The popup's "Already bought? Restore Focus mode" sends a pasted session ID through the same check. Firefox data consent: the manifest declares required ["none"] and optional ["financialAndPaymentInfo"]. Until that permission is granted nothing is sent: the background script only stores the session ID and the popup shows "Confirm your purchase", which calls browser.permissions.request({ data_collection: ["financialAndPaymentInfo"] }) from the click (Restore does the same). If it is already granted (permissions.contains) there is no prompt; if it is declined, the popup explains that Focus mode can't be confirmed without sending the purchase code. To test Focus mode without paying, start the free 7-day trial from the popup.
 
-Feedback: after a week and 5 days on which the filter acted, the popup shows a one-time card with "Rate it" (opens this store's review page) and "Something's off?" (opens https://ext-feedback.andreas-nelvik-engebretsen.workers.dev/feedback in a new tab). The uninstall URL is https://ext-feedback.andreas-nelvik-engebretsen.workers.dev/bye. Both URLs carry only the extension name, version and UI language; the counters behind the card stay in local storage and are never sent.
+Feedback: after a week and 5 days on which the filter acted, the popup shows a one-time card with "Rate it" (opens this store's review page) and "Something's off?" (opens https://ext-feedback.andreas-nelvik-engebretsen.workers.dev/feedback in a new tab). The uninstall URL is https://ext-feedback.andreas-nelvik-engebretsen.workers.dev/bye. Since 0.3.2 the card also needs the popup to open on an x.com tab where Tamis has filtered something, and after a confirmed payment the paid-page.js content script adds the same pair of links ("Rate it" and "Something's off?", always together) under the unlock note on the thank-you page; either link only marks the card done in local storage. Both URLs carry only the extension name, version and UI language; the counters behind the card stay in local storage and are never sent.
 ```
 
 **Release notes** (the version's "What's new" field)
 
 ```
-New name in the store; nothing else changed.
+Small fixes and polish.
+
+• After a confirmed Focus mode payment, the thank-you page shows a short line asking for a rating, with "Something's off?" next to it if you'd rather tell us what to fix.
+• The Focus mode price now says it covers up to 3 devices.
+• After Restore unlocks Focus mode, the popup says "Focus mode unlocked." until you close the message.
+• The rating card in the popup now only shows when you open it on an X tab where Tamis has already filtered something, and it no longer appears or disappears while the popup is open.
 ```
 
 ---
 
 ## Microsoft Edge Add-ons
 
-New listing. Upload the Chrome package: `release/x-country-block-0.3.1-chrome.zip`.
+New listing. Upload the Chrome package: `release/x-country-block-0.3.2-chrome.zip`.
 
 | Field | Value |
 |-------|-------|

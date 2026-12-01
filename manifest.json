@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Tamis: Hide Posts by Country, Location & Language for X (Twitter)",
   "short_name": "Tamis",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Filter X (Twitter) by account location, country, region or language. Hide or highlight matching tweets, or show only your picks.",
   "minimum_chrome_version": "120",
   "permissions": ["storage"],

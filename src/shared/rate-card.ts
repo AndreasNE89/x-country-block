@@ -95,6 +95,33 @@ export function rateCardActed(record: RateCardRecord): RateCardRecord {
   return { ...record, state: "done" };
 }
 
+/**
+ * The thank-you page asks the background script to mark the card done after its own
+ * Rate it or Something's off? link, so the popup does not ask again.
+ */
+export const RATE_DONE_MESSAGE = "xcb-rate-done" as const;
+
+export type RateDoneMessage = { type: typeof RATE_DONE_MESSAGE };
+
+export function isRateDoneMessage(value: unknown): value is RateDoneMessage {
+  return Boolean(value && typeof value === "object" && (value as { type?: unknown }).type === RATE_DONE_MESSAGE);
+}
+
+/** True when the card will never ask again: rated, sent feedback, or Not now twice. */
+export function isRateCardFinished(value: unknown): boolean {
+  const state = parseRateCard(value)?.state;
+  return state === "done" || state === "never";
+}
+
+/**
+ * The record to store after a Rate it or Something's off? outside the popup, or null when
+ * the card is already finished. With no record yet, starts one as the update migration does.
+ */
+export function rateCardActedFrom(existing: unknown, now: number): RateCardRecord | null {
+  if (isRateCardFinished(existing)) return null;
+  return rateCardActed(parseRateCard(existing) ?? fresh(now - MIN_AGE_MS));
+}
+
 /** Not now (×): back in 30 days the first time, never again the second. */
 export function rateCardDismissed(record: RateCardRecord, now: number): RateCardRecord {
   const dismissals = record.dismissals + 1;

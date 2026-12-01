@@ -103,6 +103,10 @@ export const VERIFY_CONSENT_TEXT =
   "To unlock Focus mode, Tamis sends your purchase code to its server to check it with Stripe.";
 export const VERIFY_DENIED_TEXT =
   "Focus mode can't be confirmed without sending the purchase code to Tamis's server.";
+export const VERIFY_UNLOCKED_TEXT = "Focus mode unlocked.";
+
+/** Shown in the popup right after its own Restore, Retry or Confirm unlocked Focus mode. */
+export const VERIFY_UNLOCKED_NOTE: VerifyNote = { text: VERIFY_UNLOCKED_TEXT, retry: false, dismiss: true };
 
 /** denied: the user just turned down the Firefox data-collection prompt. */
 export function verifyNote(state: VerifyState | null, paid: boolean, denied = false): VerifyNote | null {

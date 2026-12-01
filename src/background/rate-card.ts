@@ -1,5 +1,11 @@
 import { uninstallUrl } from "../shared/feedback.ts";
-import { localDayKey, RATE_CARD_KEY, rateCardOnInstalled, recordWinDay } from "../shared/rate-card.ts";
+import {
+  localDayKey,
+  RATE_CARD_KEY,
+  rateCardActedFrom,
+  rateCardOnInstalled,
+  recordWinDay,
+} from "../shared/rate-card.ts";
 
 type LocalArea = {
   get: (keys: string[]) => Promise<Record<string, unknown>>;
@@ -43,6 +49,18 @@ export function createWinRecorder(deps: Deps): (count: number) => void {
       }
     });
   };
+}
+
+/** Rate it or Something's off? on the thank-you page: the popup card is done for good. */
+export async function markRateCardDone(deps: Deps): Promise<void> {
+  const now = deps.now ?? Date.now;
+  try {
+    const stored = await deps.storage.get([RATE_CARD_KEY]);
+    const next = rateCardActedFrom(stored[RATE_CARD_KEY], now());
+    if (next) await deps.storage.set({ [RATE_CARD_KEY]: next });
+  } catch {
+    // storage unavailable: the popup card may ask once more
+  }
 }
 
 type RuntimeLike = {

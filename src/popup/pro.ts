@@ -68,7 +68,8 @@ export function unlockLabel(): string {
 }
 
 export function priceLine(): string {
-  return `${PRO_PRICE_LABEL} once · no subscription`;
+  // The same device limit the tamis-verify Worker enforces (MAX_DEVICES) and Restore's help names.
+  return `${PRO_PRICE_LABEL} once · up to 3 devices · no subscription`;
 }
 
 export function trialButtonLabel(): string {

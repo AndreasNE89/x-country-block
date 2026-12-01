@@ -3,6 +3,21 @@
 All notable changes to Tamis (formerly X Country Block). Versions match
 `package.json` and both manifests; `npm run check-version` enforces this.
 
+## Unreleased
+
+- Thank-you page: once Tamis confirms the payment, a line under the unlock
+  note says "Enjoying Tamis? A quick rating helps other people find it."
+  with "Rate it" and "Something's off?" side by side. Either link marks the
+  popup's rate card done. The line is not shown for any other result, or to
+  someone who already rated, sent feedback or said Not now twice. It is added
+  by the extension's content script; `docs/privacy.html` is unchanged.
+- Focus mode price line: "$5.99 once · up to 3 devices · no subscription".
+- The popup rate card now waits for an X tab where Tamis has set something
+  aside (its other rules are unchanged).
+- After Restore (or Retry / Confirm your purchase) unlocks Focus mode, the
+  popup shows "Focus mode unlocked." with a × until dismissed, instead of
+  only announcing it to screen readers.
+
 ## 0.3.1 - 2026-12-01
 
 New name in the store; nothing else changed.

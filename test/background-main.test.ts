@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { RATE_CARD_KEY, RATE_DONE_MESSAGE } from "../src/shared/rate-card.ts";
 import { STRIPE_SUCCESS_PATH } from "../src/shared/stripe.ts";
 import { VERIFY_MESSAGE, VERIFY_URL } from "../src/shared/verify.ts";
 
@@ -112,6 +113,24 @@ describe("background Stripe unlock", () => {
     await flush();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(api.storage.local.set).not.toHaveBeenCalledWith({ onlyShowPaid: true });
+    expect(sendResponse).not.toHaveBeenCalled();
+  });
+});
+
+describe("background rate card from the thank-you page", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("should mark the popup rate card done and answer nothing", async () => {
+    const { api, messageListeners } = await loadBackground();
+    const sendResponse = vi.fn();
+    expect(messageListeners[0]({ type: RATE_DONE_MESSAGE }, { tab: { id: 9 } }, sendResponse)).toBeUndefined();
+    await flush();
+    expect(api.storage.local.set).toHaveBeenCalledWith({
+      [RATE_CARD_KEY]: expect.objectContaining({ state: "done" }),
+    });
+    expect(api.action.setBadgeText).not.toHaveBeenCalled();
     expect(sendResponse).not.toHaveBeenCalled();
   });
 });

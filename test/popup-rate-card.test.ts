@@ -15,7 +15,7 @@ const ELIGIBLE: RateCardRecord = { installedAt: NOW - MIN_AGE_MS, wins: 5, winDa
 
 let handle: PopupHandle | null = null;
 
-async function open(initial: Raw, tabUrl = "https://x.com/home") {
+async function open(initial: Raw, tabUrl = "https://x.com/home", count = 12) {
   document.body.innerHTML = BODY;
   const data: Raw = structuredClone(initial);
   const api = {
@@ -31,7 +31,7 @@ async function open(initial: Raw, tabUrl = "https://x.com/home") {
     },
     tabs: {
       query: vi.fn(async () => [{ id: 7, url: tabUrl }]),
-      sendMessage: vi.fn(async () => ({ ok: true, count: 0, version: "0.2.0" })),
+      sendMessage: vi.fn(async () => ({ ok: true, count, version: "0.2.0" })),
       reload: vi.fn(async () => undefined),
       create: vi.fn(async () => ({})),
       remove: vi.fn(async () => undefined),
@@ -71,6 +71,17 @@ describe("popup rate card", () => {
     handle?.dispose();
     await open({});
     expect(card().hidden).toBe(true);
+  });
+
+  it("should wait for an X tab where Tamis has set something aside", async () => {
+    await open({ [RATE_CARD_KEY]: ELIGIBLE }, "https://x.com/home", 0);
+    expect(card().hidden).toBe(true);
+    handle?.dispose();
+    await open({ [RATE_CARD_KEY]: ELIGIBLE }, "https://example.com/");
+    expect(card().hidden).toBe(true);
+    handle?.dispose();
+    await open({ [RATE_CARD_KEY]: ELIGIBLE }, "https://x.com/home", 1);
+    expect(card().hidden).toBe(false);
   });
 
   it("should give way to the Focus mode offer", async () => {

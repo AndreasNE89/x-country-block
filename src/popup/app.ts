@@ -11,6 +11,8 @@ import {
   VERIFY_DENIED_TEXT,
   VERIFY_LIMIT_TEXT,
   VERIFY_RETRY_TEXT,
+  VERIFY_UNLOCKED_NOTE,
+  VERIFY_UNLOCKED_TEXT,
   VERIFY_UNPAID_TEXT,
   verifyNote,
   verifyStateFromUnknown,
@@ -171,6 +173,8 @@ export function startPopup(options: PopupOptions): PopupHandle {
   let storedSessionId: string | null = null;
   let verifying = false;
   let restoreMessage: string | null = null;
+  // "Focus mode unlocked." after this popup's own check; kept in memory only, until ×.
+  let unlockedShown = false;
   // Firefox: whether the data-collection permission the purchase check needs is granted
   // (null until read), and whether the user just turned the prompt down.
   let consentGranted: boolean | null = null;
@@ -278,9 +282,16 @@ export function startPopup(options: PopupOptions): PopupHandle {
     rateCard?.paint();
   }
 
-  /** An offer, a payment message or a page warning is showing: the rate card stays out of the way. */
+  /**
+   * An offer, a payment message or a page warning is showing: the rate card stays out of the
+   * way. It also waits for an X tab where Tamis has set something aside right now, so it asks
+   * at a moment the filter visibly works.
+   */
   function rateCardBlocked(): boolean {
-    return !loaded || !ui.proCard.hidden || !ui.verifyRow.hidden || !ui.trialRow.hidden || !ui.pageAction.hidden;
+    if (!loaded || !ui.proCard.hidden || !ui.verifyRow.hidden || !ui.trialRow.hidden || !ui.pageAction.hidden) {
+      return true;
+    }
+    return page.kind !== "ready" || page.count === 0;
   }
 
   function paintStatus(): void {
@@ -369,7 +380,11 @@ export function startPopup(options: PopupOptions): PopupHandle {
 
   function paintVerify(): void {
     // While the Restore form is open it shows the result itself.
-    const note = restoreOpen ? null : verifyNote(verifyState, settings.onlyShowPaid, consentDenied);
+    const note = restoreOpen
+      ? null
+      : unlockedShown
+        ? VERIFY_UNLOCKED_NOTE
+        : verifyNote(verifyState, settings.onlyShowPaid, consentDenied);
     ui.verifyRow.hidden = note === null;
     if (ui.verifyText.textContent !== (note?.text ?? "")) ui.verifyText.textContent = note?.text ?? "";
     ui.verifyRetry.hidden = !note?.retry || storedSessionId === null;
@@ -585,8 +600,10 @@ export function startPopup(options: PopupOptions): PopupHandle {
       restoreOpen = false;
       restoreMessage = null;
       ui.restoreInput.value = "";
+      // The card that held Restore just closed; say so where it was, until dismissed.
+      unlockedShown = true;
       void write({ filterMode: "only" });
-      say("Focus mode unlocked.");
+      say(VERIFY_UNLOCKED_TEXT);
       ui.modeOnly.focus();
       return;
     }
@@ -827,6 +844,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
   on(ui.verifyConfirm, "click", confirmStored);
   on(ui.verifyDismiss, "click", () => {
     verifyState = null;
+    unlockedShown = false;
     paint();
     checkedMode().focus();
     void Promise.resolve(api.storage.local.remove([VERIFY_STATE_KEY])).catch(() => undefined);

@@ -8,7 +8,8 @@ import { LEGACY_EXTPAY_KEYS, shouldClearLegacyPayData } from "../shared/license.
 import { hasPurchaseConsent } from "../shared/data-consent.ts";
 import { isVerifyMessage } from "../shared/verify.ts";
 import { createPurchaseVerifier } from "./verify-purchase.ts";
-import { createWinRecorder, initRateCard, setUninstallSurvey } from "./rate-card.ts";
+import { isRateDoneMessage } from "../shared/rate-card.ts";
+import { createWinRecorder, initRateCard, markRateCardDone, setUninstallSurvey } from "./rate-card.ts";
 
 type SyncArea = { remove: (keys: string[]) => Promise<void> };
 
@@ -89,6 +90,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       () => sendResponse({ status: "retry" }),
     );
     return true;
+  }
+  // The thank-you page's Rate it or Something's off?: the popup card does not ask again.
+  if (isRateDoneMessage(message)) {
+    void markRateCardDone({ storage: chrome.storage.local });
+    return;
   }
   if (!isBadgeMessage(message)) return;
   recordWin(message.count);

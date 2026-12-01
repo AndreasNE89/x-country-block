@@ -82,7 +82,7 @@ describe("proView", () => {
 describe("Pro copy", () => {
   it("should take price and trial length from license constants", () => {
     expect(unlockLabel()).toBe("Unlock $5.99");
-    expect(priceLine()).toBe("$5.99 once · no subscription");
+    expect(priceLine()).toBe("$5.99 once · up to 3 devices · no subscription");
     expect(trialButtonLabel()).toBe("Try free for 7 days");
     expect(trialChipText(1)).toBe("Trial · 1 day left");
     expect(FOCUS_BODY).toContain("local news, match day");

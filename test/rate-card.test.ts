@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createWinRecorder, initRateCard, setUninstallSurvey } from "../src/background/rate-card.ts";
+import { createWinRecorder, initRateCard, markRateCardDone, setUninstallSurvey } from "../src/background/rate-card.ts";
 import {
   feedbackUrl,
   storeReviewUrl,
@@ -10,13 +10,17 @@ import {
 import {
   DAY_MS,
   isRateCardEligible,
+  isRateCardFinished,
+  isRateDoneMessage,
   LATER_MS,
   localDayKey,
   MAX_WIN_DAYS,
   MIN_AGE_MS,
   parseRateCard,
   RATE_CARD_KEY,
+  RATE_DONE_MESSAGE,
   rateCardActed,
+  rateCardActedFrom,
   rateCardDismissed,
   rateCardOnInstalled,
   recordWinDay,
@@ -87,6 +91,37 @@ describe("rate card rules", () => {
 
   it("should be done after Rate it or Something's off", () => {
     expect(rateCardActed(record()).state).toBe("done");
+  });
+
+  it("should be done after the thank-you page's links, and leave a finished card alone", () => {
+    expect(rateCardActedFrom(record({ wins: 1, state: "later", laterUntil: NOW + DAY_MS }), NOW)).toEqual(
+      record({ wins: 1, state: "done", laterUntil: NOW + DAY_MS }),
+    );
+    expect(rateCardActedFrom(undefined, NOW)).toEqual({
+      installedAt: NOW - MIN_AGE_MS,
+      wins: 0,
+      winDays: [],
+      state: "done",
+      dismissals: 0,
+    });
+    expect(rateCardActedFrom(record({ state: "done" }), NOW)).toBeNull();
+    expect(rateCardActedFrom(record({ state: "never", dismissals: 2 }), NOW)).toBeNull();
+  });
+
+  it("should call the card finished only when it will never ask again", () => {
+    expect(isRateCardFinished(record({ state: "done" }))).toBe(true);
+    expect(isRateCardFinished(record({ state: "never" }))).toBe(true);
+    expect(isRateCardFinished(record())).toBe(false);
+    expect(isRateCardFinished(record({ state: "later" }))).toBe(false);
+    expect(isRateCardFinished(undefined)).toBe(false);
+    expect(isRateCardFinished({ state: "done" })).toBe(false);
+  });
+
+  it("should recognise only the rate-done message", () => {
+    expect(isRateDoneMessage({ type: RATE_DONE_MESSAGE })).toBe(true);
+    expect(isRateDoneMessage({ type: "xcb-verify" })).toBe(false);
+    expect(isRateDoneMessage(RATE_DONE_MESSAGE)).toBe(false);
+    expect(isRateDoneMessage(null)).toBe(false);
   });
 
   it("should count each local day once and keep only the last ten", () => {
@@ -191,6 +226,21 @@ describe("background rate card", () => {
     expect((storage.data[RATE_CARD_KEY] as RateCardRecord).installedAt).toBe(NOW);
     await initRateCard({ storage, now: () => NOW + DAY_MS }, "update");
     expect((storage.data[RATE_CARD_KEY] as RateCardRecord).installedAt).toBe(NOW);
+  });
+
+  it("should mark the card done from the thank-you page, writing only when it changes", async () => {
+    const storage = makeStorage({ [RATE_CARD_KEY]: record() });
+    await markRateCardDone({ storage, now: () => NOW });
+    expect((storage.data[RATE_CARD_KEY] as RateCardRecord).state).toBe("done");
+    await markRateCardDone({ storage, now: () => NOW });
+    expect(storage.set).toHaveBeenCalledTimes(1);
+  });
+
+  it("should survive storage that fails", async () => {
+    const storage = makeStorage();
+    storage.get.mockRejectedValueOnce(new Error("gone"));
+    await expect(markRateCardDone({ storage, now: () => NOW })).resolves.toBeUndefined();
+    expect(storage.set).not.toHaveBeenCalled();
   });
 
   it("should set the uninstall survey, and do nothing where the API is missing", () => {

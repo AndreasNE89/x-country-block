@@ -353,7 +353,7 @@ describe("Focus mode", () => {
     expect(api.tabs.create).not.toHaveBeenCalled();
     expect(api.storage.local.set).not.toHaveBeenCalled();
     expect($("mode-hide").getAttribute("aria-checked")).toBe("true");
-    expect($("pro-price").textContent).toBe("$5.99 once · no subscription");
+    expect($("pro-price").textContent).toBe("$5.99 once · up to 3 devices · no subscription");
     expect($("pro-pay").textContent).toBe("Unlock $5.99");
     expect($("pro-trial").textContent).toBe("Try free for 7 days");
     expect(visible("pro-trial")).toBe(true);
@@ -606,6 +606,16 @@ describe("Focus mode", () => {
     expect(api.storage.local.set).toHaveBeenCalledWith({ filterMode: "only" });
     expect(visible("pro-card")).toBe(false);
     expect($("mode-only").getAttribute("aria-checked")).toBe("true");
+    // A visible confirmation where the card was, not only a screen-reader announcement.
+    expect(visible("verify-row")).toBe(true);
+    expect($("verify-text").textContent).toBe("Focus mode unlocked.");
+    expect(visible("verify-retry")).toBe(false);
+    expect(visible("verify-confirm")).toBe(false);
+    expect($("announce").textContent).toBe("Focus mode unlocked.");
+    $("verify-dismiss").click();
+    expect(visible("verify-row")).toBe(false);
+    // Kept in memory only: the only write is the switch to Only show.
+    expect(api.storage.local.set.mock.calls).toEqual([[{ filterMode: "only" }]]);
   });
 
   it("should reject a code that is not a Checkout Session id without asking anyone", async () => {
@@ -649,7 +659,8 @@ describe("Focus mode", () => {
     $("verify-retry").click();
     await flush();
     expect(sendMessage).toHaveBeenCalledWith({ type: "xcb-verify", sessionId: "cs_live_a1B2c3" });
-    expect(visible("verify-row")).toBe(false);
+    expect($("verify-text").textContent).toBe("Focus mode unlocked.");
+    expect(visible("verify-retry")).toBe(false);
   });
 
   describe("on Firefox", () => {
@@ -673,7 +684,8 @@ describe("Focus mode", () => {
       expect(perms(api).request).toHaveBeenCalledWith(PURCHASE_DATA);
       await flush();
       expect(sendMessage).toHaveBeenCalledWith({ type: "xcb-verify", sessionId: "cs_live_a1B2c3" });
-      expect(visible("verify-row")).toBe(false);
+      expect($("verify-text").textContent).toBe("Focus mode unlocked.");
+      expect(visible("verify-confirm")).toBe(false);
     });
 
     it("should explain and send nothing when the permission is denied", async () => {

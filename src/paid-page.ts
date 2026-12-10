@@ -15,9 +15,9 @@ export const PAID_CHECKING_TEXT = "Tamis is confirming your payment…";
 export const PAID_UNLOCKED_TEXT = "Tamis Focus mode is unlocked. You can close this tab.";
 export const PAID_LIMIT_TEXT =
   "This purchase already unlocks Focus mode on 3 devices, so Tamis can't add this one. " +
-  "Email norway4metal@gmail.com with the purchase code below if you need it moved.";
+  "Email hakka_kanon@live.no with the purchase code below if you need it moved.";
 export const PAID_UNPAID_TEXT =
-  "Stripe hasn't confirmed this payment. If you were charged, email norway4metal@gmail.com " +
+  "Stripe hasn't confirmed this payment. If you were charged, email hakka_kanon@live.no " +
   "with the purchase code below.";
 export const PAID_FAILED_TEXT =
   "Tamis couldn't confirm the payment yet. Open the Tamis popup and choose Retry.";

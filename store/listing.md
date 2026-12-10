@@ -91,7 +91,7 @@ where Tamis picks up the purchase code to verify.
 
 ### Support
 
-- Email: norway4metal@gmail.com
+- Email: hakka_kanon@live.no
 - Website / homepage: https://github.com/AndreasNE89/x-country-block
 
 ---
@@ -203,7 +203,7 @@ slug stays).
 | This add-on requires payment | Yes (Focus mode, $5.99 one-time; Hide and Highlight are free) |
 | Icon | From the package (`icons/icon64.png` / `icon128.png`) |
 | Screenshots | The same five 1280x800 images as the Chrome Web Store, in the same order (see "Screenshots" below) |
-| Support email | norway4metal@gmail.com |
+| Support email | hakka_kanon@live.no |
 | Homepage | https://github.com/AndreasNE89/x-country-block |
 | Privacy policy | Link to the URL in Shared text |
 
@@ -260,7 +260,7 @@ New listing. Upload the Chrome package: `release/x-country-block-0.3.2-chrome.zi
 | Screenshots | The same five 1280x800 images, in the same order (see "Screenshots" below) |
 | Privacy policy URL | See Shared text |
 | Website | https://github.com/AndreasNE89/x-country-block |
-| Support contact | norway4metal@gmail.com |
+| Support contact | hakka_kanon@live.no |
 
 **Search terms** (7 terms, 16 words, each at most 30 characters)
 

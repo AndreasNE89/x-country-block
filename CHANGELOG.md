@@ -3,6 +3,20 @@
 All notable changes to Tamis (formerly X Country Block). Versions match
 `package.json` and both manifests; `npm run check-version` enforces this.
 
+## 0.4.0 - 2026-12-15
+
+Six new languages and a short recap when the trial ends.
+
+- Tamis now speaks Japanese, Spanish, Brazilian Portuguese, French, German and
+  Turkish, including its store name and description. Country and language
+  names come from the browser in your language. The new translations were
+  machine-written.
+- When the Focus mode trial ends, the popup says on how many days you used
+  Focus mode during it. Tamis keeps that count on your device only.
+- After a confirmed Focus mode purchase, the thank-you page names the
+  developer's other extensions in one line.
+- The privacy policy mentions the trial day count.
+
 ## 0.3.3 - 2026-12-15
 
 Fixes for "Rate it" on Edge and for buyers who reach the device limit.

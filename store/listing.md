@@ -102,7 +102,7 @@ Dashboard: item `gbealimmmdpllngehcjmgaifdmodijhm`.
 
 ### Package
 
-`release/x-country-block-0.3.3-chrome.zip`, built by `npm run build:prod`.
+`release/x-country-block-0.4.0-chrome.zip`, built by `npm run build:prod`.
 `manifest.json` is at the zip root.
 
 ### Store listing tab
@@ -187,9 +187,9 @@ slug stays).
 
 ### Files
 
-- Add-on: `release/x-country-block-0.3.3-firefox.zip`, built by
+- Add-on: `release/x-country-block-0.4.0-firefox.zip`, built by
   `npm run build:firefox:prod`.
-- Source code: `release/x-country-block-0.3.3-source.zip`, built by
+- Source code: `release/x-country-block-0.4.0-source.zip`, built by
   `npm run source:zip`. Rebuild steps are in `BUILD.md`.
 
 ### Listing fields
@@ -235,18 +235,18 @@ Feedback: after a week and 5 days on which the filter acted, the popup shows a o
 **Release notes** (the version's "What's new" field)
 
 ```
-Small fixes.
+Tamis now speaks six more languages.
 
-• If a Focus mode purchase is already active on 3 devices, the popup now tells you whom to email (hakka_kanon@live.no) with your purchase code to move it.
-• New support email in the purchase messages and the privacy policy: hakka_kanon@live.no.
-• On Microsoft Edge, "Rate it" now opens the store you installed Tamis from.
+• Japanese, Spanish, Brazilian Portuguese, French, German and Turkish, including country and language names in your language.
+• When the Focus mode trial ends, the popup tells you on how many days you used it.
+• After buying Focus mode, the thank-you page names the developer's other extensions in one line.
 ```
 
 ---
 
 ## Microsoft Edge Add-ons
 
-New listing. Upload the Chrome package: `release/x-country-block-0.3.3-chrome.zip`.
+New listing. Upload the Chrome package: `release/x-country-block-0.4.0-chrome.zip`.
 
 | Field | Value |
 |-------|-------|

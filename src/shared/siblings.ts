@@ -1,4 +1,5 @@
-// Cross-promotion: the developer's other extensions, for one quiet line in the popup footer.
+// Cross-promotion: the developer's other extensions, for one quiet line on the
+// thank-you page after a purchase (never the popup).
 // Only those that fit an X reader, and on Firefox only those with a Firefox listing.
 import { t } from "./i18n.ts";
 

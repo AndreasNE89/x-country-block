@@ -858,14 +858,7 @@ footer a {
   color: var(--primary);
 }
 
-footer .siblings {
-  display: block;
-  margin-top: 2px;
-}
 
-footer .siblings:empty {
-  display: none;
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,

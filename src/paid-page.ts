@@ -9,6 +9,7 @@
 import { t } from "./shared/i18n.ts";
 import { feedbackUrl, storeReviewUrl, storeTarget, uiLang } from "./shared/feedback.ts";
 import { isRateCardFinished, RATE_CARD_KEY, RATE_DONE_MESSAGE } from "./shared/rate-card.ts";
+import { siblingLinks } from "./shared/siblings.ts";
 import { sessionIdFromSuccessUrl } from "./shared/stripe.ts";
 import { VERIFY_MESSAGE, verifyStatusOf, type VerifyStatus } from "./shared/verify.ts";
 
@@ -156,11 +157,36 @@ export async function showRatingLine(doc: Document, links: RatingLinks, send: Se
   line.hidden = false;
 }
 
+/**
+ * One quiet line on the thank-you page: the developer's other extensions. Shown only after a
+ * confirmed unlock, never in the popup, never as a notification.
+ */
+export function showSiblingsLine(doc: Document, firefox: boolean): void {
+  const links = siblingLinks(firefox);
+  if (links.length === 0 || doc.getElementById("paid-siblings")) return;
+  const line = doc.createElement("p");
+  line.id = "paid-siblings";
+  line.setAttribute("style", RATE_STYLE);
+  line.append(doc.createTextNode(`${t("moreFromMaker")}: `));
+  links.forEach((link, i) => {
+    if (i > 0) line.append(doc.createTextNode(" · "));
+    const a = doc.createElement("a");
+    a.href = link.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.title = link.title;
+    a.textContent = link.name;
+    line.append(a);
+  });
+  (doc.getElementById("paid-rate") ?? noteElement(doc)).after(line);
+}
+
 export async function confirmPaidPage(
   doc: Document,
   sessionId: string,
   send: Send,
   rating?: RatingLinks,
+  firefox?: boolean,
 ): Promise<VerifyStatus> {
   showSessionId(doc, sessionId);
   hideRatingLine(doc);
@@ -175,6 +201,7 @@ export async function confirmPaidPage(
   showNote(doc, RESULT_TEXT[status]);
   // Only a confirmed unlock asks for a rating; never next to a payment problem.
   if (status === "paid" && rating) await showRatingLine(doc, rating, send);
+  if (status === "paid" && firefox !== undefined) showSiblingsLine(doc, firefox);
   return status;
 }
 
@@ -206,5 +233,6 @@ if (pageSessionId) {
     pageSessionId,
     (message) => chrome.runtime.sendMessage(message),
     pageRatingLinks(chrome, __XCB_FIREFOX__, navigator),
+    __XCB_FIREFOX__,
   );
 }

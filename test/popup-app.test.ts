@@ -970,7 +970,7 @@ describe("footer", () => {
     const link = document.querySelector<HTMLAnchorElement>("footer a");
     expect(link?.href).toBe("https://andreasne89.github.io/x-country-block/privacy.html");
     expect(document.querySelector("footer")?.textContent?.replace(/\s+/g, " ").trim()).toBe(
-      "Runs in your browser · no extra requests to X · Privacy More from the same developer: StampStack · Brolly · Clipwell",
+      "Runs in your browser · no extra requests to X · Privacy",
     );
   });
 });

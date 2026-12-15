@@ -1,6 +1,5 @@
 import { localizeDom, t } from "../shared/i18n.ts";
 import { FOCUS_TRIAL_KEY, parseFocusDays } from "../shared/rate-card.ts";
-import { siblingLinks } from "../shared/siblings.ts";
 import { hasPurchaseConsent, requestPurchaseConsent } from "../shared/data-consent.ts";
 import { parseSettings, SETTINGS_KEYS, type SettingsKey } from "../shared/settings.ts";
 import { STRIPE_PAYMENT_LINK } from "../shared/stripe.ts";
@@ -1014,24 +1013,6 @@ export function startPopup(options: PopupOptions): PopupHandle {
     },
     () => undefined,
   );
-
-  // Cross-promotion: the developer's other extensions, names only, in the footer.
-  const siblingsBox = doc.getElementById("siblings");
-  const links = siblingLinks(firefox);
-  if (siblingsBox && links.length > 0) {
-    const nodes: Array<Node | string> = [`${t("moreFromMaker")}: `];
-    links.forEach((link, i) => {
-      if (i > 0) nodes.push(" · ");
-      const a = doc.createElement("a");
-      a.href = link.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.title = link.title;
-      a.textContent = link.name;
-      nodes.push(a);
-    });
-    siblingsBox.replaceChildren(...nodes);
-  }
 
   rateCard = mountRateCard({
     api,

@@ -6,6 +6,7 @@ import { createFocusRecorder } from "../src/background/rate-card.ts";
 import { localizeDom, t } from "../src/shared/i18n.ts";
 import { addFocusDay, FOCUS_TRIAL_KEY, parseFocusDays } from "../src/shared/rate-card.ts";
 import { siblingLinks } from "../src/shared/siblings.ts";
+import { showSiblingsLine } from "../src/paid-page.ts";
 import { proView, TRIAL_ENDED_TEXT, trialEndedText } from "../src/popup/pro.ts";
 import { emptySettings } from "../src/shared/settings.ts";
 
@@ -137,5 +138,16 @@ describe("sibling links", () => {
     const firefox = siblingLinks(true);
     expect(firefox.map((l) => l.name)).toEqual(["Brolly", "Clipwell"]);
     expect(firefox.every((l) => l.url.startsWith("https://addons.mozilla.org/firefox/addon/"))).toBe(true);
+  });
+});
+
+describe("thank-you page siblings line", () => {
+  it("adds one line of links and does not repeat it", () => {
+    document.body.innerHTML = '<p id="paid-note">ok</p>';
+    showSiblingsLine(document, false);
+    showSiblingsLine(document, false);
+    const lines = document.querySelectorAll("#paid-siblings");
+    expect(lines.length).toBe(1);
+    expect([...lines[0].querySelectorAll("a")].map((a) => a.textContent)).toEqual(["StampStack", "Brolly", "Clipwell"]);
   });
 });

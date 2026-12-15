@@ -52,6 +52,11 @@ describe("verify helpers", () => {
     expect(verifyStatusOf(null)).toBe("retry");
   });
 
+  it("should tell a buyer at the device limit where to get a device moved", () => {
+    // The paid page says whom to email; the popup, where a Restore hits the limit, did not.
+    expect(VERIFY_LIMIT_TEXT).toContain("hakka_kanon@live.no");
+  });
+
   it("should choose the popup line, and never show one over an unlock", () => {
     expect(verifyNote("retry", false)).toEqual({ text: VERIFY_RETRY_TEXT, retry: true, dismiss: true });
     expect(verifyNote("limit", false)).toEqual({ text: VERIFY_LIMIT_TEXT, retry: false, dismiss: true });

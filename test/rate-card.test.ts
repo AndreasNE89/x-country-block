@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createWinRecorder, initRateCard, markRateCardDone, setUninstallSurvey } from "../src/background/rate-card.ts";
 import {
+  CHROME_WEB_STORE_ID,
   feedbackUrl,
   storeReviewUrl,
   storeTarget,
@@ -178,6 +179,15 @@ describe("feedback links", () => {
     expect(storeTarget(true, "Edg/120")).toBe("firefox");
     expect(storeTarget(false, "Mozilla/5.0 Chrome/120.0 Safari/537.36 Edg/120.0")).toBe("edge");
     expect(storeTarget(false, "Mozilla/5.0 Chrome/120.0 Safari/537.36")).toBe("chrome");
+  });
+
+  it("should send an Edge user who installed from the Chrome Web Store back there", () => {
+    // Edge installs from the Chrome Web Store too, keeping the store's id; an Edge Add-ons page
+    // for that id does not exist. Only an install with another id came from Edge Add-ons.
+    const edge = "Mozilla/5.0 Chrome/120.0 Safari/537.36 Edg/120.0";
+    expect(storeTarget(false, edge, CHROME_WEB_STORE_ID)).toBe("chrome");
+    expect(storeTarget(false, edge, "edgeaddonsidxxxxxxxxxxxxxxxxxxxx")).toBe("edge");
+    expect(storeTarget(false, "Mozilla/5.0 Chrome/120.0 Safari/537.36", "edgeaddonsidxxxxxxxxxxxxxxxxxxxx")).toBe("chrome");
   });
 });
 

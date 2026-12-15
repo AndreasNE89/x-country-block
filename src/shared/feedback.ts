@@ -35,11 +35,16 @@ export function storeReviewUrl(target: StoreTarget, extensionId: string): string
   return `https://chromewebstore.google.com/detail/${id}/reviews`;
 }
 
+/** The Chrome Web Store item id (store/listing.md). Edge keeps it for an install from there. */
+export const CHROME_WEB_STORE_ID = "gbealimmmdpllngehcjmgaifdmodijhm";
+
 /**
  * Which store this build came from. Firefox is fixed at build time; the Chrome package also
- * ships to Edge Add-ons, so Edge is told apart by its user agent.
+ * ships to Edge Add-ons, so Edge is told apart by its user agent, unless the install carries the
+ * Chrome Web Store's id: Edge installs from that store too, and Edge Add-ons has no page for it.
  */
-export function storeTarget(firefoxBuild: boolean, userAgent: string): StoreTarget {
+export function storeTarget(firefoxBuild: boolean, userAgent: string, extensionId?: string): StoreTarget {
   if (firefoxBuild) return "firefox";
+  if (extensionId === CHROME_WEB_STORE_ID) return "chrome";
   return /\bEdg\//.test(userAgent) ? "edge" : "chrome";
 }

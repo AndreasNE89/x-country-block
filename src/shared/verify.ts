@@ -97,7 +97,9 @@ export type VerifyNote = { text: string; retry: boolean; dismiss: boolean; confi
 
 export const VERIFY_CHECKING_TEXT = "Confirming your Focus mode payment…";
 export const VERIFY_RETRY_TEXT = "Couldn't confirm payment yet — retry";
-export const VERIFY_LIMIT_TEXT = "Focus mode is already active on 3 devices for this purchase.";
+export const VERIFY_LIMIT_TEXT =
+  "Focus mode is already active on 3 devices for this purchase. " +
+  "Email hakka_kanon@live.no with your purchase code to move it.";
 export const VERIFY_UNPAID_TEXT = "That purchase code wasn't found or isn't paid. Check it and try again.";
 export const VERIFY_CONSENT_TEXT =
   "To unlock Focus mode, Tamis sends your purchase code to its server to check it with Stripe.";

@@ -73,7 +73,7 @@ export function mountRateCard(options: RateCardOptions): RateCardHandle {
   listen(review, () => {
     if (!record) return;
     const ua = doc.defaultView?.navigator.userAgent ?? "";
-    open(storeReviewUrl(storeTarget(options.firefox ?? false, ua), api.runtime?.id ?? ""));
+    open(storeReviewUrl(storeTarget(options.firefox ?? false, ua, api.runtime?.id), api.runtime?.id ?? ""));
     save(rateCardActed(record));
     options.refocus();
   });

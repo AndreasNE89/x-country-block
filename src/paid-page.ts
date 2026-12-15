@@ -200,7 +200,7 @@ export function pageRatingLinks(api: typeof chrome, firefox: boolean, nav: Navig
     lang = undefined;
   }
   return {
-    reviewUrl: storeReviewUrl(storeTarget(firefox, nav.userAgent), api.runtime.id ?? ""),
+    reviewUrl: storeReviewUrl(storeTarget(firefox, nav.userAgent, api.runtime.id), api.runtime.id ?? ""),
     feedbackUrl: feedbackUrl(version, uiLang(lang)),
     readRateCard: async () => (await api.storage.local.get([RATE_CARD_KEY]))[RATE_CARD_KEY],
   };

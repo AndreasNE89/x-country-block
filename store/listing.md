@@ -102,7 +102,7 @@ Dashboard: item `gbealimmmdpllngehcjmgaifdmodijhm`.
 
 ### Package
 
-`release/x-country-block-0.3.2-chrome.zip`, built by `npm run build:prod`.
+`release/x-country-block-0.3.3-chrome.zip`, built by `npm run build:prod`.
 `manifest.json` is at the zip root.
 
 ### Store listing tab
@@ -187,9 +187,9 @@ slug stays).
 
 ### Files
 
-- Add-on: `release/x-country-block-0.3.2-firefox.zip`, built by
+- Add-on: `release/x-country-block-0.3.3-firefox.zip`, built by
   `npm run build:firefox:prod`.
-- Source code: `release/x-country-block-0.3.2-source.zip`, built by
+- Source code: `release/x-country-block-0.3.3-source.zip`, built by
   `npm run source:zip`. Rebuild steps are in `BUILD.md`.
 
 ### Listing fields
@@ -235,19 +235,18 @@ Feedback: after a week and 5 days on which the filter acted, the popup shows a o
 **Release notes** (the version's "What's new" field)
 
 ```
-Small fixes and polish.
+Small fixes.
 
-• After a confirmed Focus mode payment, the thank-you page shows a short line asking for a rating, with "Something's off?" next to it if you'd rather tell us what to fix.
-• The Focus mode price now says it covers up to 3 devices.
-• After Restore unlocks Focus mode, the popup says "Focus mode unlocked." until you close the message.
-• The rating card in the popup now only shows when you open it on an X tab where Tamis has already filtered something, and it no longer appears or disappears while the popup is open.
+• If a Focus mode purchase is already active on 3 devices, the popup now tells you whom to email (hakka_kanon@live.no) with your purchase code to move it.
+• New support email in the purchase messages and the privacy policy: hakka_kanon@live.no.
+• On Microsoft Edge, "Rate it" now opens the store you installed Tamis from.
 ```
 
 ---
 
 ## Microsoft Edge Add-ons
 
-New listing. Upload the Chrome package: `release/x-country-block-0.3.2-chrome.zip`.
+New listing. Upload the Chrome package: `release/x-country-block-0.3.3-chrome.zip`.
 
 | Field | Value |
 |-------|-------|

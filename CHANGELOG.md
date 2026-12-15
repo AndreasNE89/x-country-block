@@ -3,6 +3,19 @@
 All notable changes to Tamis (formerly X Country Block). Versions match
 `package.json` and both manifests; `npm run check-version` enforces this.
 
+## 0.3.3 - 2026-12-15
+
+Fixes for "Rate it" on Edge and for buyers who reach the device limit.
+
+- "Rate it" (popup rate card and thank-you page) on Edge now opens the Chrome
+  Web Store review page when Tamis was installed from the Chrome Web Store.
+  Edge keeps that store's id, and Edge Add-ons has no page for it. Installs
+  from Edge Add-ons still go to Edge Add-ons.
+- The popup's 3-device-limit message now says to email hakka_kanon@live.no
+  with the purchase code to move Focus mode, like the thank-you page.
+- The thank-you page's device-limit and unpaid messages, the privacy policy
+  contact and the store support email are now hakka_kanon@live.no.
+
 ## 0.3.2 - 2026-12-01
 
 A rating line on the thank-you page, a clearer price line, and popup fixes.

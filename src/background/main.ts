@@ -9,7 +9,7 @@ import { hasPurchaseConsent } from "../shared/data-consent.ts";
 import { isVerifyMessage } from "../shared/verify.ts";
 import { createPurchaseVerifier } from "./verify-purchase.ts";
 import { isRateDoneMessage } from "../shared/rate-card.ts";
-import { createWinRecorder, initRateCard, markRateCardDone, setUninstallSurvey } from "./rate-card.ts";
+import { createFocusRecorder, createWinRecorder, initRateCard, markRateCardDone, setUninstallSurvey } from "./rate-card.ts";
 
 type SyncArea = { remove: (keys: string[]) => Promise<void> };
 
@@ -60,6 +60,8 @@ paintBadgeColors();
 
 // Counts days the filter did something, for the once-only rate card (stays on this device).
 const recordWin = createWinRecorder({ storage: chrome.storage.local });
+// Days Focus mode was used during the free trial, for the trial-ended notice (on this device).
+const recordFocus = createFocusRecorder({ storage: chrome.storage.local });
 
 function uiLanguage(): string | undefined {
   try {
@@ -98,6 +100,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (!isBadgeMessage(message)) return;
   recordWin(message.count);
+  recordFocus(message.count);
   const text = formatBadgeText(message.count);
   const tabId = sender.tab?.id;
   quietly(() => chrome.action.setBadgeText(tabId === undefined ? { text } : { text, tabId }));

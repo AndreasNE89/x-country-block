@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
@@ -45,6 +45,13 @@ const copyText = async (from, to) =>
 await copyText(manifestName, "manifest.json");
 await copyText("src/popup/popup.html", "popup.html");
 await copyText("src/popup/popup.css", "popup.css");
+// Translations: every src/_locales/<lang>/messages.json ships (manifest name, summary, UI).
+const localeFiles = [];
+for (const lang of (await readdir(join(root, "src/_locales"))).sort()) {
+  await mkdir(join(dist, "_locales", lang), { recursive: true });
+  await copyText(`src/_locales/${lang}/messages.json`, `_locales/${lang}/messages.json`);
+  localeFiles.push(`_locales/${lang}/messages.json`);
+}
 for (const file of PACKAGED_ICONS) {
   await copyFile(join(root, "icons", file), join(dist, "icons", file));
 }
@@ -53,6 +60,7 @@ const manifest = JSON.parse(await readFile(join(dist, "manifest.json"), "utf8"))
 const expected = [
   ...manifestFiles(manifest),
   ...pageRefs(await readFile(join(dist, "popup.html"), "utf8")),
+  ...localeFiles,
 ];
 const files = await listFiles(dist);
 const { extra, missing } = compareFiles(files, expected);

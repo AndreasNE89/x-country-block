@@ -1,0 +1,490 @@
+{
+  "extName": {
+    "message": "Tamis : masquer des posts par pays, lieu et langue sur X (Twitter)"
+  },
+  "extNameFirefox": {
+    "message": "Tamis : filtre par pays et langue pour X"
+  },
+  "extDescription": {
+    "message": "Filtrez X (Twitter) par lieu du compte, pays, région ou langue. Masquez ou surlignez les posts, ou n’affichez que vos choix."
+  },
+  "statusPaused": {
+    "message": "En pause. Vos choix sont enregistrés."
+  },
+  "statusTrialEnded": {
+    "message": "Votre essai gratuit est terminé. Rien n’est filtré pour le moment."
+  },
+  "statusFocusLocked": {
+    "message": "Le mode Focus est verrouillé. Rien n’est filtré pour le moment."
+  },
+  "statusNothingTicked": {
+    "message": "Rien de coché pour l’instant. Choisissez une langue, un pays ou une région."
+  },
+  "statusHighlightOutside": {
+    "message": "Surlignage des posts hors de"
+  },
+  "statusShowingOnly": {
+    "message": "Affichage uniquement de"
+  },
+  "statusHighlightingFor": {
+    "message": "Surlignage des correspondances pour"
+  },
+  "statusHiding": {
+    "message": "Masqués :"
+  },
+  "countSetAside": {
+    "message": "$COUNT$ mis de côté",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "countOnTab": {
+    "message": "$COUNT$ dans cet onglet",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteNeedsAccess": {
+    "message": "Tamis a besoin d’accéder à x.com."
+  },
+  "noteOpenX": {
+    "message": "Ouvrez x.com pour le voir fonctionner."
+  },
+  "noteReloadTab": {
+    "message": "Rechargez cet onglet pour appliquer vos réglages Tamis."
+  },
+  "noteReloading": {
+    "message": "Rechargement de cet onglet…"
+  },
+  "helpOutlineRest": {
+    "message": "Encadrer le reste au lieu de le mettre de côté."
+  },
+  "helpOutlineMatches": {
+    "message": "Encadrer les correspondances pour vérifier avant de masquer."
+  },
+  "focusBody": {
+    "message": "Ne voyez que les posts des lieux et langues cochés — idéal pour l’actu locale, les jours de match ou lire dans vos langues."
+  },
+  "trialEnded": {
+    "message": "Votre essai gratuit est terminé."
+  },
+  "trialEndedRecap": {
+    "message": "Votre essai gratuit est terminé. Vous avez utilisé le mode Focus $DAYS$ jours.",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "trialEndedRecapOne": {
+    "message": "Votre essai gratuit est terminé. Vous avez utilisé le mode Focus 1 jour."
+  },
+  "stuckText": {
+    "message": "Vos choix sont enregistrés. Débloquez le mode Focus pour ne voir qu’eux à nouveau, ou passez à Masquer."
+  },
+  "chipTrialEnded": {
+    "message": "Essai terminé"
+  },
+  "chipFocusLocked": {
+    "message": "Mode Focus verrouillé"
+  },
+  "trialDaysLeft": {
+    "message": "Essai · $DAYS$ jours restants",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "trialOneDayLeft": {
+    "message": "Essai · 1 jour restant"
+  },
+  "unlockPrice": {
+    "message": "Débloquer pour $PRICE$",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "priceLine": {
+    "message": "$PRICE$ une fois · jusqu’à 3 appareils · sans abonnement",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "tryFreeDays": {
+    "message": "Essai gratuit de $DAYS$ jours",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabLanguages": {
+    "message": "Langues"
+  },
+  "tabCountries": {
+    "message": "Pays"
+  },
+  "tabRegions": {
+    "message": "Régions"
+  },
+  "tabWithCount": {
+    "message": "$NAME$ · $COUNT$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "namesMore": {
+    "message": "$NAMES$ et $COUNT$ de plus",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "errNotHandle": {
+    "message": "Saisissez un identifiant X, comme @nom."
+  },
+  "errNotProfileLink": {
+    "message": "Ce lien n’est ni un profil ni un post. Collez l’un des deux, ou saisissez @nom."
+  },
+  "errAlreadyListed": {
+    "message": "@$HANDLE$ est déjà dans la liste.",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "verifyChecking": {
+    "message": "Confirmation de votre paiement du mode Focus…"
+  },
+  "verifyRetry": {
+    "message": "Paiement pas encore confirmé — réessayer"
+  },
+  "verifyLimit": {
+    "message": "Le mode Focus est déjà actif sur 3 appareils pour cet achat. Écrivez à hakka_kanon@live.no avec votre code d’achat pour le transférer."
+  },
+  "verifyUnpaid": {
+    "message": "Ce code d’achat est introuvable ou n’est pas payé. Vérifiez-le et réessayez."
+  },
+  "verifyConsent": {
+    "message": "Pour débloquer le mode Focus, Tamis envoie votre code d’achat à son serveur pour le vérifier auprès de Stripe."
+  },
+  "verifyDenied": {
+    "message": "Le mode Focus ne peut pas être confirmé sans envoyer le code d’achat au serveur de Tamis."
+  },
+  "verifyUnlocked": {
+    "message": "Mode Focus débloqué."
+  },
+  "paidChecking": {
+    "message": "Tamis confirme votre paiement…"
+  },
+  "paidUnlocked": {
+    "message": "Le mode Focus de Tamis est débloqué. Vous pouvez fermer cet onglet."
+  },
+  "paidLimit": {
+    "message": "Cet achat débloque déjà le mode Focus sur 3 appareils, Tamis ne peut donc pas ajouter celui-ci. Écrivez à hakka_kanon@live.no avec le code d’achat ci-dessous si vous devez le transférer."
+  },
+  "paidUnpaid": {
+    "message": "Stripe n’a pas encore confirmé ce paiement. Si vous avez été débité, écrivez à hakka_kanon@live.no avec le code d’achat ci-dessous."
+  },
+  "paidFailed": {
+    "message": "Tamis n’a pas encore pu confirmer le paiement. Ouvrez la fenêtre de Tamis et choisissez Réessayer."
+  },
+  "paidConsent": {
+    "message": "Presque fini : ouvrez la fenêtre de Tamis et choisissez « Confirmer votre achat » pour débloquer le mode Focus."
+  },
+  "sessionHelp": {
+    "message": "Votre code d’achat. Copiez-le pour restaurer Pro sur un autre appareil : dans la fenêtre de Tamis, choisissez « Déjà acheté ? Restaurer le mode Focus » et collez-le."
+  },
+  "rateLead": {
+    "message": "Vous aimez Tamis ? Une note rapide aide d’autres personnes à le trouver."
+  },
+  "rateReview": {
+    "message": "Noter"
+  },
+  "rateFeedback": {
+    "message": "Un souci ?"
+  },
+  "alwaysShowHandle": {
+    "message": "Toujours afficher @$HANDLE$",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidCode": {
+    "message": "Ce n’est pas un code d’achat. Collez le code qui commence par cs_ affiché sur la page de remerciement."
+  },
+  "btnAllow": {
+    "message": "Autoriser"
+  },
+  "btnReload": {
+    "message": "Recharger"
+  },
+  "switchToHideAsk": {
+    "message": "Passer à Masquer…"
+  },
+  "switchToHide": {
+    "message": "Passer à Masquer"
+  },
+  "checking": {
+    "message": "Vérification…"
+  },
+  "restore": {
+    "message": "Restaurer"
+  },
+  "removeLabel": {
+    "message": "Retirer $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "searchTab": {
+    "message": "Rechercher des $TAB$",
+    "placeholders": {
+      "tab": {
+        "content": "$1"
+      }
+    }
+  },
+  "noMatch": {
+    "message": "Rien ne correspond à « $QUERY$ ».",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "handleRemoved": {
+    "message": "@$HANDLE$ retiré.",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "checkingPurchase": {
+    "message": "Vérification de votre achat…"
+  },
+  "trialStarted": {
+    "message": "Essai du mode Focus lancé."
+  },
+  "handleAdded": {
+    "message": "@$HANDLE$ ajouté. Ses posts sont toujours affichés.",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "readFailed": {
+    "message": "Impossible de lire vos choix. Fermez et rouvrez Tamis."
+  },
+  "htmlFiltering": {
+    "message": "Filtrage"
+  },
+  "ariaStatus": {
+    "message": "État"
+  },
+  "loadingPicks": {
+    "message": "Chargement de vos choix…"
+  },
+  "ariaMode": {
+    "message": "Mode"
+  },
+  "modeHide": {
+    "message": "Masquer les correspondances"
+  },
+  "modeOnly": {
+    "message": "Afficher seulement"
+  },
+  "focusModeSr": {
+    "message": ", mode Focus"
+  },
+  "unlockFocus": {
+    "message": "Débloquer le mode Focus"
+  },
+  "unlockOrHide": {
+    "message": "Débloquer ou passer à Masquer"
+  },
+  "confirmPurchase": {
+    "message": "Confirmer votre achat"
+  },
+  "retry": {
+    "message": "Réessayer"
+  },
+  "dismissPayment": {
+    "message": "Fermer le message de paiement"
+  },
+  "rateTitle": {
+    "message": "Vous aimez Tamis ?"
+  },
+  "notNow": {
+    "message": "Plus tard"
+  },
+  "rateBody": {
+    "message": "Une note rapide aide d’autres personnes à le trouver."
+  },
+  "focusMode": {
+    "message": "Mode Focus"
+  },
+  "closeFocusOffer": {
+    "message": "Fermer l’offre du mode Focus"
+  },
+  "proHint": {
+    "message": "Tamis n’a pas accès à andreasne89.github.io : après le paiement, collez le code d’achat de cette page dans Restaurer ci-dessous."
+  },
+  "tryFree": {
+    "message": "Essayer gratuitement"
+  },
+  "hideExplain": {
+    "message": "Le mode Masquer cache les posts qui correspondent à vos choix, au lieu de n’afficher qu’eux."
+  },
+  "hideKeep": {
+    "message": "Masquer mes choix"
+  },
+  "clearPicks": {
+    "message": "Effacer mes choix"
+  },
+  "cancel": {
+    "message": "Annuler"
+  },
+  "alreadyBought": {
+    "message": "Déjà acheté ? Restaurer le mode Focus"
+  },
+  "pasteCode": {
+    "message": "Collez votre code d’achat"
+  },
+  "restoreHelp": {
+    "message": "Il commence par cs_ et s’affiche sur la page de remerciement après le paiement. Un achat débloque jusqu’à 3 appareils."
+  },
+  "highlightInstead": {
+    "message": "Surligner au lieu de masquer"
+  },
+  "yourPicks": {
+    "message": "Vos choix"
+  },
+  "allCleared": {
+    "message": "Tous les choix ont été effacés."
+  },
+  "clearAll": {
+    "message": "Tout effacer"
+  },
+  "undo": {
+    "message": "Annuler l’effacement"
+  },
+  "pickFrom": {
+    "message": "Choisir parmi"
+  },
+  "alwaysShowAccounts": {
+    "message": "Toujours afficher ces comptes"
+  },
+  "accountToShow": {
+    "message": "Compte à toujours afficher"
+  },
+  "add": {
+    "message": "Ajouter"
+  },
+  "handleHelp": {
+    "message": "Leurs posts ne sont jamais masqués ni surlignés."
+  },
+  "footerLocal": {
+    "message": "Fonctionne dans votre navigateur · aucune requête en plus vers X ·"
+  },
+  "privacy": {
+    "message": "Confidentialité"
+  },
+  "region_ASIA": {
+    "message": "Asie"
+  },
+  "region_SOUTH_ASIA": {
+    "message": "Asie du Sud"
+  },
+  "region_WEST_ASIA": {
+    "message": "Asie de l’Ouest"
+  },
+  "region_SOUTHEAST_ASIA": {
+    "message": "Asie du Sud-Est"
+  },
+  "region_EAST_ASIA": {
+    "message": "Asie de l’Est"
+  },
+  "region_CENTRAL_ASIA": {
+    "message": "Asie centrale"
+  },
+  "region_MIDDLE_EAST": {
+    "message": "Moyen-Orient"
+  },
+  "region_AFRICA": {
+    "message": "Afrique"
+  },
+  "region_NORTH_AFRICA": {
+    "message": "Afrique du Nord"
+  },
+  "region_SUB_SAHARAN_AFRICA": {
+    "message": "Afrique subsaharienne"
+  },
+  "region_EUROPE": {
+    "message": "Europe"
+  },
+  "region_EU": {
+    "message": "Union européenne"
+  },
+  "region_AMERICAS": {
+    "message": "Amériques"
+  },
+  "region_NORTH_AMERICA": {
+    "message": "Amérique du Nord"
+  },
+  "region_LATIN_AMERICA": {
+    "message": "Amérique latine et Caraïbes"
+  },
+  "region_CARIBBEAN": {
+    "message": "Caraïbes"
+  },
+  "region_CENTRAL_AMERICA": {
+    "message": "Amérique centrale"
+  },
+  "region_SOUTH_AMERICA": {
+    "message": "Amérique du Sud"
+  },
+  "region_OCEANIA": {
+    "message": "Océanie"
+  },
+  "region_ANTARCTICA": {
+    "message": "Antarctique"
+  },
+  "moreFromMaker": {
+    "message": "Du même développeur"
+  },
+  "siblingStampStack": {
+    "message": "Bloqueur de publicités et de traceurs"
+  },
+  "siblingBrolly": {
+    "message": "La météo dans votre barre d'outils"
+  },
+  "siblingClipwell": {
+    "message": "Enregistrez les vidéos des pages web"
+  }
+}

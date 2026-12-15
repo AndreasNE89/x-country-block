@@ -1,0 +1,490 @@
+{
+  "extName": {
+    "message": "Tamis: 国・地域・言語でポストを非表示 – X（旧Twitter）用"
+  },
+  "extNameFirefox": {
+    "message": "Tamis: 国・言語でポストを非表示（X用）"
+  },
+  "extDescription": {
+    "message": "X（旧Twitter）をアカウントの所在地・国・地域・言語でフィルター。該当するポストを非表示またはハイライト、または選んだものだけを表示します。"
+  },
+  "statusPaused": {
+    "message": "一時停止中。選択内容は保存されています。"
+  },
+  "statusTrialEnded": {
+    "message": "無料トライアルは終了しました。現在は何もフィルターしていません。"
+  },
+  "statusFocusLocked": {
+    "message": "フォーカスモードはロックされています。現在は何もフィルターしていません。"
+  },
+  "statusNothingTicked": {
+    "message": "まだ何も選択されていません。言語・国・地域を選んでください。"
+  },
+  "statusHighlightOutside": {
+    "message": "次以外のポストをハイライト中:"
+  },
+  "statusShowingOnly": {
+    "message": "次のみ表示中:"
+  },
+  "statusHighlightingFor": {
+    "message": "次に一致するものをハイライト中:"
+  },
+  "statusHiding": {
+    "message": "非表示中:"
+  },
+  "countSetAside": {
+    "message": "$COUNT$ 件を除外",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "countOnTab": {
+    "message": "このタブで $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteNeedsAccess": {
+    "message": "Tamis には x.com へのアクセスが必要です。"
+  },
+  "noteOpenX": {
+    "message": "x.com を開くと動作を確認できます。"
+  },
+  "noteReloadTab": {
+    "message": "Tamis の設定を反映するには、このタブを再読み込みしてください。"
+  },
+  "noteReloading": {
+    "message": "このタブを再読み込みしています…"
+  },
+  "helpOutlineRest": {
+    "message": "除外する代わりに、それ以外のポストを枠で囲みます。"
+  },
+  "helpOutlineMatches": {
+    "message": "非表示にする前に確認できるよう、一致したポストを枠で囲みます。"
+  },
+  "focusBody": {
+    "message": "選んだ場所と言語のポストだけを表示。地元のニュース、試合の日、自分の言語で読みたいときに最適です。"
+  },
+  "trialEnded": {
+    "message": "無料トライアルは終了しました。"
+  },
+  "trialEndedRecap": {
+    "message": "無料トライアルは終了しました。期間中、フォーカスモードを $DAYS$ 日間使いました。",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "trialEndedRecapOne": {
+    "message": "無料トライアルは終了しました。期間中、フォーカスモードを 1 日使いました。"
+  },
+  "stuckText": {
+    "message": "選択内容は保存されています。フォーカスモードを購入して再びそれだけを表示するか、非表示モードに切り替えてください。"
+  },
+  "chipTrialEnded": {
+    "message": "トライアル終了"
+  },
+  "chipFocusLocked": {
+    "message": "フォーカスモードはロック中"
+  },
+  "trialDaysLeft": {
+    "message": "トライアル・残り $DAYS$ 日",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "trialOneDayLeft": {
+    "message": "トライアル・残り 1 日"
+  },
+  "unlockPrice": {
+    "message": "$PRICE$ で購入",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "priceLine": {
+    "message": "$PRICE$ 買い切り・最大 3 台・サブスクなし",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "tryFreeDays": {
+    "message": "$DAYS$ 日間無料で試す",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabLanguages": {
+    "message": "言語"
+  },
+  "tabCountries": {
+    "message": "国"
+  },
+  "tabRegions": {
+    "message": "地域"
+  },
+  "tabWithCount": {
+    "message": "$NAME$ · $COUNT$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "namesMore": {
+    "message": "$NAMES$ ほか $COUNT$ 件",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "errNotHandle": {
+    "message": "@name のように X のハンドルを入力してください。"
+  },
+  "errNotProfileLink": {
+    "message": "このリンクはプロフィールでもポストでもありません。どちらかを貼り付けるか、@name を入力してください。"
+  },
+  "errAlreadyListed": {
+    "message": "@$HANDLE$ はすでにリストにあります。",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "verifyChecking": {
+    "message": "フォーカスモードの支払いを確認しています…"
+  },
+  "verifyRetry": {
+    "message": "支払いをまだ確認できません — 再試行"
+  },
+  "verifyLimit": {
+    "message": "この購入では、フォーカスモードはすでに 3 台で有効です。移動するには購入コードを添えて hakka_kanon@live.no までメールしてください。"
+  },
+  "verifyUnpaid": {
+    "message": "その購入コードは見つからないか、支払いが完了していません。確認してもう一度お試しください。"
+  },
+  "verifyConsent": {
+    "message": "フォーカスモードを有効にするため、Tamis は購入コードを自社サーバーに送信し、Stripe で確認します。"
+  },
+  "verifyDenied": {
+    "message": "購入コードを Tamis のサーバーに送信しないと、フォーカスモードを確認できません。"
+  },
+  "verifyUnlocked": {
+    "message": "フォーカスモードが有効になりました。"
+  },
+  "paidChecking": {
+    "message": "Tamis が支払いを確認しています…"
+  },
+  "paidUnlocked": {
+    "message": "Tamis のフォーカスモードが有効になりました。このタブは閉じてかまいません。"
+  },
+  "paidLimit": {
+    "message": "この購入ではすでに 3 台でフォーカスモードが有効なため、この端末を追加できません。移動が必要な場合は、下の購入コードを添えて hakka_kanon@live.no までメールしてください。"
+  },
+  "paidUnpaid": {
+    "message": "Stripe がこの支払いをまだ確認していません。請求された場合は、下の購入コードを添えて hakka_kanon@live.no までメールしてください。"
+  },
+  "paidFailed": {
+    "message": "Tamis はまだ支払いを確認できていません。Tamis のポップアップを開き、「再試行」を選んでください。"
+  },
+  "paidConsent": {
+    "message": "あと少しです。Tamis のポップアップを開き、「購入を確認」を選ぶとフォーカスモードが有効になります。"
+  },
+  "sessionHelp": {
+    "message": "購入コードです。別の端末で復元するにはコピーしてください。Tamis のポップアップで「購入済みですか？フォーカスモードを復元」を選び、貼り付けます。"
+  },
+  "rateLead": {
+    "message": "Tamis を気に入っていただけましたか？ 評価をいただけると、ほかの人が見つけやすくなります。"
+  },
+  "rateReview": {
+    "message": "評価する"
+  },
+  "rateFeedback": {
+    "message": "問題がありますか？"
+  },
+  "alwaysShowHandle": {
+    "message": "@$HANDLE$ を常に表示",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidCode": {
+    "message": "購入コードではありません。購入完了ページに表示された cs_ で始まるコードを貼り付けてください。"
+  },
+  "btnAllow": {
+    "message": "許可"
+  },
+  "btnReload": {
+    "message": "再読み込み"
+  },
+  "switchToHideAsk": {
+    "message": "非表示モードに切り替え…"
+  },
+  "switchToHide": {
+    "message": "非表示モードに切り替え"
+  },
+  "checking": {
+    "message": "確認中…"
+  },
+  "restore": {
+    "message": "復元"
+  },
+  "removeLabel": {
+    "message": "$NAME$ を削除",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "searchTab": {
+    "message": "$TAB$を検索",
+    "placeholders": {
+      "tab": {
+        "content": "$1"
+      }
+    }
+  },
+  "noMatch": {
+    "message": "「$QUERY$」に一致するものはありません。",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "handleRemoved": {
+    "message": "@$HANDLE$ を削除しました。",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "checkingPurchase": {
+    "message": "購入を確認しています…"
+  },
+  "trialStarted": {
+    "message": "フォーカスモードのトライアルを開始しました。"
+  },
+  "handleAdded": {
+    "message": "@$HANDLE$ を追加しました。このアカウントのポストは常に表示されます。",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "readFailed": {
+    "message": "選択内容を読み込めませんでした。Tamis を閉じて開き直してください。"
+  },
+  "htmlFiltering": {
+    "message": "フィルター"
+  },
+  "ariaStatus": {
+    "message": "状態"
+  },
+  "loadingPicks": {
+    "message": "選択内容を読み込んでいます…"
+  },
+  "ariaMode": {
+    "message": "モード"
+  },
+  "modeHide": {
+    "message": "一致を非表示"
+  },
+  "modeOnly": {
+    "message": "これだけ表示"
+  },
+  "focusModeSr": {
+    "message": "、フォーカスモード"
+  },
+  "unlockFocus": {
+    "message": "フォーカスモードを購入"
+  },
+  "unlockOrHide": {
+    "message": "購入するか非表示モードに切り替え"
+  },
+  "confirmPurchase": {
+    "message": "購入を確認"
+  },
+  "retry": {
+    "message": "再試行"
+  },
+  "dismissPayment": {
+    "message": "支払いメッセージを閉じる"
+  },
+  "rateTitle": {
+    "message": "Tamis を気に入っていただけましたか？"
+  },
+  "notNow": {
+    "message": "後で"
+  },
+  "rateBody": {
+    "message": "評価をいただけると、ほかの人が見つけやすくなります。"
+  },
+  "focusMode": {
+    "message": "フォーカスモード"
+  },
+  "closeFocusOffer": {
+    "message": "フォーカスモードの案内を閉じる"
+  },
+  "proHint": {
+    "message": "Tamis は andreasne89.github.io にアクセスできないため、支払い後にそのページの購入コードを下の「復元」に貼り付けてください。"
+  },
+  "tryFree": {
+    "message": "無料で試す"
+  },
+  "hideExplain": {
+    "message": "非表示モードでは、選んだものだけを表示する代わりに、一致するポストを非表示にします。"
+  },
+  "hideKeep": {
+    "message": "選択を非表示にする"
+  },
+  "clearPicks": {
+    "message": "選択をクリア"
+  },
+  "cancel": {
+    "message": "キャンセル"
+  },
+  "alreadyBought": {
+    "message": "購入済みですか？フォーカスモードを復元"
+  },
+  "pasteCode": {
+    "message": "購入コードを貼り付け"
+  },
+  "restoreHelp": {
+    "message": "cs_ で始まり、支払い後の購入完了ページに表示されます。1 回の購入で最大 3 台まで有効です。"
+  },
+  "highlightInstead": {
+    "message": "非表示の代わりにハイライト"
+  },
+  "yourPicks": {
+    "message": "選択内容"
+  },
+  "allCleared": {
+    "message": "すべての選択をクリアしました。"
+  },
+  "clearAll": {
+    "message": "すべてクリア"
+  },
+  "undo": {
+    "message": "元に戻す"
+  },
+  "pickFrom": {
+    "message": "選択元"
+  },
+  "alwaysShowAccounts": {
+    "message": "これらのアカウントは常に表示"
+  },
+  "accountToShow": {
+    "message": "常に表示するアカウント"
+  },
+  "add": {
+    "message": "追加"
+  },
+  "handleHelp": {
+    "message": "これらのアカウントのポストは非表示にもハイライトにもなりません。"
+  },
+  "footerLocal": {
+    "message": "ブラウザー内で動作・X への追加リクエストなし ·"
+  },
+  "privacy": {
+    "message": "プライバシー"
+  },
+  "region_ASIA": {
+    "message": "アジア"
+  },
+  "region_SOUTH_ASIA": {
+    "message": "南アジア"
+  },
+  "region_WEST_ASIA": {
+    "message": "西アジア"
+  },
+  "region_SOUTHEAST_ASIA": {
+    "message": "東南アジア"
+  },
+  "region_EAST_ASIA": {
+    "message": "東アジア"
+  },
+  "region_CENTRAL_ASIA": {
+    "message": "中央アジア"
+  },
+  "region_MIDDLE_EAST": {
+    "message": "中東"
+  },
+  "region_AFRICA": {
+    "message": "アフリカ"
+  },
+  "region_NORTH_AFRICA": {
+    "message": "北アフリカ"
+  },
+  "region_SUB_SAHARAN_AFRICA": {
+    "message": "サハラ以南アフリカ"
+  },
+  "region_EUROPE": {
+    "message": "ヨーロッパ"
+  },
+  "region_EU": {
+    "message": "欧州連合"
+  },
+  "region_AMERICAS": {
+    "message": "南北アメリカ"
+  },
+  "region_NORTH_AMERICA": {
+    "message": "北アメリカ"
+  },
+  "region_LATIN_AMERICA": {
+    "message": "ラテンアメリカ・カリブ"
+  },
+  "region_CARIBBEAN": {
+    "message": "カリブ"
+  },
+  "region_CENTRAL_AMERICA": {
+    "message": "中央アメリカ"
+  },
+  "region_SOUTH_AMERICA": {
+    "message": "南アメリカ"
+  },
+  "region_OCEANIA": {
+    "message": "オセアニア"
+  },
+  "region_ANTARCTICA": {
+    "message": "南極"
+  },
+  "moreFromMaker": {
+    "message": "同じ開発者のその他の拡張機能"
+  },
+  "siblingStampStack": {
+    "message": "広告・トラッカーブロッカー"
+  },
+  "siblingBrolly": {
+    "message": "ツールバーに天気を表示"
+  },
+  "siblingClipwell": {
+    "message": "ウェブページの動画を保存"
+  }
+}

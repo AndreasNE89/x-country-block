@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -26,19 +26,33 @@ const AMO_NAME = "Tamis: Hide Posts by Country for X (Twitter)";
 const SUMMARY =
   "Filter X (Twitter) by account location, country, region or language. Hide or highlight matching tweets, or show only your picks.";
 const chars = (text) => [...text].length;
+const LOCALES = readdirSync(join(root, "src/_locales"));
+const messages = (lang) => read(`src/_locales/${lang}/messages.json`);
+/** Resolve a `__MSG_key__` manifest value the way the browser does, in one locale. */
+const resolve = (value, lang) => {
+  const key = /^__MSG_(\w+)__$/.exec(value)?.[1];
+  return key ? messages(lang)[key]?.message : value;
+};
 
 describe.each([
   ["manifest.json", chrome, CWS_NAME, 75],
   ["manifest.firefox.json", firefox, AMO_NAME, 45],
 ])("%s", (_file, manifest, name, nameLimit) => {
   it("uses the Tamis name and a summary within the store limit", () => {
-    expect(manifest.name).toBe(name);
-    expect(chars(manifest.name)).toBeLessThanOrEqual(nameLimit);
+    expect(manifest.default_locale).toBe("en");
+    expect(resolve(manifest.name, "en")).toBe(name);
     expect(manifest.short_name).toBe("Tamis");
     expect(manifest.action.default_title).toBe("Tamis");
-    expect(manifest.description).toBe(SUMMARY);
-    expect(chars(manifest.description)).toBeLessThanOrEqual(132);
-    expect(`${manifest.name} ${manifest.description}`).not.toMatch(/block|ban\b|foreign/i);
+    expect(resolve(manifest.description, "en")).toBe(SUMMARY);
+    expect(`${resolve(manifest.name, "en")} ${resolve(manifest.description, "en")}`).not.toMatch(/block|ban\b|foreign/i);
+  });
+
+  it.each(LOCALES)("keeps the %s name and summary within the store limits", (lang) => {
+    const localName = resolve(manifest.name, lang);
+    const summary = resolve(manifest.description, lang);
+    expect(localName?.startsWith("Tamis")).toBe(true);
+    expect(chars(localName)).toBeLessThanOrEqual(nameLimit);
+    expect(chars(summary)).toBeLessThanOrEqual(132);
   });
 
   it("asks for no permission or host beyond 0.1.2", () => {

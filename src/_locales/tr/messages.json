@@ -1,0 +1,490 @@
+{
+  "extName": {
+    "message": "Tamis: X (Twitter) için ülke, konum ve dile göre gönderi gizleme"
+  },
+  "extNameFirefox": {
+    "message": "Tamis: X için ülke ve dil filtresi"
+  },
+  "extDescription": {
+    "message": "X’i (Twitter) konum, ülke, bölge veya dile göre filtreleyin. Gönderileri gizleyin, vurgulayın veya yalnızca seçtiklerinizi görün."
+  },
+  "statusPaused": {
+    "message": "Duraklatıldı. Seçimleriniz kayıtlı."
+  },
+  "statusTrialEnded": {
+    "message": "Ücretsiz denemeniz sona erdi. Şu anda hiçbir şey filtrelenmiyor."
+  },
+  "statusFocusLocked": {
+    "message": "Odak modu kilitli. Şu anda hiçbir şey filtrelenmiyor."
+  },
+  "statusNothingTicked": {
+    "message": "Henüz bir şey seçilmedi. Bir dil, ülke veya bölge seçin."
+  },
+  "statusHighlightOutside": {
+    "message": "Şunların dışındaki gönderiler vurgulanıyor:"
+  },
+  "statusShowingOnly": {
+    "message": "Yalnızca gösterilen:"
+  },
+  "statusHighlightingFor": {
+    "message": "Şunlarla eşleşenler vurgulanıyor:"
+  },
+  "statusHiding": {
+    "message": "Gizlenen:"
+  },
+  "countSetAside": {
+    "message": "$COUNT$ kenara alındı",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "countOnTab": {
+    "message": "Bu sekmede $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteNeedsAccess": {
+    "message": "Tamis’in x.com’a erişmesi gerekiyor."
+  },
+  "noteOpenX": {
+    "message": "Çalıştığını görmek için x.com’u açın."
+  },
+  "noteReloadTab": {
+    "message": "Tamis ayarlarınızı uygulamak için bu sekmeyi yeniden yükleyin."
+  },
+  "noteReloading": {
+    "message": "Bu sekme yeniden yükleniyor…"
+  },
+  "helpOutlineRest": {
+    "message": "Geri kalanları kenara almak yerine çerçeveyle işaretle."
+  },
+  "helpOutlineMatches": {
+    "message": "Gizlemeden önce kontrol edebilmeniz için eşleşenleri çerçeveyle işaretler."
+  },
+  "focusBody": {
+    "message": "Yalnızca seçtiğiniz yerlerden ve dillerden gönderileri görün — yerel haberler, maç günleri veya kendi dillerinizde okumak için ideal."
+  },
+  "trialEnded": {
+    "message": "Ücretsiz denemeniz sona erdi."
+  },
+  "trialEndedRecap": {
+    "message": "Ücretsiz denemeniz sona erdi. Odak modunu $DAYS$ gün kullandınız.",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "trialEndedRecapOne": {
+    "message": "Ücretsiz denemeniz sona erdi. Odak modunu 1 gün kullandınız."
+  },
+  "stuckText": {
+    "message": "Seçimleriniz kayıtlı. Yalnızca onları yeniden görmek için Odak modunun kilidini açın veya Gizle’ye geçin."
+  },
+  "chipTrialEnded": {
+    "message": "Deneme bitti"
+  },
+  "chipFocusLocked": {
+    "message": "Odak modu kilitli"
+  },
+  "trialDaysLeft": {
+    "message": "Deneme · $DAYS$ gün kaldı",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "trialOneDayLeft": {
+    "message": "Deneme · 1 gün kaldı"
+  },
+  "unlockPrice": {
+    "message": "$PRICE$ ile kilidi aç",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "priceLine": {
+    "message": "$PRICE$ tek seferlik · en fazla 3 cihaz · abonelik yok",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "tryFreeDays": {
+    "message": "$DAYS$ gün ücretsiz dene",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabLanguages": {
+    "message": "Diller"
+  },
+  "tabCountries": {
+    "message": "Ülkeler"
+  },
+  "tabRegions": {
+    "message": "Bölgeler"
+  },
+  "tabWithCount": {
+    "message": "$NAME$ · $COUNT$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "namesMore": {
+    "message": "$NAMES$ ve $COUNT$ tane daha",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "errNotHandle": {
+    "message": "@ad gibi bir X kullanıcı adı yazın."
+  },
+  "errNotProfileLink": {
+    "message": "Bu bağlantı bir profil veya gönderi değil. Bunlardan birini yapıştırın ya da @ad yazın."
+  },
+  "errAlreadyListed": {
+    "message": "@$HANDLE$ zaten listede.",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "verifyChecking": {
+    "message": "Odak modu ödemeniz doğrulanıyor…"
+  },
+  "verifyRetry": {
+    "message": "Ödeme henüz doğrulanamadı — yeniden dene"
+  },
+  "verifyLimit": {
+    "message": "Bu satın alma için Odak modu zaten 3 cihazda etkin. Taşımak için satın alma kodunuzla hakka_kanon@live.no adresine e-posta gönderin."
+  },
+  "verifyUnpaid": {
+    "message": "Bu satın alma kodu bulunamadı veya ödenmemiş. Kontrol edip yeniden deneyin."
+  },
+  "verifyConsent": {
+    "message": "Odak modunun kilidini açmak için Tamis, satın alma kodunuzu Stripe ile doğrulamak üzere kendi sunucusuna gönderir."
+  },
+  "verifyDenied": {
+    "message": "Satın alma kodu Tamis’in sunucusuna gönderilmeden Odak modu doğrulanamaz."
+  },
+  "verifyUnlocked": {
+    "message": "Odak modunun kilidi açıldı."
+  },
+  "paidChecking": {
+    "message": "Tamis ödemenizi doğruluyor…"
+  },
+  "paidUnlocked": {
+    "message": "Tamis Odak modunun kilidi açıldı. Bu sekmeyi kapatabilirsiniz."
+  },
+  "paidLimit": {
+    "message": "Bu satın alma Odak modunu zaten 3 cihazda açıyor, bu yüzden Tamis bu cihazı ekleyemiyor. Taşınması gerekiyorsa aşağıdaki satın alma koduyla hakka_kanon@live.no adresine e-posta gönderin."
+  },
+  "paidUnpaid": {
+    "message": "Stripe bu ödemeyi henüz onaylamadı. Ücret alındıysa aşağıdaki satın alma koduyla hakka_kanon@live.no adresine e-posta gönderin."
+  },
+  "paidFailed": {
+    "message": "Tamis ödemeyi henüz doğrulayamadı. Tamis penceresini açıp Yeniden dene’yi seçin."
+  },
+  "paidConsent": {
+    "message": "Neredeyse bitti: Odak modunun kilidini açmak için Tamis penceresini açın ve “Satın alımı onayla”yı seçin."
+  },
+  "sessionHelp": {
+    "message": "Satın alma kodunuz. Pro’yu başka bir cihazda geri yüklemek için kopyalayın: Tamis penceresinde “Zaten satın aldınız mı? Odak modunu geri yükle”yi seçip yapıştırın."
+  },
+  "rateLead": {
+    "message": "Tamis’i beğendiniz mi? Kısa bir puan, başkalarının onu bulmasına yardımcı olur."
+  },
+  "rateReview": {
+    "message": "Puan ver"
+  },
+  "rateFeedback": {
+    "message": "Bir sorun mu var?"
+  },
+  "alwaysShowHandle": {
+    "message": "@$HANDLE$ her zaman gösterilsin",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidCode": {
+    "message": "Bu bir satın alma kodu değil. Teşekkür sayfasındaki cs_ ile başlayan kodu yapıştırın."
+  },
+  "btnAllow": {
+    "message": "İzin ver"
+  },
+  "btnReload": {
+    "message": "Yeniden yükle"
+  },
+  "switchToHideAsk": {
+    "message": "Gizle’ye geç…"
+  },
+  "switchToHide": {
+    "message": "Gizle’ye geç"
+  },
+  "checking": {
+    "message": "Kontrol ediliyor…"
+  },
+  "restore": {
+    "message": "Geri yükle"
+  },
+  "removeLabel": {
+    "message": "$NAME$ kaldır",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "searchTab": {
+    "message": "$TAB$ içinde ara",
+    "placeholders": {
+      "tab": {
+        "content": "$1"
+      }
+    }
+  },
+  "noMatch": {
+    "message": "“$QUERY$” ile eşleşen bir şey yok.",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "handleRemoved": {
+    "message": "@$HANDLE$ kaldırıldı.",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "checkingPurchase": {
+    "message": "Satın alımınız kontrol ediliyor…"
+  },
+  "trialStarted": {
+    "message": "Odak modu denemesi başladı."
+  },
+  "handleAdded": {
+    "message": "@$HANDLE$ eklendi. Bu hesabın gönderileri her zaman gösterilir.",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "readFailed": {
+    "message": "Seçimleriniz okunamadı. Tamis’i kapatıp yeniden açın."
+  },
+  "htmlFiltering": {
+    "message": "Filtreleme"
+  },
+  "ariaStatus": {
+    "message": "Durum"
+  },
+  "loadingPicks": {
+    "message": "Seçimleriniz yükleniyor…"
+  },
+  "ariaMode": {
+    "message": "Mod"
+  },
+  "modeHide": {
+    "message": "Eşleşenleri gizle"
+  },
+  "modeOnly": {
+    "message": "Yalnızca göster"
+  },
+  "focusModeSr": {
+    "message": ", Odak modu"
+  },
+  "unlockFocus": {
+    "message": "Odak modunun kilidini aç"
+  },
+  "unlockOrHide": {
+    "message": "Kilidi aç veya Gizle’ye geç"
+  },
+  "confirmPurchase": {
+    "message": "Satın alımı onayla"
+  },
+  "retry": {
+    "message": "Yeniden dene"
+  },
+  "dismissPayment": {
+    "message": "Ödeme mesajını kapat"
+  },
+  "rateTitle": {
+    "message": "Tamis’i beğendiniz mi?"
+  },
+  "notNow": {
+    "message": "Şimdi değil"
+  },
+  "rateBody": {
+    "message": "Kısa bir puan, başkalarının onu bulmasına yardımcı olur."
+  },
+  "focusMode": {
+    "message": "Odak modu"
+  },
+  "closeFocusOffer": {
+    "message": "Odak modu teklifini kapat"
+  },
+  "proHint": {
+    "message": "Tamis’in andreasne89.github.io’ya erişimi yok; ödemeden sonra o sayfadaki satın alma kodunu aşağıdaki Geri yükle alanına yapıştırın."
+  },
+  "tryFree": {
+    "message": "Ücretsiz dene"
+  },
+  "hideExplain": {
+    "message": "Gizle modu, yalnızca seçimlerinizi göstermek yerine onlarla eşleşen gönderileri gizler."
+  },
+  "hideKeep": {
+    "message": "Seçimlerimi gizle"
+  },
+  "clearPicks": {
+    "message": "Seçimleri temizle"
+  },
+  "cancel": {
+    "message": "İptal"
+  },
+  "alreadyBought": {
+    "message": "Zaten satın aldınız mı? Odak modunu geri yükle"
+  },
+  "pasteCode": {
+    "message": "Satın alma kodunuzu yapıştırın"
+  },
+  "restoreHelp": {
+    "message": "cs_ ile başlar ve ödemeden sonra teşekkür sayfasında gösterilir. Bir satın alma en fazla 3 cihazda geçerlidir."
+  },
+  "highlightInstead": {
+    "message": "Gizlemek yerine vurgula"
+  },
+  "yourPicks": {
+    "message": "Seçimleriniz"
+  },
+  "allCleared": {
+    "message": "Tüm seçimler temizlendi."
+  },
+  "clearAll": {
+    "message": "Tümünü temizle"
+  },
+  "undo": {
+    "message": "Geri al"
+  },
+  "pickFrom": {
+    "message": "Şuradan seç"
+  },
+  "alwaysShowAccounts": {
+    "message": "Bu hesaplar her zaman gösterilsin"
+  },
+  "accountToShow": {
+    "message": "Her zaman gösterilecek hesap"
+  },
+  "add": {
+    "message": "Ekle"
+  },
+  "handleHelp": {
+    "message": "Gönderileri asla gizlenmez veya vurgulanmaz."
+  },
+  "footerLocal": {
+    "message": "Tarayıcınızda çalışır · X’e ek istek yok ·"
+  },
+  "privacy": {
+    "message": "Gizlilik"
+  },
+  "region_ASIA": {
+    "message": "Asya"
+  },
+  "region_SOUTH_ASIA": {
+    "message": "Güney Asya"
+  },
+  "region_WEST_ASIA": {
+    "message": "Batı Asya"
+  },
+  "region_SOUTHEAST_ASIA": {
+    "message": "Güneydoğu Asya"
+  },
+  "region_EAST_ASIA": {
+    "message": "Doğu Asya"
+  },
+  "region_CENTRAL_ASIA": {
+    "message": "Orta Asya"
+  },
+  "region_MIDDLE_EAST": {
+    "message": "Orta Doğu"
+  },
+  "region_AFRICA": {
+    "message": "Afrika"
+  },
+  "region_NORTH_AFRICA": {
+    "message": "Kuzey Afrika"
+  },
+  "region_SUB_SAHARAN_AFRICA": {
+    "message": "Sahra Altı Afrika"
+  },
+  "region_EUROPE": {
+    "message": "Avrupa"
+  },
+  "region_EU": {
+    "message": "Avrupa Birliği"
+  },
+  "region_AMERICAS": {
+    "message": "Amerika kıtası"
+  },
+  "region_NORTH_AMERICA": {
+    "message": "Kuzey Amerika"
+  },
+  "region_LATIN_AMERICA": {
+    "message": "Latin Amerika ve Karayipler"
+  },
+  "region_CARIBBEAN": {
+    "message": "Karayipler"
+  },
+  "region_CENTRAL_AMERICA": {
+    "message": "Orta Amerika"
+  },
+  "region_SOUTH_AMERICA": {
+    "message": "Güney Amerika"
+  },
+  "region_OCEANIA": {
+    "message": "Okyanusya"
+  },
+  "region_ANTARCTICA": {
+    "message": "Antarktika"
+  },
+  "moreFromMaker": {
+    "message": "Aynı geliştiriciden diğerleri"
+  },
+  "siblingStampStack": {
+    "message": "Reklam ve izleyici engelleyici"
+  },
+  "siblingBrolly": {
+    "message": "Araç çubuğunuzda hava durumu"
+  },
+  "siblingClipwell": {
+    "message": "Web sayfalarındaki videoları kaydedin"
+  }
+}

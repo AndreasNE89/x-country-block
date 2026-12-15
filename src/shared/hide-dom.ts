@@ -1,3 +1,5 @@
+import { t } from "./i18n.ts";
+
 const TWEET_ID_RE = /\/status\/(\d+)/;
 const USER_ID_RE = /\/i\/user\/(\d+)(?:[/?#]|$)/;
 const HANDLE_RE = /^[A-Za-z0-9_]{1,15}$/;
@@ -450,7 +452,7 @@ function renderLabel(el: HTMLElement, text: string, handle: string | null): void
     const button = doc.createElement("button");
     button.type = "button";
     button.setAttribute(ALLOW_ATTR, handle);
-    button.textContent = `Always show @${handle}`;
+    button.textContent = t("alwaysShowHandle", handle);
     label.append(button);
   }
   el.append(label);

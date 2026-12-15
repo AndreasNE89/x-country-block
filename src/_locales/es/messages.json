@@ -1,0 +1,490 @@
+{
+  "extName": {
+    "message": "Tamis: Ocultar publicaciones por país, ubicación e idioma en X (Twitter)"
+  },
+  "extNameFirefox": {
+    "message": "Tamis: Filtro de país e idioma para X"
+  },
+  "extDescription": {
+    "message": "Filtra X (Twitter) por ubicación de la cuenta, país, región o idioma. Oculta o resalta publicaciones, o muestra solo lo que elijas."
+  },
+  "statusPaused": {
+    "message": "En pausa. Tus selecciones están guardadas."
+  },
+  "statusTrialEnded": {
+    "message": "Tu prueba gratuita ha terminado. Ahora no se filtra nada."
+  },
+  "statusFocusLocked": {
+    "message": "El modo Enfoque está bloqueado. Ahora no se filtra nada."
+  },
+  "statusNothingTicked": {
+    "message": "Aún no has marcado nada. Elige un idioma, país o región."
+  },
+  "statusHighlightOutside": {
+    "message": "Resaltando publicaciones fuera de"
+  },
+  "statusShowingOnly": {
+    "message": "Mostrando solo"
+  },
+  "statusHighlightingFor": {
+    "message": "Resaltando coincidencias de"
+  },
+  "statusHiding": {
+    "message": "Ocultando"
+  },
+  "countSetAside": {
+    "message": "$COUNT$ apartadas",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "countOnTab": {
+    "message": "$COUNT$ en esta pestaña",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteNeedsAccess": {
+    "message": "Tamis necesita acceso a x.com."
+  },
+  "noteOpenX": {
+    "message": "Abre x.com para verlo en acción."
+  },
+  "noteReloadTab": {
+    "message": "Recarga esta pestaña para aplicar tu configuración de Tamis."
+  },
+  "noteReloading": {
+    "message": "Recargando esta pestaña…"
+  },
+  "helpOutlineRest": {
+    "message": "Marca el resto con un borde en lugar de apartarlo."
+  },
+  "helpOutlineMatches": {
+    "message": "Marca las coincidencias con un borde para revisarlas antes de ocultarlas."
+  },
+  "focusBody": {
+    "message": "Ve solo publicaciones de los lugares e idiomas que marques: ideal para noticias locales, días de partido o leer en tus propios idiomas."
+  },
+  "trialEnded": {
+    "message": "Tu prueba gratuita ha terminado."
+  },
+  "trialEndedRecap": {
+    "message": "Tu prueba gratuita ha terminado. Usaste el modo Enfoque $DAYS$ días.",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "trialEndedRecapOne": {
+    "message": "Tu prueba gratuita ha terminado. Usaste el modo Enfoque 1 día."
+  },
+  "stuckText": {
+    "message": "Tus selecciones están guardadas. Desbloquea el modo Enfoque para ver solo eso otra vez, o cambia a Ocultar."
+  },
+  "chipTrialEnded": {
+    "message": "Prueba terminada"
+  },
+  "chipFocusLocked": {
+    "message": "Modo Enfoque bloqueado"
+  },
+  "trialDaysLeft": {
+    "message": "Prueba · quedan $DAYS$ días",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "trialOneDayLeft": {
+    "message": "Prueba · queda 1 día"
+  },
+  "unlockPrice": {
+    "message": "Desbloquear por $PRICE$",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "priceLine": {
+    "message": "$PRICE$ una vez · hasta 3 dispositivos · sin suscripción",
+    "placeholders": {
+      "price": {
+        "content": "$1"
+      }
+    }
+  },
+  "tryFreeDays": {
+    "message": "Prueba gratis $DAYS$ días",
+    "placeholders": {
+      "days": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabLanguages": {
+    "message": "Idiomas"
+  },
+  "tabCountries": {
+    "message": "Países"
+  },
+  "tabRegions": {
+    "message": "Regiones"
+  },
+  "tabWithCount": {
+    "message": "$NAME$ · $COUNT$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "namesMore": {
+    "message": "$NAMES$ y $COUNT$ más",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "errNotHandle": {
+    "message": "Escribe un usuario de X, como @nombre."
+  },
+  "errNotProfileLink": {
+    "message": "Ese enlace no es un perfil ni una publicación. Pega uno de esos o escribe @nombre."
+  },
+  "errAlreadyListed": {
+    "message": "@$HANDLE$ ya está en la lista.",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "verifyChecking": {
+    "message": "Confirmando tu pago del modo Enfoque…"
+  },
+  "verifyRetry": {
+    "message": "Aún no se pudo confirmar el pago — reintentar"
+  },
+  "verifyLimit": {
+    "message": "El modo Enfoque ya está activo en 3 dispositivos con esta compra. Escribe a hakka_kanon@live.no con tu código de compra para moverlo."
+  },
+  "verifyUnpaid": {
+    "message": "Ese código de compra no existe o no está pagado. Revísalo e inténtalo de nuevo."
+  },
+  "verifyConsent": {
+    "message": "Para desbloquear el modo Enfoque, Tamis envía tu código de compra a su servidor para verificarlo con Stripe."
+  },
+  "verifyDenied": {
+    "message": "El modo Enfoque no se puede confirmar sin enviar el código de compra al servidor de Tamis."
+  },
+  "verifyUnlocked": {
+    "message": "Modo Enfoque desbloqueado."
+  },
+  "paidChecking": {
+    "message": "Tamis está confirmando tu pago…"
+  },
+  "paidUnlocked": {
+    "message": "El modo Enfoque de Tamis está desbloqueado. Puedes cerrar esta pestaña."
+  },
+  "paidLimit": {
+    "message": "Esta compra ya desbloquea el modo Enfoque en 3 dispositivos, así que Tamis no puede añadir este. Escribe a hakka_kanon@live.no con el código de compra de abajo si necesitas moverlo."
+  },
+  "paidUnpaid": {
+    "message": "Stripe aún no ha confirmado este pago. Si se te cobró, escribe a hakka_kanon@live.no con el código de compra de abajo."
+  },
+  "paidFailed": {
+    "message": "Tamis aún no pudo confirmar el pago. Abre la ventana de Tamis y elige Reintentar."
+  },
+  "paidConsent": {
+    "message": "Casi listo: abre la ventana de Tamis y elige «Confirmar tu compra» para desbloquear el modo Enfoque."
+  },
+  "sessionHelp": {
+    "message": "Tu código de compra. Cópialo para restaurar Pro en otro dispositivo: en la ventana de Tamis, elige «¿Ya lo compraste? Restaurar modo Enfoque» y pégalo."
+  },
+  "rateLead": {
+    "message": "¿Te gusta Tamis? Una valoración rápida ayuda a que otras personas lo encuentren."
+  },
+  "rateReview": {
+    "message": "Valorar"
+  },
+  "rateFeedback": {
+    "message": "¿Algo no va bien?"
+  },
+  "alwaysShowHandle": {
+    "message": "Mostrar siempre a @$HANDLE$",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidCode": {
+    "message": "Eso no es un código de compra. Pega el código que empieza por cs_ de la página de agradecimiento."
+  },
+  "btnAllow": {
+    "message": "Permitir"
+  },
+  "btnReload": {
+    "message": "Recargar"
+  },
+  "switchToHideAsk": {
+    "message": "Cambiar a Ocultar…"
+  },
+  "switchToHide": {
+    "message": "Cambiar a Ocultar"
+  },
+  "checking": {
+    "message": "Comprobando…"
+  },
+  "restore": {
+    "message": "Restaurar"
+  },
+  "removeLabel": {
+    "message": "Quitar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "searchTab": {
+    "message": "Buscar $TAB$",
+    "placeholders": {
+      "tab": {
+        "content": "$1"
+      }
+    }
+  },
+  "noMatch": {
+    "message": "Nada coincide con «$QUERY$».",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "handleRemoved": {
+    "message": "@$HANDLE$ quitado.",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "checkingPurchase": {
+    "message": "Comprobando tu compra…"
+  },
+  "trialStarted": {
+    "message": "Prueba del modo Enfoque iniciada."
+  },
+  "handleAdded": {
+    "message": "@$HANDLE$ añadido. Sus publicaciones se muestran siempre.",
+    "placeholders": {
+      "handle": {
+        "content": "$1"
+      }
+    }
+  },
+  "readFailed": {
+    "message": "No se pudieron leer tus selecciones. Cierra y vuelve a abrir Tamis."
+  },
+  "htmlFiltering": {
+    "message": "Filtrado"
+  },
+  "ariaStatus": {
+    "message": "Estado"
+  },
+  "loadingPicks": {
+    "message": "Cargando tus selecciones…"
+  },
+  "ariaMode": {
+    "message": "Modo"
+  },
+  "modeHide": {
+    "message": "Ocultar coincidencias"
+  },
+  "modeOnly": {
+    "message": "Mostrar solo"
+  },
+  "focusModeSr": {
+    "message": ", modo Enfoque"
+  },
+  "unlockFocus": {
+    "message": "Desbloquear modo Enfoque"
+  },
+  "unlockOrHide": {
+    "message": "Desbloquear o cambiar a Ocultar"
+  },
+  "confirmPurchase": {
+    "message": "Confirmar tu compra"
+  },
+  "retry": {
+    "message": "Reintentar"
+  },
+  "dismissPayment": {
+    "message": "Cerrar mensaje de pago"
+  },
+  "rateTitle": {
+    "message": "¿Te gusta Tamis?"
+  },
+  "notNow": {
+    "message": "Ahora no"
+  },
+  "rateBody": {
+    "message": "Una valoración rápida ayuda a que otras personas lo encuentren."
+  },
+  "focusMode": {
+    "message": "Modo Enfoque"
+  },
+  "closeFocusOffer": {
+    "message": "Cerrar oferta del modo Enfoque"
+  },
+  "proHint": {
+    "message": "Tamis no tiene acceso a andreasne89.github.io, así que después de pagar pega el código de compra de esa página en Restaurar, abajo."
+  },
+  "tryFree": {
+    "message": "Probar gratis"
+  },
+  "hideExplain": {
+    "message": "El modo Ocultar oculta las publicaciones que coinciden con tus selecciones, en lugar de mostrar solo esas."
+  },
+  "hideKeep": {
+    "message": "Ocultar mis selecciones"
+  },
+  "clearPicks": {
+    "message": "Borrar selecciones"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "alreadyBought": {
+    "message": "¿Ya lo compraste? Restaurar modo Enfoque"
+  },
+  "pasteCode": {
+    "message": "Pega tu código de compra"
+  },
+  "restoreHelp": {
+    "message": "Empieza por cs_ y aparece en la página de agradecimiento tras el pago. Una compra desbloquea hasta 3 dispositivos."
+  },
+  "highlightInstead": {
+    "message": "Resaltar en vez de ocultar"
+  },
+  "yourPicks": {
+    "message": "Tus selecciones"
+  },
+  "allCleared": {
+    "message": "Selecciones borradas."
+  },
+  "clearAll": {
+    "message": "Borrar todo"
+  },
+  "undo": {
+    "message": "Deshacer"
+  },
+  "pickFrom": {
+    "message": "Elegir de"
+  },
+  "alwaysShowAccounts": {
+    "message": "Mostrar siempre estas cuentas"
+  },
+  "accountToShow": {
+    "message": "Cuenta para mostrar siempre"
+  },
+  "add": {
+    "message": "Añadir"
+  },
+  "handleHelp": {
+    "message": "Sus publicaciones nunca se ocultan ni se resaltan."
+  },
+  "footerLocal": {
+    "message": "Funciona en tu navegador · sin solicitudes extra a X ·"
+  },
+  "privacy": {
+    "message": "Privacidad"
+  },
+  "region_ASIA": {
+    "message": "Asia"
+  },
+  "region_SOUTH_ASIA": {
+    "message": "Asia del Sur"
+  },
+  "region_WEST_ASIA": {
+    "message": "Asia Occidental"
+  },
+  "region_SOUTHEAST_ASIA": {
+    "message": "Sudeste Asiático"
+  },
+  "region_EAST_ASIA": {
+    "message": "Asia Oriental"
+  },
+  "region_CENTRAL_ASIA": {
+    "message": "Asia Central"
+  },
+  "region_MIDDLE_EAST": {
+    "message": "Oriente Medio"
+  },
+  "region_AFRICA": {
+    "message": "África"
+  },
+  "region_NORTH_AFRICA": {
+    "message": "Norte de África"
+  },
+  "region_SUB_SAHARAN_AFRICA": {
+    "message": "África subsahariana"
+  },
+  "region_EUROPE": {
+    "message": "Europa"
+  },
+  "region_EU": {
+    "message": "Unión Europea"
+  },
+  "region_AMERICAS": {
+    "message": "América"
+  },
+  "region_NORTH_AMERICA": {
+    "message": "Norteamérica"
+  },
+  "region_LATIN_AMERICA": {
+    "message": "América Latina y el Caribe"
+  },
+  "region_CARIBBEAN": {
+    "message": "Caribe"
+  },
+  "region_CENTRAL_AMERICA": {
+    "message": "Centroamérica"
+  },
+  "region_SOUTH_AMERICA": {
+    "message": "Sudamérica"
+  },
+  "region_OCEANIA": {
+    "message": "Oceanía"
+  },
+  "region_ANTARCTICA": {
+    "message": "Antártida"
+  },
+  "moreFromMaker": {
+    "message": "Más del mismo desarrollador"
+  },
+  "siblingStampStack": {
+    "message": "Bloqueador de anuncios y rastreadores"
+  },
+  "siblingBrolly": {
+    "message": "El tiempo en tu barra de herramientas"
+  },
+  "siblingClipwell": {
+    "message": "Guarda vídeos de páginas web"
+  }
+}

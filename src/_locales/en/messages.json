@@ -1,0 +1,642 @@
+{
+  "extName": {
+    "message": "Tamis: Hide Posts by Country, Location & Language for X (Twitter)",
+    "description": "Chrome/Edge store name. HARD LIMIT 75 characters. Say \"hide\", never \"block\"."
+  },
+  "extNameFirefox": {
+    "message": "Tamis: Hide Posts by Country for X (Twitter)",
+    "description": "Firefox name. HARD LIMIT 45 characters."
+  },
+  "extDescription": {
+    "message": "Filter X (Twitter) by account location, country, region or language. Hide or highlight matching tweets, or show only your picks.",
+    "description": "Store summary. HARD LIMIT 132 characters."
+  },
+  "statusPaused": {
+    "message": "Paused. Your picks are saved.",
+    "description": "Status line when filtering is switched off."
+  },
+  "statusTrialEnded": {
+    "message": "Your free trial has ended. Nothing is filtered right now.",
+    "description": "Status line."
+  },
+  "statusFocusLocked": {
+    "message": "Focus mode is locked. Nothing is filtered right now.",
+    "description": "Status line."
+  },
+  "statusNothingTicked": {
+    "message": "Nothing ticked yet. Pick a language, country or region.",
+    "description": "Status line."
+  },
+  "statusHighlightOutside": {
+    "message": "Highlighting posts outside",
+    "description": "Status lead, followed by a list of place/language names in bold."
+  },
+  "statusShowingOnly": {
+    "message": "Showing only",
+    "description": "Status lead, followed by a list of place/language names in bold."
+  },
+  "statusHighlightingFor": {
+    "message": "Highlighting matches for",
+    "description": "Status lead, followed by a list of place/language names in bold."
+  },
+  "statusHiding": {
+    "message": "Hiding",
+    "description": "Status lead, followed by a list of place/language names in bold."
+  },
+  "countSetAside": {
+    "message": "$COUNT$ set aside",
+    "description": "Count of posts set aside on this tab.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "38"
+      }
+    }
+  },
+  "countOnTab": {
+    "message": "$COUNT$ on this tab",
+    "description": "Count of posts hidden/highlighted on this tab.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "14"
+      }
+    }
+  },
+  "noteNeedsAccess": {
+    "message": "Tamis needs access to x.com.",
+    "description": "Page note."
+  },
+  "noteOpenX": {
+    "message": "Open x.com to see it work.",
+    "description": "Page note."
+  },
+  "noteReloadTab": {
+    "message": "Reload this tab to apply your Tamis settings.",
+    "description": "Page note."
+  },
+  "noteReloading": {
+    "message": "Reloading this tab…",
+    "description": "Page note and screen-reader message."
+  },
+  "helpOutlineRest": {
+    "message": "Outline the rest instead of setting it aside.",
+    "description": "Help under the Highlight switch in Focus mode."
+  },
+  "helpOutlineMatches": {
+    "message": "Outline matches so you can check before hiding.",
+    "description": "Help under the Highlight switch."
+  },
+  "focusBody": {
+    "message": "See only posts from the places and languages you tick — great for local news, match day, or reading in your own languages.",
+    "description": "Focus mode card body."
+  },
+  "trialEnded": {
+    "message": "Your free trial has ended.",
+    "description": "Notice at the top of the Focus mode card."
+  },
+  "trialEndedRecap": {
+    "message": "Your free trial has ended. You used Focus mode on $DAYS$ days of it.",
+    "description": "Notice after a trial; DAYS is 2 or more.",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "trialEndedRecapOne": {
+    "message": "Your free trial has ended. You used Focus mode on 1 day of it.",
+    "description": "Notice after a trial used on one day."
+  },
+  "stuckText": {
+    "message": "Your picks are saved. Unlock Focus mode to see only them again, or switch to Hide.",
+    "description": "Focus mode card notice."
+  },
+  "chipTrialEnded": {
+    "message": "Trial ended",
+    "description": "Short chip."
+  },
+  "chipFocusLocked": {
+    "message": "Focus mode locked",
+    "description": "Short chip."
+  },
+  "trialDaysLeft": {
+    "message": "Trial · $DAYS$ days left",
+    "description": "Chip; DAYS is 2 or more.",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "trialOneDayLeft": {
+    "message": "Trial · 1 day left",
+    "description": "Chip on the last day of the trial."
+  },
+  "unlockPrice": {
+    "message": "Unlock $PRICE$",
+    "description": "Button.",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "$5.99"
+      }
+    }
+  },
+  "priceLine": {
+    "message": "$PRICE$ once · up to 3 devices · no subscription",
+    "description": "Under the unlock button.",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "$5.99"
+      }
+    }
+  },
+  "tryFreeDays": {
+    "message": "Try free for $DAYS$ days",
+    "description": "Button.",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "7"
+      }
+    }
+  },
+  "tabLanguages": {
+    "message": "Languages",
+    "description": "Tab."
+  },
+  "tabCountries": {
+    "message": "Countries",
+    "description": "Tab."
+  },
+  "tabRegions": {
+    "message": "Regions",
+    "description": "Tab."
+  },
+  "tabWithCount": {
+    "message": "$NAME$ · $COUNT$",
+    "description": "Tab label with how many are ticked.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Countries"
+      },
+      "count": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "namesMore": {
+    "message": "$NAMES$ +$COUNT$ more",
+    "description": "Status names list cut short.",
+    "placeholders": {
+      "names": {
+        "content": "$1",
+        "example": "Norway, Sweden, Denmark"
+      },
+      "count": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "errNotHandle": {
+    "message": "Type an X handle, like @name.",
+    "description": "Error."
+  },
+  "errNotProfileLink": {
+    "message": "That link is not a profile or a post. Paste one of those, or type @name.",
+    "description": "Error."
+  },
+  "errAlreadyListed": {
+    "message": "@$HANDLE$ is already on the list.",
+    "description": "Error.",
+    "placeholders": {
+      "handle": {
+        "content": "$1",
+        "example": "name"
+      }
+    }
+  },
+  "verifyChecking": {
+    "message": "Confirming your Focus mode payment…",
+    "description": "Status."
+  },
+  "verifyRetry": {
+    "message": "Couldn't confirm payment yet — retry",
+    "description": "Status."
+  },
+  "verifyLimit": {
+    "message": "Focus mode is already active on 3 devices for this purchase. Email hakka_kanon@live.no with your purchase code to move it.",
+    "description": "Error. Keep the email address."
+  },
+  "verifyUnpaid": {
+    "message": "That purchase code wasn't found or isn't paid. Check it and try again.",
+    "description": "Error."
+  },
+  "verifyConsent": {
+    "message": "To unlock Focus mode, Tamis sends your purchase code to its server to check it with Stripe.",
+    "description": "Firefox consent explanation."
+  },
+  "verifyDenied": {
+    "message": "Focus mode can't be confirmed without sending the purchase code to Tamis's server.",
+    "description": "Firefox consent refused."
+  },
+  "verifyUnlocked": {
+    "message": "Focus mode unlocked.",
+    "description": "Status."
+  },
+  "paidChecking": {
+    "message": "Tamis is confirming your payment…",
+    "description": "Thank-you page."
+  },
+  "paidUnlocked": {
+    "message": "Tamis Focus mode is unlocked. You can close this tab.",
+    "description": "Thank-you page."
+  },
+  "paidLimit": {
+    "message": "This purchase already unlocks Focus mode on 3 devices, so Tamis can't add this one. Email hakka_kanon@live.no with the purchase code below if you need it moved.",
+    "description": "Thank-you page. Keep the email address."
+  },
+  "paidUnpaid": {
+    "message": "Stripe hasn't confirmed this payment. If you were charged, email hakka_kanon@live.no with the purchase code below.",
+    "description": "Thank-you page."
+  },
+  "paidFailed": {
+    "message": "Tamis couldn't confirm the payment yet. Open the Tamis popup and choose Retry.",
+    "description": "Thank-you page. \"Retry\" is the button name."
+  },
+  "paidConsent": {
+    "message": "Almost done: open the Tamis popup and choose “Confirm your purchase” to unlock Focus mode.",
+    "description": "Thank-you page. Quote the button name as translated."
+  },
+  "sessionHelp": {
+    "message": "Your purchase code. Copy it to restore Pro on another device: in the Tamis popup, choose “Already bought? Restore Focus mode” and paste it.",
+    "description": "Thank-you page."
+  },
+  "rateLead": {
+    "message": "Enjoying Tamis? A quick rating helps other people find it.",
+    "description": "Thank-you page."
+  },
+  "rateReview": {
+    "message": "Rate it",
+    "description": "Button."
+  },
+  "rateFeedback": {
+    "message": "Something's off?",
+    "description": "Button that opens a feedback page."
+  },
+  "alwaysShowHandle": {
+    "message": "Always show @$HANDLE$",
+    "description": "Button on a highlighted post.",
+    "placeholders": {
+      "handle": {
+        "content": "$1",
+        "example": "name"
+      }
+    }
+  },
+  "invalidCode": {
+    "message": "That isn't a purchase code. Paste the code that starts with cs_ from the thank-you page.",
+    "description": "Error. Keep \"cs_\"."
+  },
+  "btnAllow": {
+    "message": "Allow",
+    "description": "Button granting access to x.com."
+  },
+  "btnReload": {
+    "message": "Reload",
+    "description": "Button."
+  },
+  "switchToHideAsk": {
+    "message": "Switch to Hide…",
+    "description": "Button that opens a question."
+  },
+  "switchToHide": {
+    "message": "Switch to Hide",
+    "description": "Button."
+  },
+  "checking": {
+    "message": "Checking…",
+    "description": "Button while busy."
+  },
+  "restore": {
+    "message": "Restore",
+    "description": "Button."
+  },
+  "removeLabel": {
+    "message": "Remove $NAME$",
+    "description": "Screen-reader label on a chip.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Norway"
+      }
+    }
+  },
+  "searchTab": {
+    "message": "Search $TAB$",
+    "description": "Search box placeholder; TAB is the lower-cased tab name.",
+    "placeholders": {
+      "tab": {
+        "content": "$1",
+        "example": "countries"
+      }
+    }
+  },
+  "noMatch": {
+    "message": "Nothing matches “$QUERY$”.",
+    "description": "Empty search result.",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "xyz"
+      }
+    }
+  },
+  "handleRemoved": {
+    "message": "@$HANDLE$ removed.",
+    "description": "Screen-reader message.",
+    "placeholders": {
+      "handle": {
+        "content": "$1",
+        "example": "name"
+      }
+    }
+  },
+  "checkingPurchase": {
+    "message": "Checking your purchase…",
+    "description": "Status."
+  },
+  "trialStarted": {
+    "message": "Focus mode trial started.",
+    "description": "Screen-reader message."
+  },
+  "handleAdded": {
+    "message": "@$HANDLE$ added. Their posts are always shown.",
+    "description": "Screen-reader message.",
+    "placeholders": {
+      "handle": {
+        "content": "$1",
+        "example": "name"
+      }
+    }
+  },
+  "readFailed": {
+    "message": "Could not read your picks. Close and reopen Tamis.",
+    "description": "Error."
+  },
+  "htmlFiltering": {
+    "message": "Filtering",
+    "description": "Label of the main on/off switch."
+  },
+  "ariaStatus": {
+    "message": "Status",
+    "description": "Screen-reader name of the status area."
+  },
+  "loadingPicks": {
+    "message": "Loading your picks…",
+    "description": "Status while loading."
+  },
+  "ariaMode": {
+    "message": "Mode",
+    "description": "Screen-reader name of the mode switch."
+  },
+  "modeHide": {
+    "message": "Hide matches",
+    "description": "Mode button."
+  },
+  "modeOnly": {
+    "message": "Only show",
+    "description": "Mode button, followed by a PRO pill."
+  },
+  "focusModeSr": {
+    "message": ", Focus mode",
+    "description": "Screen-reader suffix after \"Only show\"."
+  },
+  "unlockFocus": {
+    "message": "Unlock Focus mode",
+    "description": "Button."
+  },
+  "unlockOrHide": {
+    "message": "Unlock or switch to Hide",
+    "description": "Link."
+  },
+  "confirmPurchase": {
+    "message": "Confirm your purchase",
+    "description": "Button."
+  },
+  "retry": {
+    "message": "Retry",
+    "description": "Button."
+  },
+  "dismissPayment": {
+    "message": "Dismiss payment message",
+    "description": "Screen-reader label of a close button."
+  },
+  "rateTitle": {
+    "message": "Enjoying Tamis?",
+    "description": "Rating card title."
+  },
+  "notNow": {
+    "message": "Not now",
+    "description": "Close button label."
+  },
+  "rateBody": {
+    "message": "A quick rating helps other people find it.",
+    "description": "Rating card body."
+  },
+  "focusMode": {
+    "message": "Focus mode",
+    "description": "Card title, followed by a PRO pill."
+  },
+  "closeFocusOffer": {
+    "message": "Close Focus mode offer",
+    "description": "Screen-reader label."
+  },
+  "proHint": {
+    "message": "Tamis has no access to andreasne89.github.io, so after paying paste the purchase code from that page into Restore below.",
+    "description": "Help. Keep the address."
+  },
+  "tryFree": {
+    "message": "Try it free",
+    "description": "Button."
+  },
+  "hideExplain": {
+    "message": "Hide mode hides posts that match your picks, instead of showing only them.",
+    "description": "Question text."
+  },
+  "hideKeep": {
+    "message": "Hide my picks",
+    "description": "Button."
+  },
+  "clearPicks": {
+    "message": "Clear picks",
+    "description": "Button."
+  },
+  "cancel": {
+    "message": "Cancel",
+    "description": "Button."
+  },
+  "alreadyBought": {
+    "message": "Already bought? Restore Focus mode",
+    "description": "Link."
+  },
+  "pasteCode": {
+    "message": "Paste your purchase code",
+    "description": "Field label."
+  },
+  "restoreHelp": {
+    "message": "It starts with cs_ and is shown on the thank-you page after payment. One purchase unlocks up to 3 devices.",
+    "description": "Help. Keep \"cs_\"."
+  },
+  "highlightInstead": {
+    "message": "Highlight instead of hide",
+    "description": "Switch label."
+  },
+  "yourPicks": {
+    "message": "Your picks",
+    "description": "Screen-reader name of the tray."
+  },
+  "allCleared": {
+    "message": "All picks cleared.",
+    "description": "Note."
+  },
+  "clearAll": {
+    "message": "Clear all",
+    "description": "Link."
+  },
+  "undo": {
+    "message": "Undo",
+    "description": "Link."
+  },
+  "pickFrom": {
+    "message": "Pick from",
+    "description": "Screen-reader name of the tabs."
+  },
+  "alwaysShowAccounts": {
+    "message": "Always show these accounts",
+    "description": "Section heading, followed by a count."
+  },
+  "accountToShow": {
+    "message": "Account to always show",
+    "description": "Screen-reader label of a field."
+  },
+  "add": {
+    "message": "Add",
+    "description": "Button."
+  },
+  "handleHelp": {
+    "message": "Their posts are never hidden or highlighted.",
+    "description": "Help."
+  },
+  "footerLocal": {
+    "message": "Runs in your browser · no extra requests to X ·",
+    "description": "Footer, followed by a Privacy link."
+  },
+  "privacy": {
+    "message": "Privacy",
+    "description": "Link."
+  },
+  "moreFromMaker": {
+    "message": "More from the same developer",
+    "description": "Footer line before links to the developer's other extensions."
+  },
+  "region_ASIA": {
+    "message": "Asia",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_SOUTH_ASIA": {
+    "message": "South Asia",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_WEST_ASIA": {
+    "message": "West Asia",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_SOUTHEAST_ASIA": {
+    "message": "Southeast Asia",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_EAST_ASIA": {
+    "message": "East Asia",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_CENTRAL_ASIA": {
+    "message": "Central Asia",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_MIDDLE_EAST": {
+    "message": "Middle East",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_AFRICA": {
+    "message": "Africa",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_NORTH_AFRICA": {
+    "message": "North Africa",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_SUB_SAHARAN_AFRICA": {
+    "message": "Sub-Saharan Africa",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_EUROPE": {
+    "message": "Europe",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_EU": {
+    "message": "European Union",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_AMERICAS": {
+    "message": "Americas",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_NORTH_AMERICA": {
+    "message": "North America",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_LATIN_AMERICA": {
+    "message": "Latin America & Caribbean",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_CARIBBEAN": {
+    "message": "Caribbean",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_CENTRAL_AMERICA": {
+    "message": "Central America",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_SOUTH_AMERICA": {
+    "message": "South America",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_OCEANIA": {
+    "message": "Oceania",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "region_ANTARCTICA": {
+    "message": "Antarctica",
+    "description": "Name of a world region in the Regions tab."
+  },
+  "siblingStampStack": {
+    "message": "Ad and tracker blocker",
+    "description": "Tooltip: one-line description of another extension."
+  },
+  "siblingBrolly": {
+    "message": "Weather in your toolbar",
+    "description": "Tooltip: one-line description of another extension."
+  },
+  "siblingClipwell": {
+    "message": "Save videos from web pages",
+    "description": "Tooltip: one-line description of another extension."
+  }
+}

@@ -1,3 +1,6 @@
+import { localizeDom, t } from "../shared/i18n.ts";
+import { FOCUS_TRIAL_KEY, parseFocusDays } from "../shared/rate-card.ts";
+import { siblingLinks } from "../shared/siblings.ts";
 import { hasPurchaseConsent, requestPurchaseConsent } from "../shared/data-consent.ts";
 import { parseSettings, SETTINGS_KEYS, type SettingsKey } from "../shared/settings.ts";
 import { STRIPE_PAYMENT_LINK } from "../shared/stripe.ts";
@@ -64,8 +67,7 @@ type ListField = PickField | "allowedHandles";
 const DEFAULT_POLL_MS = 2000;
 // After "Reload", keep saying so until the new page answers or this runs out.
 const RELOAD_GRACE_MS = 10_000;
-export const INVALID_CODE_TEXT =
-  "That isn't a purchase code. Paste the code that starts with cs_ from the thank-you page.";
+export const INVALID_CODE_TEXT = t("invalidCode");
 const PICK_FIELDS: readonly PickField[] =["hiddenCountryCodes", "hiddenLanguageCodes", "hiddenRegionIds"];
 
 export function startPopup(options: PopupOptions): PopupHandle {
@@ -76,6 +78,8 @@ export function startPopup(options: PopupOptions): PopupHandle {
   const firefox = options.firefox ?? __XCB_FIREFOX__;
   const tabApi = extensionTabApi(api);
   const events = new AbortController();
+
+  localizeDom(doc);
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
     const node = doc.getElementById(id);
@@ -178,6 +182,8 @@ export function startPopup(options: PopupOptions): PopupHandle {
   // Whether this popup opened on an X tab where Tamis had set something aside. Decided once,
   // on the tab's first answer, so the rate card never pops in or out under the pointer.
   let rateMoment: boolean | null = null;
+  // Days Focus mode ran during the free trial (background/rate-card.ts), for the ended notice.
+  let focusDays = 0;
   // Firefox: whether the data-collection permission the purchase check needs is granted
   // (null until read), and whether the user just turned the prompt down.
   let consentGranted: boolean | null = null;
@@ -319,7 +325,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
     ui.pageNoteText.textContent = note?.text ?? "";
     ui.pageAction.hidden = !note?.action;
     ui.pageAction.dataset.action = note?.action ?? "";
-    ui.pageAction.textContent = note?.action === "allow" ? "Allow" : note?.action === "reload" ? "Reload" : "";
+    ui.pageAction.textContent = note?.action === "allow" ? t("btnAllow") : note?.action === "reload" ? t("btnReload") : "";
   }
 
   function setRadio(button: HTMLButtonElement, checked: boolean): void {
@@ -336,7 +342,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
   }
 
   function paintPro(): void {
-    const view = proView(settings, cardOpen, now());
+    const view = proView(settings, cardOpen, now(), focusDays);
     if (!view.card) {
       cardOpen = false;
       restoreOpen = false;
@@ -360,7 +366,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
     ui.proHide.hidden = !view.card?.showSwitchToHide;
     // With picks, Switch to Hide first asks what should happen to them.
     const asks = pickTotal(settings) > 0;
-    ui.proHide.textContent = asks ? "Switch to Hide…" : "Switch to Hide";
+    ui.proHide.textContent = asks ? t("switchToHideAsk") : t("switchToHide");
     if (asks) {
       ui.proHide.setAttribute("aria-controls", "hide-confirm");
       ui.proHide.setAttribute("aria-expanded", String(hideConfirmOpen));
@@ -380,7 +386,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
       String(restoreMessage === INVALID_CODE_TEXT || restoreMessage === VERIFY_UNPAID_TEXT),
     );
     ui.restoreSubmit.disabled = verifying;
-    ui.restoreSubmit.textContent = verifying ? "Checking…" : "Restore";
+    ui.restoreSubmit.textContent = verifying ? t("checking") : t("restore");
   }
 
   function paintVerify(): void {
@@ -406,7 +412,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
     button.type = "button";
     button.className = "chip";
     button.dataset.label = label;
-    button.setAttribute("aria-label", `Remove ${label}`);
+    button.setAttribute("aria-label", t("removeLabel", label));
     const name = doc.createElement("span");
     name.className = "chip-name";
     name.textContent = label;
@@ -453,7 +459,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
     }
     ui.panel.setAttribute("aria-labelledby", `tab-${tab}`);
     ui.list.setAttribute("aria-labelledby", `tab-${tab}`);
-    const hint = `Search ${tabName(tab).toLowerCase()}`;
+    const hint = t("searchTab", tabName(tab).toLocaleLowerCase());
     ui.search.placeholder = hint;
     ui.searchLabel.textContent = hint;
   }
@@ -490,7 +496,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
     ui.list.scrollTop = 0;
     const query = ui.search.value.trim();
     ui.empty.hidden = items.length > 0;
-    ui.empty.textContent = items.length > 0 ? "" : `No ${tabName(kind).toLowerCase()} match “${query}”.`;
+    ui.empty.textContent = items.length > 0 ? "" : t("noMatch", query);
     paintRows();
   }
 
@@ -517,7 +523,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
           `@${handle}`,
           () => {
             void updateList("allowedHandles", (list) => removeHandle(list, handle));
-            say(`@${handle} removed.`);
+            say(t("handleRemoved", handle));
           },
           ui.handleInput,
         ),
@@ -583,7 +589,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
     verifying = true;
     consentDenied = false;
     storedSessionId = sessionId;
-    if (fromRestore) restoreMessage = "Checking your purchase…";
+    if (fromRestore) restoreMessage = t("checkingPurchase");
     else verifyState = "checking";
     paint();
     let status: VerifyStatus = "retry";
@@ -774,7 +780,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
       apply(items);
       paint();
       refocusAfter(ui.proTrial);
-      say("Focus mode trial started.");
+      say(t("trialStarted"));
       await api.storage.local.set(items);
     });
   });
@@ -917,7 +923,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
     }
     ui.handleInput.value = "";
     void updateList("allowedHandles", (list) => (list.includes(result.handle) ? [...list] : [...list, result.handle]));
-    say(`@${result.handle} added. Their posts are always shown.`);
+    say(t("handleAdded", result.handle));
   });
   on(ui.handleInput, "input", () => {
     if (ui.handleError.hidden) return;
@@ -947,7 +953,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
       paint();
       refocusAfter(ui.pageAction);
       // The page note is not a live region, so say it.
-      say("Reloading this tab…");
+      say(t("noteReloading"));
       void Promise.resolve(api.tabs.reload(tabId)).catch(() => undefined);
     }
   });
@@ -994,10 +1000,38 @@ export function startPopup(options: PopupOptions): PopupHandle {
     },
     () => {
       if (disposed) return;
-      ui.status.textContent = "Could not read your picks. Close and reopen Tamis.";
+      ui.status.textContent = t("readFailed");
       doc.body.removeAttribute("aria-busy");
     },
   );
+
+  // Trial recap: read once; it only changes while the trial runs, never while the card shows it.
+  void Promise.resolve(api.storage.local.get([FOCUS_TRIAL_KEY])).then(
+    (stored) => {
+      if (disposed) return;
+      focusDays = parseFocusDays(stored?.[FOCUS_TRIAL_KEY]).length;
+      if (focusDays > 0 && loaded) paint();
+    },
+    () => undefined,
+  );
+
+  // Cross-promotion: the developer's other extensions, names only, in the footer.
+  const siblingsBox = doc.getElementById("siblings");
+  const links = siblingLinks(firefox);
+  if (siblingsBox && links.length > 0) {
+    const nodes: Array<Node | string> = [`${t("moreFromMaker")}: `];
+    links.forEach((link, i) => {
+      if (i > 0) nodes.push(" · ");
+      const a = doc.createElement("a");
+      a.href = link.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.title = link.title;
+      a.textContent = link.name;
+      nodes.push(a);
+    });
+    siblingsBox.replaceChildren(...nodes);
+  }
 
   rateCard = mountRateCard({
     api,

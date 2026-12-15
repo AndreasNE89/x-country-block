@@ -27,16 +27,16 @@
       </svg>
       <h1 class="brand">Tamis</h1>
       <div class="power">
-        <label id="enabled-label" for="enabled">Filtering</label>
+        <label id="enabled-label" for="enabled" data-i18n="htmlFiltering">Filtering</label>
         <button type="button" id="enabled" class="switch" role="switch" aria-checked="true"
           aria-labelledby="enabled-label" disabled data-needs-load></button>
       </div>
     </header>
 
     <div class="top">
-      <section class="status-card" aria-label="Status">
+      <section class="status-card" aria-label="Status" data-i18n-aria="ariaStatus">
         <div class="status-line">
-          <p id="status" role="status">Loading your picks…</p>
+          <p id="status" role="status" data-i18n="loadingPicks">Loading your picks…</p>
           <span id="status-count" class="count" hidden></span>
         </div>
         <div id="page-note" class="page-note" hidden>
@@ -45,103 +45,100 @@
         </div>
       </section>
 
-      <div id="mode" class="mode" role="radiogroup" aria-label="Mode">
+      <div id="mode" class="mode" role="radiogroup" aria-label="Mode" data-i18n-aria="ariaMode">
         <button type="button" id="mode-hide" role="radio" aria-checked="true" tabindex="0" disabled
-          data-needs-load>Hide matches</button>
+          data-needs-load data-i18n="modeHide">Hide matches</button>
         <button type="button" id="mode-only" role="radio" aria-checked="false" tabindex="-1" disabled
-          data-needs-load>Only show <span class="pill" aria-hidden="true">PRO</span><span class="sr-only">, Focus
-            mode</span></button>
+          data-needs-load data-i18n="modeOnly">Only show <span class="pill" aria-hidden="true">PRO</span><span class="sr-only" data-i18n="focusModeSr">, Focus mode</span></button>
       </div>
 
       <div id="trial-row" class="trial-row" hidden>
         <span id="trial-chip" class="chip-accent"></span>
-        <button type="button" id="trial-buy" class="link">Unlock Focus mode</button>
+        <button type="button" id="trial-buy" class="link" data-i18n="unlockFocus">Unlock Focus mode</button>
         <button type="button" id="pro-expand" class="link" aria-controls="pro-card" aria-expanded="false"
-          hidden>Unlock or switch to Hide</button>
+          hidden data-i18n="unlockOrHide">Unlock or switch to Hide</button>
       </div>
 
       <div id="verify-row" class="verify-row" hidden>
         <p id="verify-text" role="status"></p>
-        <button type="button" id="verify-confirm" class="btn btn-small btn-primary" hidden>Confirm your purchase</button>
-        <button type="button" id="verify-retry" class="btn btn-small btn-primary" hidden>Retry</button>
-        <button type="button" id="verify-dismiss" class="icon-btn" aria-label="Dismiss payment message"
+        <button type="button" id="verify-confirm" class="btn btn-small btn-primary" hidden data-i18n="confirmPurchase">Confirm your purchase</button>
+        <button type="button" id="verify-retry" class="btn btn-small btn-primary" hidden data-i18n="retry">Retry</button>
+        <button type="button" id="verify-dismiss" class="icon-btn" aria-label="Dismiss payment message" data-i18n-aria="dismissPayment"
           hidden>×</button>
       </div>
 
       <section id="rate-card" class="rate-card" aria-labelledby="rate-title" hidden>
         <div class="rate-head">
-          <h2 id="rate-title">Enjoying Tamis?</h2>
-          <button type="button" id="rate-close" class="icon-btn" aria-label="Not now" title="Not now">×</button>
+          <h2 id="rate-title" data-i18n="rateTitle">Enjoying Tamis?</h2>
+          <button type="button" id="rate-close" class="icon-btn" aria-label="Not now" title="Not now" data-i18n-aria="notNow" data-i18n-title="notNow">×</button>
         </div>
-        <p>A quick rating helps other people find it.</p>
+        <p data-i18n="rateBody">A quick rating helps other people find it.</p>
         <div class="actions">
-          <button type="button" id="rate-review" class="btn btn-small btn-primary">Rate it</button>
-          <button type="button" id="rate-feedback" class="btn btn-small btn-ghost">Something's off?</button>
+          <button type="button" id="rate-review" class="btn btn-small btn-primary" data-i18n="rateReview">Rate it</button>
+          <button type="button" id="rate-feedback" class="btn btn-small btn-ghost" data-i18n="rateFeedback">Something's off?</button>
         </div>
       </section>
 
       <section id="pro-card" class="pro-card" aria-labelledby="pro-title" hidden>
         <div class="pro-head">
-          <h2 id="pro-title" tabindex="-1">Focus mode <span class="pill">PRO</span></h2>
-          <button type="button" id="pro-close" class="icon-btn" aria-label="Close Focus mode offer">×</button>
+          <h2 id="pro-title" tabindex="-1" data-i18n="focusMode">Focus mode <span class="pill">PRO</span></h2>
+          <button type="button" id="pro-close" class="icon-btn" aria-label="Close Focus mode offer" data-i18n-aria="closeFocusOffer">×</button>
         </div>
         <p id="pro-ended" class="notice" hidden></p>
         <p id="pro-body"></p>
         <p id="pro-price" class="muted"></p>
-        <p id="pro-hint" class="help" hidden>Tamis has no access to andreasne89.github.io, so after paying
-          paste the purchase code from that page into Restore below.</p>
+        <p id="pro-hint" class="help" hidden data-i18n="proHint">Tamis has no access to andreasne89.github.io, so after paying paste the purchase code from that page into Restore below.</p>
         <div id="pro-actions" class="actions">
-          <button type="button" id="pro-pay" class="btn btn-primary">Unlock Focus mode</button>
-          <button type="button" id="pro-trial" class="btn btn-ghost">Try it free</button>
-          <button type="button" id="pro-hide" class="btn btn-ghost" hidden>Switch to Hide</button>
+          <button type="button" id="pro-pay" class="btn btn-primary" data-i18n="unlockFocus">Unlock Focus mode</button>
+          <button type="button" id="pro-trial" class="btn btn-ghost" data-i18n="tryFree">Try it free</button>
+          <button type="button" id="pro-hide" class="btn btn-ghost" hidden data-i18n="switchToHide">Switch to Hide</button>
         </div>
         <div id="hide-confirm" class="restore" hidden>
-          <p>Hide mode hides posts that match your picks, instead of showing only them.</p>
+          <p data-i18n="hideExplain">Hide mode hides posts that match your picks, instead of showing only them.</p>
           <div class="actions">
-            <button type="button" id="hide-keep" class="btn btn-small btn-primary">Hide my picks</button>
-            <button type="button" id="hide-clear" class="btn btn-small btn-ghost">Clear picks</button>
-            <button type="button" id="hide-cancel" class="btn btn-small btn-ghost">Cancel</button>
+            <button type="button" id="hide-keep" class="btn btn-small btn-primary" data-i18n="hideKeep">Hide my picks</button>
+            <button type="button" id="hide-clear" class="btn btn-small btn-ghost" data-i18n="clearPicks">Clear picks</button>
+            <button type="button" id="hide-cancel" class="btn btn-small btn-ghost" data-i18n="cancel">Cancel</button>
           </div>
         </div>
         <button type="button" id="pro-restore" class="link link-muted" aria-expanded="false"
-          aria-controls="restore-form">Already bought? Restore Focus mode</button>
+          aria-controls="restore-form" data-i18n="alreadyBought">Already bought? Restore Focus mode</button>
         <form id="restore-form" class="restore" hidden novalidate>
-          <label for="restore-input" id="restore-label">Paste your purchase code</label>
+          <label for="restore-input" id="restore-label" data-i18n="pasteCode">Paste your purchase code</label>
           <div class="handle-form">
             <input id="restore-input" type="text" placeholder="cs_live_…" autocomplete="off" spellcheck="false"
               aria-describedby="restore-error restore-help" />
-            <button type="submit" id="restore-submit" class="btn btn-small btn-primary">Restore</button>
+            <button type="submit" id="restore-submit" class="btn btn-small btn-primary" data-i18n="restore">Restore</button>
           </div>
           <p id="restore-error" class="error" hidden></p>
-          <p id="restore-help" class="help">It starts with cs_ and is shown on the thank-you page after
-            payment. One purchase unlocks up to 3 devices.</p>
+          <p id="restore-help" class="help" data-i18n="restoreHelp">It starts with cs_ and is shown on the thank-you page after payment. One purchase unlocks up to 3 devices.</p>
         </form>
       </section>
 
       <div class="switch-row">
         <label class="switch-text" for="mark-only">
-          <span id="mark-label">Highlight instead of hide</span>
-          <span id="mark-help" class="help">Outline matches so you can check before hiding.</span>
+          <span id="mark-label" data-i18n="highlightInstead">Highlight instead of hide</span>
+          <span id="mark-help" class="help" data-i18n="helpOutlineMatches">Outline matches so you can check before hiding.</span>
         </label>
         <button type="button" id="mark-only" class="switch" role="switch" aria-checked="false"
           aria-labelledby="mark-label" aria-describedby="mark-help" disabled data-needs-load></button>
       </div>
 
-      <section id="tray" class="tray" aria-label="Your picks" hidden>
+      <section id="tray" class="tray" aria-label="Your picks" data-i18n-aria="yourPicks" hidden>
         <ul id="chips" class="chips"></ul>
-        <p id="tray-note" class="tray-note" hidden>All picks cleared.</p>
-        <button type="button" id="clear-all" class="link">Clear all</button>
-        <button type="button" id="undo-clear" class="link" hidden>Undo</button>
+        <p id="tray-note" class="tray-note" hidden data-i18n="allCleared">All picks cleared.</p>
+        <button type="button" id="clear-all" class="link" data-i18n="clearAll">Clear all</button>
+        <button type="button" id="undo-clear" class="link" hidden data-i18n="undo">Undo</button>
       </section>
     </div>
 
-    <div id="tabs" class="tabs" role="tablist" aria-label="Pick from">
+    <div id="tabs" class="tabs" role="tablist" aria-label="Pick from" data-i18n-aria="pickFrom">
       <button type="button" role="tab" id="tab-languages" aria-controls="panel" aria-selected="true" tabindex="0"
-        disabled data-needs-load>Languages</button>
+        disabled data-needs-load data-i18n="tabLanguages">Languages</button>
       <button type="button" role="tab" id="tab-countries" aria-controls="panel" aria-selected="false" tabindex="-1"
-        disabled data-needs-load>Countries</button>
+        disabled data-needs-load data-i18n="tabCountries">Countries</button>
       <button type="button" role="tab" id="tab-regions" aria-controls="panel" aria-selected="false" tabindex="-1"
-        disabled data-needs-load>Regions</button>
+        disabled data-needs-load data-i18n="tabRegions">Regions</button>
     </div>
     <div id="panel" class="panel" role="tabpanel" aria-labelledby="tab-languages">
       <label for="search" id="search-label" class="sr-only">Search languages</label>
@@ -152,23 +149,26 @@
     </div>
 
     <details id="accounts" class="accounts">
-      <summary>Always show these accounts <span id="accounts-count" class="muted"></span></summary>
+      <summary data-i18n="alwaysShowAccounts">Always show these accounts <span id="accounts-count" class="muted"></span></summary>
       <div class="accounts-body">
         <form id="handle-form" class="handle-form" novalidate>
-          <label for="handle-input" class="sr-only">Account to always show</label>
+          <label for="handle-input" class="sr-only" data-i18n="accountToShow">Account to always show</label>
           <input id="handle-input" type="text" placeholder="@handle" autocomplete="off" spellcheck="false"
             aria-describedby="handle-error handle-help" />
-          <button type="submit" class="btn btn-small btn-ghost">Add</button>
+          <button type="submit" class="btn btn-small btn-ghost" data-i18n="add">Add</button>
         </form>
         <p id="handle-error" class="error" hidden></p>
-        <p id="handle-help" class="help">Their posts are never hidden or highlighted.</p>
+        <p id="handle-help" class="help" data-i18n="handleHelp">Their posts are never hidden or highlighted.</p>
         <ul id="handles" class="chips"></ul>
       </div>
     </details>
 
     <footer>
-      Runs in your browser · no extra requests to X ·
-      <a href="https://andreasne89.github.io/x-country-block/privacy.html" target="_blank" rel="noopener">Privacy</a>
+      <span data-i18n="footerLocal">Runs in your browser · no extra requests to X ·</span>
+      <a href="https://andreasne89.github.io/x-country-block/privacy.html" target="_blank" rel="noopener"
+        data-i18n="privacy">Privacy</a>
+      <!-- Cross-promotion: one quiet line, filled by app.ts (siblings.ts). -->
+      <span id="siblings" class="siblings"></span>
     </footer>
     <p id="announce" class="sr-only" aria-live="polite"></p>
     <script src="popup.js"></script>

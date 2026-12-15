@@ -1,5 +1,8 @@
 import { uninstallUrl } from "../shared/feedback.ts";
+import { onlyShowAllowed, trialStartedAtFromUnknown } from "../shared/license.ts";
 import {
+  addFocusDay,
+  FOCUS_TRIAL_KEY,
   localDayKey,
   RATE_CARD_KEY,
   rateCardActedFrom,
@@ -46,6 +49,34 @@ export function createWinRecorder(deps: Deps): (count: number) => void {
         if (next) await deps.storage.set({ [RATE_CARD_KEY]: next });
       } catch {
         if (lastDay === day) lastDay = null; // try again on the next count
+      }
+    });
+  };
+}
+
+/**
+ * Notes a day on which Focus mode set posts aside during the free trial (not after buying).
+ * Same once-a-day pattern as the win recorder; read by the popup's trial-ended notice.
+ */
+export function createFocusRecorder(deps: Deps): (count: number) => void {
+  const now = deps.now ?? Date.now;
+  let lastDay: string | null = null;
+  let running: Promise<void> = Promise.resolve();
+  return (count) => {
+    if (!(count > 0)) return;
+    const day = localDayKey(now());
+    if (day === lastDay) return;
+    lastDay = day;
+    running = running.then(async () => {
+      try {
+        const stored = await deps.storage.get(["filterMode", "onlyShowPaid", "trialStartedAt", FOCUS_TRIAL_KEY]);
+        if (stored.filterMode !== "only" || stored.onlyShowPaid === true) return;
+        const started = trialStartedAtFromUnknown(stored.trialStartedAt);
+        if (!onlyShowAllowed(false, started, now())) return;
+        const next = addFocusDay(stored[FOCUS_TRIAL_KEY], day);
+        if (next) await deps.storage.set({ [FOCUS_TRIAL_KEY]: next });
+      } catch {
+        if (lastDay === day) lastDay = null;
       }
     });
   };

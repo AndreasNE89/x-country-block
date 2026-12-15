@@ -1,5 +1,6 @@
 // Focus mode purchase verification: the extension side of the tamis-verify Worker
 // (worker/README.md). Only the Checkout Session id and a random install id are sent.
+import { t } from "./i18n.ts";
 import { isSessionId, sessionIdFromSuccessUrl } from "./stripe.ts";
 
 export const VERIFY_URL = "https://tamis-verify.andreas-nelvik-engebretsen.workers.dev/verify";
@@ -95,17 +96,13 @@ export async function requestVerify(
 /** The popup line for a purchase that is not unlocked yet, or null for none. */
 export type VerifyNote = { text: string; retry: boolean; dismiss: boolean; confirm?: boolean };
 
-export const VERIFY_CHECKING_TEXT = "Confirming your Focus mode payment…";
-export const VERIFY_RETRY_TEXT = "Couldn't confirm payment yet — retry";
-export const VERIFY_LIMIT_TEXT =
-  "Focus mode is already active on 3 devices for this purchase. " +
-  "Email hakka_kanon@live.no with your purchase code to move it.";
-export const VERIFY_UNPAID_TEXT = "That purchase code wasn't found or isn't paid. Check it and try again.";
-export const VERIFY_CONSENT_TEXT =
-  "To unlock Focus mode, Tamis sends your purchase code to its server to check it with Stripe.";
-export const VERIFY_DENIED_TEXT =
-  "Focus mode can't be confirmed without sending the purchase code to Tamis's server.";
-export const VERIFY_UNLOCKED_TEXT = "Focus mode unlocked.";
+export const VERIFY_CHECKING_TEXT = t("verifyChecking");
+export const VERIFY_RETRY_TEXT = t("verifyRetry");
+export const VERIFY_LIMIT_TEXT = t("verifyLimit");
+export const VERIFY_UNPAID_TEXT = t("verifyUnpaid");
+export const VERIFY_CONSENT_TEXT = t("verifyConsent");
+export const VERIFY_DENIED_TEXT = t("verifyDenied");
+export const VERIFY_UNLOCKED_TEXT = t("verifyUnlocked");
 
 /** Shown in the popup right after its own Restore, Retry or Confirm unlocked Focus mode. */
 export const VERIFY_UNLOCKED_NOTE: VerifyNote = { text: VERIFY_UNLOCKED_TEXT, retry: false, dismiss: true };

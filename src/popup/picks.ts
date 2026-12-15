@@ -1,3 +1,4 @@
+import { t } from "../shared/i18n.ts";
 import type { Settings } from "../shared/types.ts";
 import { type PickKind, pickLabel } from "./catalog.ts";
 
@@ -14,10 +15,10 @@ export type Pick = { kind: PickKind; id: string; label: string };
 // Places before languages, so a status reads "Showing only Norway, Norwegian".
 const SUMMARY_ORDER: readonly PickKind[] = ["countries", "regions", "languages"];
 
-const TAB_NAMES: Record<PickKind, string> = {
-  languages: "Languages",
-  countries: "Countries",
-  regions: "Regions",
+const TAB_KEYS: Record<PickKind, string> = {
+  languages: "tabLanguages",
+  countries: "tabCountries",
+  regions: "tabRegions",
 };
 
 export function picksOf(settings: Settings, kind: PickKind): readonly string[] {
@@ -36,7 +37,7 @@ export function pickTotal(settings: Settings): number {
 
 export function summarizeNames(names: readonly string[], max = 3): string {
   if (names.length <= max) return names.join(", ");
-  return `${names.slice(0, max).join(", ")} +${names.length - max} more`;
+  return t("namesMore", [names.slice(0, max).join(", "), names.length - max]);
 }
 
 export function toggleCode(list: readonly string[], id: string, on: boolean): string[] {
@@ -51,9 +52,9 @@ export function sameMembers(a: readonly string[], b: readonly string[]): boolean
 }
 
 export function tabName(kind: PickKind): string {
-  return TAB_NAMES[kind];
+  return t(TAB_KEYS[kind]);
 }
 
 export function tabLabel(kind: PickKind, count: number): string {
-  return count > 0 ? `${TAB_NAMES[kind]} · ${count}` : TAB_NAMES[kind];
+  return count > 0 ? t("tabWithCount", [tabName(kind), count]) : tabName(kind);
 }

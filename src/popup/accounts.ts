@@ -1,3 +1,4 @@
+import { t } from "../shared/i18n.ts";
 import { screenNameFromPath } from "../shared/hide-dom.ts";
 import { normalizeHandle } from "../shared/settings.ts";
 import { isXUrl } from "./page.ts";
@@ -6,8 +7,8 @@ export type AddHandleResult =
   | { ok: true; handle: string; handles: string[] }
   | { ok: false; error: string };
 
-const NOT_A_HANDLE = "Type an X handle, like @name.";
-const NOT_A_PROFILE_LINK = "That link is not a profile or a post. Paste one of those, or type @name.";
+const NOT_A_HANDLE = t("errNotHandle");
+const NOT_A_PROFILE_LINK = t("errNotProfileLink");
 
 type Parsed = { handle: string } | { error: string };
 
@@ -45,7 +46,7 @@ export function addHandle(list: readonly string[], input: string): AddHandleResu
   const parsed = parseInput(input);
   if ("error" in parsed) return { ok: false, error: parsed.error };
   const { handle } = parsed;
-  if (list.includes(handle)) return { ok: false, error: `@${handle} is already on the list.` };
+  if (list.includes(handle)) return { ok: false, error: t("errAlreadyListed", handle) };
   return { ok: true, handle, handles: [...list, handle] };
 }
 

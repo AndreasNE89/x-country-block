@@ -6,30 +6,23 @@
 // After "paid" it adds one rating line with both Rate it and Something's off? (never one
 // without the other). Either link marks the popup's rate card done; a buyer who already
 // rated, sent feedback or said Not now twice does not see the line.
+import { t } from "./shared/i18n.ts";
 import { feedbackUrl, storeReviewUrl, storeTarget, uiLang } from "./shared/feedback.ts";
 import { isRateCardFinished, RATE_CARD_KEY, RATE_DONE_MESSAGE } from "./shared/rate-card.ts";
 import { sessionIdFromSuccessUrl } from "./shared/stripe.ts";
 import { VERIFY_MESSAGE, verifyStatusOf, type VerifyStatus } from "./shared/verify.ts";
 
-export const PAID_CHECKING_TEXT = "Tamis is confirming your payment…";
-export const PAID_UNLOCKED_TEXT = "Tamis Focus mode is unlocked. You can close this tab.";
-export const PAID_LIMIT_TEXT =
-  "This purchase already unlocks Focus mode on 3 devices, so Tamis can't add this one. " +
-  "Email hakka_kanon@live.no with the purchase code below if you need it moved.";
-export const PAID_UNPAID_TEXT =
-  "Stripe hasn't confirmed this payment. If you were charged, email hakka_kanon@live.no " +
-  "with the purchase code below.";
-export const PAID_FAILED_TEXT =
-  "Tamis couldn't confirm the payment yet. Open the Tamis popup and choose Retry.";
-export const PAID_CONSENT_TEXT =
-  "Almost done: open the Tamis popup and choose “Confirm your purchase” to unlock Focus mode.";
-export const SESSION_HELP_TEXT =
-  "Your purchase code. Copy it to restore Pro on another device: in the Tamis popup, choose " +
-  "“Already bought? Restore Focus mode” and paste it.";
+export const PAID_CHECKING_TEXT = t("paidChecking");
+export const PAID_UNLOCKED_TEXT = t("paidUnlocked");
+export const PAID_LIMIT_TEXT = t("paidLimit");
+export const PAID_UNPAID_TEXT = t("paidUnpaid");
+export const PAID_FAILED_TEXT = t("paidFailed");
+export const PAID_CONSENT_TEXT = t("paidConsent");
+export const SESSION_HELP_TEXT = t("sessionHelp");
 
-export const RATE_LEAD_TEXT = "Enjoying Tamis? A quick rating helps other people find it.";
-export const RATE_REVIEW_TEXT = "Rate it";
-export const RATE_FEEDBACK_TEXT = "Something's off?";
+export const RATE_LEAD_TEXT = t("rateLead");
+export const RATE_REVIEW_TEXT = t("rateReview");
+export const RATE_FEEDBACK_TEXT = t("rateFeedback");
 
 export type RatingLinks = {
   /** This store's review page for this install. */

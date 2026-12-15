@@ -131,3 +131,20 @@ export function rateCardDismissed(record: RateCardRecord, now: number): RateCard
   }
   return { ...record, dismissals, state: "later", laterUntil: now + LATER_MS };
 }
+
+// ---- Focus mode trial recap ----
+// Days on which Focus mode (Only show) set something aside during the free trial, so the
+// "trial ended" notice can say what the trial was actually used for. Local only.
+export const FOCUS_TRIAL_KEY = "focusTrialDays.v1";
+const MAX_FOCUS_DAYS = 31;
+
+export function parseFocusDays(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((d): d is string => typeof d === "string").slice(-MAX_FOCUS_DAYS) : [];
+}
+
+/** The new list with `day` added, or null when it is already there. */
+export function addFocusDay(value: unknown, day: string): string[] | null {
+  const days = parseFocusDays(value);
+  if (days.includes(day)) return null;
+  return [...days, day].slice(-MAX_FOCUS_DAYS);
+}

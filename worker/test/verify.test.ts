@@ -220,4 +220,17 @@ describe("handleVerify", () => {
       [REV_KEY]: "3",
     });
   });
+
+  it("should fall back to an unexpanded session lookup if the restricted key gets 403", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 403 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(paid()), { status: 200 }));
+    const api = stripeRestApi("rk_test_x", fetchImpl as unknown as typeof fetch);
+    const session = await api.getSession(SID);
+    expect(session?.id).toBe(SID);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect((fetchImpl.mock.calls[0] as [string])[0]).toContain("expand[]=payment_intent.latest_charge");
+    expect((fetchImpl.mock.calls[1] as [string])[0]).toBe(`https://api.stripe.com/v1/checkout/sessions/${SID}`);
+  });
 });

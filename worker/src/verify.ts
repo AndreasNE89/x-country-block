@@ -194,6 +194,14 @@ export function stripeRestApi(secret: string, fetchImpl: typeof fetch = fetch): 
       } catch {
         throw new StripeUnavailable("Stripe lookup failed.");
       }
+      if (response.status === 403) {
+        // Fallback when restricted key lacks Charges/PaymentIntents read scope.
+        try {
+          response = await fetchImpl(sessionUrl(sessionId), { headers: auth });
+        } catch {
+          throw new StripeUnavailable("Stripe lookup failed.");
+        }
+      }
       if (response.ok) return (await response.json()) as CheckoutSession;
       if (response.status === 404) return undefined;
       throw new StripeUnavailable(`Stripe lookup failed (${response.status}).`);

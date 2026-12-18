@@ -858,6 +858,18 @@ footer a {
   color: var(--primary);
 }
 
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 4px;
+}
+
+.footer-siblings {
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
 
 
 @media (prefers-reduced-motion: reduce) {

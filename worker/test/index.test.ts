@@ -87,9 +87,33 @@ describe("worker fetch", () => {
 });
 
 describe("createRateLimiter", () => {
-  it("should reset after the window", () => {
-    const allow = createRateLimiter(2, 100);
+  it("should reset after the window and cap buckets size", () => {
+    const allow = createRateLimiter(2, 100, 3);
     expect([allow("ip", 0), allow("ip", 1), allow("ip", 2)]).toEqual([true, true, false]);
     expect(allow("ip", 100)).toBe(true);
+    // Overflow maxBuckets=3 without eviction failure; "ip" gets evicted so next call starts fresh.
+    expect(allow("a", 100)).toBe(true);
+    expect(allow("b", 100)).toBe(true);
+    expect(allow("c", 100)).toBe(true);
+    expect(allow("ip", 100)).toBe(true);
+  });
+
+  it("should stream-abort oversized chunked bodies with 413 without reading past MAX_BODY_BYTES", async () => {
+    const handle = createHandler({ fetchImpl: vi.fn() as unknown as typeof fetch, now: () => 1000 });
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array(700).fill(97));
+        controller.enqueue(new Uint8Array(700).fill(98));
+        controller.close();
+      },
+    });
+    const req = new Request("https://verify.test/verify", {
+      method: "POST",
+      headers: { origin: ORIGIN, "content-type": "application/json" },
+      body: stream,
+      duplex: "half",
+    } as RequestInit);
+    const res = await handle(req, ENV);
+    expect(res.status).toBe(413);
   });
 });

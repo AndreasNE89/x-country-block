@@ -13,8 +13,8 @@ type MessageLike = Pick<MessageEvent, "data" | "origin" | "source">;
  * read (child frames such as embeds and login iframes cannot inject records), and every record is
  * shape-checked and capped.
  */
-export function readHookMessage(event: MessageLike, win: Window): HookData | null {
-  if (event.source !== win || event.origin !== win.location.origin) return null;
+export function readHookMessage(event: MessageLike, win: Window, trustedPort = false): HookData | null {
+  if (!trustedPort && (event.source !== win || event.origin !== win.location.origin)) return null;
   const data: unknown = event.data;
   if (!data || typeof data !== "object") return null;
   const obj = data as Record<string, unknown>;

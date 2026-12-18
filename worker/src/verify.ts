@@ -40,6 +40,15 @@ export type CheckoutSession = {
   status?: string | null;
   payment_status?: string | null;
   payment_link?: string | { id?: string | null } | null;
+  payment_intent?:
+    | string
+    | {
+        latest_charge?:
+          | string
+          | { refunded?: boolean | null; amount_refunded?: number | null }
+          | null;
+      }
+    | null;
   metadata?: Record<string, string | null | undefined> | null;
 };
 
@@ -66,11 +75,20 @@ function paymentLinkId(session: CheckoutSession): string {
   return typeof link?.id === "string" ? link.id : "";
 }
 
-/** Whether the session is a finished, paid Focus mode purchase from our Payment Link. */
+export function isRefundedSession(session: CheckoutSession): boolean {
+  const pi = session.payment_intent;
+  if (!pi || typeof pi === "string") return false;
+  const charge = pi.latest_charge;
+  if (!charge || typeof charge === "string") return false;
+  return charge.refunded === true || (typeof charge.amount_refunded === "number" && charge.amount_refunded > 0);
+}
+
+/** Whether the session is a finished, paid, unrefunded Focus mode purchase from our Payment Link. */
 export function isPaidSession(session: CheckoutSession, paymentLink: string): boolean {
   if (!paymentLink) return false;
   if (session.mode !== undefined && session.mode !== null && session.mode !== "payment") return false;
   if (session.metadata?.[REVOKED_KEY] === "1") return false;
+  if (isRefundedSession(session)) return false;
   return (
     session.status === "complete" && session.payment_status === "paid" && paymentLinkId(session) === paymentLink
   );
@@ -172,7 +190,7 @@ export function stripeRestApi(secret: string, fetchImpl: typeof fetch = fetch): 
     async getSession(sessionId) {
       let response: Response;
       try {
-        response = await fetchImpl(sessionUrl(sessionId), { headers: auth });
+        response = await fetchImpl(`${sessionUrl(sessionId)}?expand[]=payment_intent.latest_charge`, { headers: auth });
       } catch {
         throw new StripeUnavailable("Stripe lookup failed.");
       }
@@ -215,6 +233,12 @@ export function stripeRestApi(secret: string, fetchImpl: typeof fetch = fetch): 
       return { kind: "failed" };
     },
   };
+}
+
+export function bumpRevMetadata(session: CheckoutSession): Record<string, string> | null {
+  const rev = sessionRev(session);
+  if (rev === null) return null;
+  return { [DEVICES_KEY]: sessionDevices(session).join(","), [REV_KEY]: String(rev + 1) };
 }
 
 export type VerifyRequest = { sessionId: string; installId: string };

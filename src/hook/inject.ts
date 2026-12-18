@@ -9,18 +9,23 @@ type Send = (payload: unknown) => void;
 export type HookWindow = {
   fetch: typeof fetch;
   XMLHttpRequest: typeof XMLHttpRequest;
-  postMessage: (message: unknown, targetOrigin: string) => void;
+  postMessage: (message: unknown, targetOrigin: string, transfer?: Transferable[]) => void;
   location: { origin: string };
   addEventListener?: (type: "message", listener: (event: MessageEvent) => void) => void;
+  MessageChannel?: typeof MessageChannel;
 };
 
 const installed = new WeakSet<object>();
 
-export function publish(win: HookWindow, payload: unknown): void {
+export function publish(win: HookWindow, payload: unknown, port?: MessagePort | null): void {
   try {
     const parsed = parseGraphQL(payload);
     if (parsed.tweets.length === 0 && parsed.users.length === 0) return;
     const message: HookMessage = { source: HOOK_SOURCE, type: "graphql", v: HOOK_VERSION, ...parsed };
+    if (port) {
+      port.postMessage(message);
+      return;
+    }
     // Same-origin only: never delivered to a frame of another origin.
     win.postMessage(message, win.location.origin);
   } catch {
@@ -96,20 +101,33 @@ export function readXhr(xhr: XMLHttpRequest, send: Send): void {
  * hook posts HOOK_INSTALLED with a token of its own; every other layer that hears it passes calls
  * straight through from then on. Nothing is stored on window, which X could see.
  */
-function watchForNewerHook(win: HookWindow): () => boolean {
+function watchForNewerHook(win: HookWindow): { superseded: () => boolean; port: MessagePort | null } {
   let superseded = false;
+  let port: MessagePort | null = null;
   const token = `${Date.now().toString(36)}.${Math.random().toString(36).slice(2)}`;
   try {
-    win.addEventListener?.("message", (event) => {
-      if (superseded || event.source !== (win as unknown)) return;
-      const data = event.data as { source?: unknown; type?: unknown; token?: unknown } | null;
-      if (data?.source === HOOK_SOURCE && data.type === HOOK_INSTALLED && data.token !== token) superseded = true;
-    });
-    win.postMessage({ source: HOOK_SOURCE, type: HOOK_INSTALLED, token }, win.location.origin);
+    if (typeof win.MessageChannel === "function") {
+      const channel = new win.MessageChannel();
+      port = channel.port1;
+      port.onmessage = (event) => {
+        if ((event.data as { type?: unknown } | null)?.type === "hook-supersede") {
+          superseded = true;
+          port?.close();
+        }
+      };
+      win.postMessage({ source: HOOK_SOURCE, type: HOOK_INSTALLED, token }, win.location.origin, [channel.port2]);
+    } else {
+      win.addEventListener?.("message", (event) => {
+        if (superseded || event.source !== (win as unknown)) return;
+        const data = event.data as { source?: unknown; type?: unknown; token?: unknown } | null;
+        if (data?.source === HOOK_SOURCE && data.type === HOOK_INSTALLED && data.token !== token) superseded = true;
+      });
+      win.postMessage({ source: HOOK_SOURCE, type: HOOK_INSTALLED, token }, win.location.origin);
+    }
   } catch {
     // fail open: keep working as the only hook
   }
-  return () => superseded;
+  return { superseded: () => superseded, port };
 }
 
 /**
@@ -119,9 +137,9 @@ function watchForNewerHook(win: HookWindow): () => boolean {
 export function installHook(win: HookWindow): void {
   if (installed.has(win)) return;
   installed.add(win);
-  const superseded = watchForNewerHook(win);
+  const { superseded, port } = watchForNewerHook(win);
   const send: Send = (payload) => {
-    if (!superseded()) publish(win, payload);
+    if (!superseded()) publish(win, payload, port);
   };
 
   win.fetch = new Proxy(win.fetch, {

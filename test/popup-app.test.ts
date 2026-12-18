@@ -781,6 +781,43 @@ describe("Focus mode", () => {
     await flush();
     expect(api.storage.local.set).toHaveBeenCalledWith({ onlyShowPaid: true, filterMode: "only" });
   });
+
+  it("TAM-H3: preserves filterMode='hide' on unlock/restore when user already has hide picks", async () => {
+    const { api } = await open({
+      hiddenCountryCodes: ["IN"],
+      filterMode: "hide",
+      proSessionId: "cs_test_a1B2",
+      proVerify: "retry",
+    });
+    const setCalls = api.storage.local.set.mock.calls;
+    const prevCount = setCalls.length;
+    ($("verify-retry") as HTMLButtonElement).click();
+    await flush();
+    const writes = setCalls.slice(prevCount).map((c) => c[0]);
+    expect(writes.some((w) => w.filterMode === "only")).toBe(false);
+    expect($("mode-hide").getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("TAM-H1: Firefox restore persists sessionId and consent state before permissions.request closes popup", async () => {
+    const validSession = "cs_test_1234567890abcdef";
+    const { api } = await open(
+      {},
+      {
+        firefox: true,
+        consent: false,
+        promptAnswer: true,
+      },
+    );
+    ($("mode-only") as HTMLButtonElement).click();
+    ($("pro-restore") as HTMLButtonElement).click();
+    ($("restore-input") as HTMLInputElement).value = validSession;
+    ($("restore-form") as HTMLFormElement).dispatchEvent(new Event("submit", { cancelable: true }));
+    await flush();
+    expect(api.storage.local.set).toHaveBeenCalledWith({
+      proSessionId: validSession,
+      proVerify: "consent",
+    });
+  });
 });
 
 describe("mode control", () => {
@@ -969,8 +1006,9 @@ describe("footer", () => {
     await open();
     const link = document.querySelector<HTMLAnchorElement>("footer a");
     expect(link?.href).toBe("https://andreasne89.github.io/x-country-block/privacy.html");
-    expect(document.querySelector("footer")?.textContent?.replace(/\s+/g, " ").trim()).toBe(
-      "Runs in your browser · no extra requests to X · Privacy",
-    );
+    const footerText = document.querySelector("footer")?.textContent?.replace(/\s+/g, " ").trim();
+    expect(footerText).toContain("Runs in your browser · no extra requests to X · Privacy");
+    expect(footerText).toContain("Send feedback");
+    expect(document.getElementById("feedback-link")?.getAttribute("href")).toContain("ext=tamis");
   });
 });

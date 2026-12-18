@@ -486,5 +486,14 @@
   },
   "siblingClipwell": {
     "message": "Videos von Webseiten speichern"
+  },
+  "siblingTagSentry": {
+    "message": "GA4- und Consent-Mode-Tag-Inspektor"
+  },
+  "sendFeedback": {
+    "message": "Feedback senden"
+  },
+  "focusFreeNote": {
+    "message": "Der Ausblenden-Modus, das Hervorheben und Ausnahmen bleiben kostenlos. Nur der Fokusmodus (Nur anzeigen) erfordert nach dem 7-Tage-Test eine Freischaltung."
   }
 }

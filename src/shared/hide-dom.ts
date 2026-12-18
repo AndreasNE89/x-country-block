@@ -9,13 +9,28 @@ export function tweetIdFromHref(href: string): string | null {
   return match?.[1] ?? null;
 }
 
+function isInsideQuote(link: Element, root: Element): boolean {
+  let cur: Element | null = link.parentElement;
+  while (cur && cur !== root) {
+    if (cur.tagName === "ARTICLE" || cur.getAttribute("role") === "link") return true;
+    cur = cur.parentElement;
+  }
+  return false;
+}
+
 export function tweetIdFromArticle(article: Element): string | null {
   const links = article.querySelectorAll("a[href]");
+  let firstUnquoted: string | null = null;
+  let firstAny: string | null = null;
   for (const link of links) {
     const id = tweetIdFromHref(link.getAttribute("href") ?? "");
-    if (id) return id;
+    if (!id) continue;
+    firstAny ??= id;
+    if (isInsideQuote(link, article)) continue;
+    if (link.querySelector("time")) return id;
+    firstUnquoted ??= id;
   }
-  return null;
+  return firstUnquoted ?? firstAny;
 }
 
 export function userIdFromHref(href: string): string | null {
@@ -116,16 +131,28 @@ export function profileHandleFromHref(href: string): string | null {
 
 export function screenNameFromElement(element: Element): string | null {
   const links = element.querySelectorAll("a[href]");
+  let firstUnquotedStatus: string | null = null;
+  let firstAnyStatus: string | null = null;
+  let firstUnquotedHref: string | null = null;
+  let firstAnyHref: string | null = null;
   for (const link of links) {
     const href = link.getAttribute("href") ?? "";
+    const quoted = isInsideQuote(link, element);
     const fromStatus = screenNameFromStatusHref(href);
-    if (fromStatus) return fromStatus;
+    if (fromStatus) {
+      firstAnyStatus ??= fromStatus;
+      if (!quoted) {
+        if (link.querySelector("time")) return fromStatus;
+        firstUnquotedStatus ??= fromStatus;
+      }
+    }
+    const name = screenNameFromHref(href);
+    if (name) {
+      firstAnyHref ??= name;
+      if (!quoted) firstUnquotedHref ??= name;
+    }
   }
-  for (const link of links) {
-    const name = screenNameFromHref(link.getAttribute("href") ?? "");
-    if (name) return name;
-  }
-  return null;
+  return firstUnquotedStatus ?? firstAnyStatus ?? firstUnquotedHref ?? firstAnyHref;
 }
 
 export function screenNameFromStatusHref(href: string): string | null {
@@ -142,12 +169,16 @@ export function focalTweetId(pathname: string): string | null {
 
 /** The signed-in account, from the side navigation. Null when X does not show it (logged out). */
 export function viewerHandle(root: ParentNode): string | null {
-  const link = root.querySelector('[data-testid="AppTabBar_Profile_Link"]');
-  const fromLink = profileHandleFromHref(link?.getAttribute("href") ?? "");
-  if (fromLink) return fromLink;
-  const switcher = root.querySelector('[data-testid="SideNav_AccountSwitcher_Button"]');
-  const match = switcher?.textContent?.match(/@([A-Za-z0-9_]{1,15})\b/);
-  return match?.[1] ?? null;
+  try {
+    const link = root.querySelector('[data-testid="AppTabBar_Profile_Link"], a[aria-label="Profile"][href]');
+    const fromLink = profileHandleFromHref(link?.getAttribute("href") ?? "");
+    if (fromLink) return fromLink;
+    const switcher = root.querySelector('[data-testid="SideNav_AccountSwitcher_Button"]');
+    const match = switcher?.textContent?.match(/@([A-Za-z0-9_]{1,15})\b/);
+    return match?.[1] ?? null;
+  } catch {
+    return null;
+  }
 }
 
 function cleanText(value: string | null | undefined): string | null {
@@ -317,13 +348,12 @@ export function aboutSheetSignals(root: ParentNode, pathname: string): AboutSign
 export function visibleTranslatedFrom(root: Element): string | null {
   const nodes = root.querySelectorAll("span, button");
   for (const node of nodes) {
+    if (node.closest('[data-testid="tweetText"]')) continue;
     const text = node.textContent?.replace(/\s+/g, " ").trim() ?? "";
     const match = text.match(/^translated from (.+?)(?:\s+show original)?$/i);
     if (match?.[1]) return match[1].trim();
   }
-  const blob = root.textContent?.replace(/\s+/g, " ") ?? "";
-  const match = blob.match(/translated from ([a-z][a-z -]{1,40}?)(?:\s+show original|\b)/i);
-  return match?.[1]?.trim() ?? null;
+  return null;
 }
 
 export function visiblePlaceFromCard(root: Element): string | null {
@@ -352,9 +382,9 @@ const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 
 export const MARK_CSS = [
   `[${HIDE_ATTR}]:not([${SLIM_ATTR}]){display:none!important}`,
-  // A hidden post leaves its timeline cell, whose 1px separator would stack into a grey band
-  // on a page where every post is hidden.
-  `[data-testid="cellInnerDiv"]:has(article[${HIDE_ATTR}]:not([${SLIM_ATTR}]))>div{border-bottom-width:0!important}`,
+  // A hidden post, notification or UserCell leaves its timeline cell, whose 1px separator would
+  // stack into a grey band on a page where every card is hidden.
+  `[data-testid="cellInnerDiv"]:has([${HIDE_ATTR}]:not([${SLIM_ATTR}]))>div{border-bottom-width:0!important}`,
   `[${MARK_ATTR}]{outline:2px solid ${HIGHLIGHT_COLOR}!important;outline-offset:-2px!important}`,
   // Only-show: a slim row per set-aside post keeps X's loader below the fold, so X does not
   // fetch page after page into an empty-looking timeline, and says why the post is missing.
@@ -409,7 +439,7 @@ export function syncThemeFlag(doc: Document): void {
 }
 
 export function layoutBox(el: HTMLElement): HTMLElement {
-  const cell = el.closest('[data-testid="cellInnerDiv"]');
+  const cell = typeof el.closest === "function" ? el.closest('[data-testid="cellInnerDiv"]') : null;
   return cell instanceof HTMLElement ? cell : el;
 }
 
@@ -500,6 +530,7 @@ function clearPaint(el: HTMLElement): void {
   el.removeAttribute(HIDE_ATTR);
   el.removeAttribute(SLIM_ATTR);
   el.removeAttribute(KEY_ATTR);
+  el.removeAttribute("inert");
   ownLabel(el)?.remove();
   if (reason) {
     const title = el.getAttribute("title");
@@ -534,6 +565,7 @@ export function paintCard(el: HTMLElement, paint: CardPaint, key: string | null)
     case "slim":
       el.setAttribute(SLIM_ATTR, "");
       el.setAttribute(HIDE_ATTR, paint.reason);
+      el.setAttribute("inert", "");
       return true;
     case "mark":
       el.setAttribute(MARK_ATTR, paint.reason);
@@ -561,9 +593,22 @@ export function clearAllPaint(root: ParentNode): number {
 
 export function findTweetArticles(root: ParentNode): HTMLElement[] {
   const found: HTMLElement[] = [];
-  for (const article of root.querySelectorAll("article")) {
-    if (article.getAttribute("data-testid") === "notification") continue;
-    if (tweetIdFromArticle(article)) found.push(article as HTMLElement);
+  const seen = new Set<HTMLElement>();
+  try {
+    for (const node of root.querySelectorAll('article, [data-testid="tweet"]')) {
+      if (!(node instanceof HTMLElement)) continue;
+      if (node.getAttribute("data-testid") === "notification") continue;
+      // If X wraps a tweet in <article> AND marks an inner element [data-testid="tweet"], keep the outer card only.
+      if (node.tagName !== "ARTICLE") {
+        const parentArticle = node.parentElement?.closest("article");
+        if (parentArticle && parentArticle.getAttribute("data-testid") !== "notification") continue;
+      }
+      if (seen.has(node) || !tweetIdFromArticle(node)) continue;
+      seen.add(node);
+      found.push(node);
+    }
+  } catch {
+    return [];
   }
   return found;
 }
@@ -574,12 +619,26 @@ export function findTweetArticles(root: ParentNode): HTMLElement[] {
  */
 export function findNotificationRows(root: ParentNode): HTMLElement[] {
   const rows: HTMLElement[] = [];
-  for (const node of root.querySelectorAll('[data-testid="notification"]')) {
-    if (node instanceof HTMLElement) rows.push(node);
-  }
-  for (const node of root.querySelectorAll('[data-testid="cellInnerDiv"]')) {
-    if (node.querySelector('article, [data-testid="notification"], [data-testid="UserCell"]')) continue;
-    if (tweetIdFromArticle(node) || userIdFromElement(node)) rows.push(node as HTMLElement);
+  try {
+    for (const node of root.querySelectorAll('[data-testid="notification"]')) {
+      if (node instanceof HTMLElement) rows.push(node);
+    }
+    for (const node of root.querySelectorAll('[data-testid="cellInnerDiv"]')) {
+      if (node.querySelector('article, [data-testid="tweet"], [data-testid="notification"], [data-testid="UserCell"]')) {
+        continue;
+      }
+      if (tweetIdFromArticle(node) || userIdFromElement(node)) {
+        const inner =
+          node.children.length === 1 &&
+          node.firstElementChild instanceof HTMLElement &&
+          node.firstElementChild.tagName === "DIV"
+            ? node.firstElementChild
+            : node;
+        rows.push(inner as HTMLElement);
+      }
+    }
+  } catch {
+    return [];
   }
   return rows;
 }
@@ -595,7 +654,7 @@ export function notificationActors(row: Element, viewer: string | null): Actor[]
   const seen = new Set<string>();
   const self = viewer?.toLowerCase() ?? null;
   for (const link of row.querySelectorAll("a[href]")) {
-    if (link.closest('[data-testid="tweetText"]')) continue;
+    if (link.closest('[data-testid="tweetText"]') || isInsideQuote(link, row)) continue;
     const href = link.getAttribute("href") ?? "";
     const userId = userIdFromHref(href);
     const handle = userId ? null : profileHandleFromHref(href);
@@ -611,8 +670,12 @@ export function notificationActors(row: Element, viewer: string | null): Actor[]
 /** Account rows: "Who to follow", people search, follower and like/repost lists. */
 export function findUserCells(root: ParentNode): HTMLElement[] {
   const cells: HTMLElement[] = [];
-  for (const node of root.querySelectorAll('[data-testid="UserCell"]')) {
-    if (node instanceof HTMLElement) cells.push(node);
+  try {
+    for (const node of root.querySelectorAll('[data-testid="UserCell"]')) {
+      if (node instanceof HTMLElement) cells.push(node);
+    }
+  } catch {
+    return [];
   }
   return cells;
 }

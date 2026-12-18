@@ -92,6 +92,8 @@ type Entry = {
   afterPlace?: string | null;
   /** Only when written with a capital letter ("Chad", not "chad"). */
   capitalOnly?: boolean;
+  /** Only when written in all capitals ("ABD", "EUA"), never lowercase names like "Abd" or "ʻEua". */
+  upperOnly?: boolean;
   /** Cities: their own province code, which is also a US state code ("Palermo, PA"). */
   ownCode?: string;
 };
@@ -110,6 +112,8 @@ type Derived = {
 
 /** Names that are also everyday words: "Chad", "Mesa", "Amarillo", but not "mesa redonda". */
 const CAPITAL_ONLY = new Set(["chad", "mesa", "amarillo"]);
+/** Foreign acronyms that collide with lowercase/titlecase Arabic/Pacific words ("Abd", "ʻEua"). */
+const UPPER_ONLY = new Set(["abd", "eua"]);
 const NO_SPACE_SCRIPT = new RegExp(
   `[${["Han", "Hiragana", "Katakana", "Thai", "Lao", "Khmer", "Myanmar", "Hangul"]
     .map((script) => `\\p{Script=${script}}`)
@@ -134,6 +138,7 @@ function derive(index: CountryIndex): Derived {
     const entry: Entry = { kind: "city", countries: [code, ...(alts.get(key) ?? [])] };
     if (CITY_OWN_CODES[key]) entry.ownCode = CITY_OWN_CODES[key];
     if (CAPITAL_ONLY.has(key)) entry.capitalOnly = true;
+    if (UPPER_ONLY.has(key)) entry.upperOnly = true;
     phrases.set(key, entry);
   }
   for (const [key, code] of index.names) {
@@ -142,6 +147,7 @@ function derive(index: CountryIndex): Derived {
       ? { kind: "ambiguous", countries: amb.countries, alone: amb.alone, afterPlace: amb.afterPlace }
       : { kind: subdivisions.has(key) ? "subdivision" : "country", countries: [code] };
     if (CAPITAL_ONLY.has(key)) entry.capitalOnly = true;
+    if (UPPER_ONLY.has(key)) entry.upperOnly = true;
     phrases.set(key, entry);
   }
   // Hashtag spellings: #NewYork, #SouthAfrica.
@@ -216,7 +222,7 @@ const WORD_SEPARATOR = /[^\p{L}\p{N}\p{M}]+/u;
 // Words that join separate places inside one part ("Berlin & LA", "Lagos to London").
 const LIST_WORDS = new Set(["and", "or", "to", "via", "from", "vs", "x"]);
 
-const URLS = /(?:https?:\/\/|www\.)\S+|\S+@\S+\.\S+|(?:^|\s)@\w+/gi;
+const URLS = /(?:https?:\/\/|www\.)\S+|\S+@\S+\.\S+|(?<![\p{L}\p{N}_.])@\w+/giu;
 // Bare domains ("site.de", "example.in/about"). The top-level part must be lower case,
 // so "St.Louis" or "Lagos.Nigeria" are kept.
 const DOMAINS = /[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)*\.[a-z]{2,12}(?:\/\S*)?(?=$|[\s,;|)])/gu;
@@ -517,6 +523,7 @@ function matchPhrase(tokens: Token[], start: number, derived: Derived): [number,
     const entry = derived.phrases.get(key);
     if (!entry) continue;
     if (entry.capitalOnly && !first.capital) continue;
+    if (entry.upperOnly && !first.upper) continue;
     const after = tokens[start + len];
     if (NOT_BEFORE_OF.has(key) && after?.text === "of" && after.level === first.level) continue;
     return [len, entry];
@@ -979,10 +986,11 @@ function authorDecision(
   author: UserRecord | undefined,
   settings: Settings,
   index: CountryIndex,
+  includeLang = true,
 ): MatchDecision {
   if (!author) return emptyDecision();
   return mergeDecision(
-    langDecision(author.lang, "account", settings),
+    includeLang ? langDecision(author.lang, "account", settings) : emptyDecision(),
     authorGeoDecision(author, settings, index),
   );
 }
@@ -1006,8 +1014,10 @@ export function tweetDecision(
   if (tweet.place) {
     out = mergeDecision(out, textDecision(tweet.place, "place", settings, index));
   }
-  out = mergeDecision(out, langDecision(tweet.lang, "post", settings));
-  return mergeDecision(out, authorDecision(author, settings, index));
+  const postLang = langDecision(tweet.lang, "post", settings);
+  out = mergeDecision(out, postLang);
+  const includeAuthorLang = !postLang.decided || effectiveFilterMode(settings) === "hide";
+  return mergeDecision(out, authorDecision(author, settings, index, includeAuthorLang));
 }
 
 export function shouldHideTweet(

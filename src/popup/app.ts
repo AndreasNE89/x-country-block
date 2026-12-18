@@ -1,7 +1,9 @@
+import { feedbackUrl, uiLang } from "../shared/feedback.ts";
 import { localizeDom, t } from "../shared/i18n.ts";
 import { FOCUS_TRIAL_KEY, parseFocusDays } from "../shared/rate-card.ts";
 import { hasPurchaseConsent, requestPurchaseConsent } from "../shared/data-consent.ts";
 import { parseSettings, SETTINGS_KEYS, type SettingsKey } from "../shared/settings.ts";
+import { siblingLinks } from "../shared/siblings.ts";
 import { STRIPE_PAYMENT_LINK } from "../shared/stripe.ts";
 import {
   parseSessionInput,
@@ -109,6 +111,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
     proTitle: $("pro-title"),
     proClose: $<HTMLButtonElement>("pro-close"),
     proEnded: $("pro-ended"),
+    proFreeNote: doc.getElementById("pro-free-note"),
     proBody: $("pro-body"),
     proPrice: $("pro-price"),
     proHint: $("pro-hint"),
@@ -361,6 +364,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
     ui.proHint.hidden = !view.card || !paidPageBlocked;
     // After a used-up trial the notice says enough; keep the card short.
     ui.proBody.hidden = Boolean(view.card?.ended);
+    if (ui.proFreeNote) ui.proFreeNote.hidden = !view.card?.ended;
     ui.proTrial.hidden = !view.card?.showTrial;
     ui.proHide.hidden = !view.card?.showSwitchToHide;
     // With picks, Switch to Hide first asks what should happen to them.
@@ -612,7 +616,9 @@ export function startPopup(options: PopupOptions): PopupHandle {
       ui.restoreInput.value = "";
       // The card that held Restore just closed; say so where it was, until dismissed.
       unlockedShown = true;
-      void write({ filterMode: "only" });
+      if (settings.filterMode === "only" || pickTotal(settings) === 0) {
+        void write({ filterMode: "only" });
+      }
       say(VERIFY_UNLOCKED_TEXT);
       ui.modeOnly.focus();
       return;
@@ -733,6 +739,39 @@ export function startPopup(options: PopupOptions): PopupHandle {
   ui.trialBuy.textContent = unlockLabel();
   ui.proTrial.textContent = trialButtonLabel();
 
+  const feedbackAnchor = doc.getElementById("feedback-link") as HTMLAnchorElement | null;
+  if (feedbackAnchor) {
+    let manifestVersion = "";
+    try {
+      manifestVersion = api.runtime?.getManifest?.().version ?? "";
+    } catch {
+      manifestVersion = "";
+    }
+    const langTag = uiLang(api.i18n?.getUILanguage?.() ?? doc.defaultView?.navigator.language);
+    feedbackAnchor.href = firefox ? feedbackUrl(null, null) : feedbackUrl(manifestVersion, langTag);
+  }
+  const footerSiblings = doc.getElementById("footer-siblings");
+  if (footerSiblings) {
+    const links = siblingLinks(firefox);
+    if (links.length > 0) {
+      const nodes: Array<Node | string> = [doc.createTextNode(`${t("moreFromMaker")}: `)];
+      links.forEach((link, i) => {
+        if (i > 0) nodes.push(doc.createTextNode(" · "));
+        const a = doc.createElement("a");
+        a.href = link.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.title = link.title;
+        a.textContent = link.name;
+        nodes.push(a);
+      });
+      footerSiblings.replaceChildren(...nodes);
+      footerSiblings.hidden = false;
+    } else {
+      footerSiblings.hidden = true;
+    }
+  }
+
   on(ui.enabled, "click", () => {
     if (loaded) void write({ enabled: !settings.enabled });
   });
@@ -829,6 +868,12 @@ export function startPopup(options: PopupOptions): PopupHandle {
       say(restoreMessage);
       return;
     }
+    if (firefox && consentGranted !== true) {
+      storedSessionId = sessionId;
+      void Promise.resolve(
+        api.storage.local.set({ [SESSION_KEY]: sessionId, [VERIFY_STATE_KEY]: "consent" }),
+      ).catch(() => undefined);
+    }
     withConsent(
       () => void verify(sessionId, true),
       () => {
@@ -841,6 +886,11 @@ export function startPopup(options: PopupOptions): PopupHandle {
   const confirmStored = () => {
     const sessionId = storedSessionId;
     if (!loaded || !sessionId || verifying) return;
+    if (firefox && consentGranted !== true) {
+      void Promise.resolve(
+        api.storage.local.set({ [SESSION_KEY]: sessionId, [VERIFY_STATE_KEY]: "consent" }),
+      ).catch(() => undefined);
+    }
     withConsent(
       () => void verify(sessionId, false),
       () => {

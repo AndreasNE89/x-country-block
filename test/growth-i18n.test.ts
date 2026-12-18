@@ -133,7 +133,7 @@ describe("trial recap", () => {
 describe("sibling links", () => {
   it("links the Chrome Web Store on Chrome and only AMO listings on Firefox", () => {
     const chrome = siblingLinks(false);
-    expect(chrome.map((l) => l.name)).toEqual(["StampStack", "Brolly", "Clipwell"]);
+    expect(chrome.map((l) => l.name)).toEqual(["StampStack", "TagSentry", "Brolly", "Clipwell"]);
     expect(chrome.every((l) => l.url.startsWith("https://chromewebstore.google.com/detail/"))).toBe(true);
     const firefox = siblingLinks(true);
     expect(firefox.map((l) => l.name)).toEqual(["Brolly", "Clipwell"]);
@@ -148,6 +148,6 @@ describe("thank-you page siblings line", () => {
     showSiblingsLine(document, false);
     const lines = document.querySelectorAll("#paid-siblings");
     expect(lines.length).toBe(1);
-    expect([...lines[0].querySelectorAll("a")].map((a) => a.textContent)).toEqual(["StampStack", "Brolly", "Clipwell"]);
+    expect([...lines[0].querySelectorAll("a")].map((a) => a.textContent)).toEqual(["StampStack", "TagSentry", "Brolly", "Clipwell"]);
   });
 });

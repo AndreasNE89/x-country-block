@@ -57,6 +57,7 @@ type ChromePermissionQuery = { origins?: string[]; permissions?: string[]; data_
 type ChromePermissions = {
   contains: (permissions: ChromePermissionQuery) => Promise<boolean>;
   request: (permissions: ChromePermissionQuery) => Promise<boolean>;
+  onAdded?: { addListener: (cb: (permissions: ChromePermissionQuery) => void) => void };
 };
 
 type ChromeApi = {

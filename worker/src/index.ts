@@ -15,24 +15,40 @@ const MAX_BODY_BYTES = 1024;
 export const RATE_LIMIT = 20;
 export const RATE_WINDOW_MS = 60_000;
 
+export const RATE_LIMIT_MAX_BUCKETS = 5000;
+
 /**
  * Best-effort per-IP limit, per isolate. Keyed by a short hash of the IP, held in memory
  * only and dropped when the window passes: no IP is ever written anywhere.
  */
-export function createRateLimiter(limit = RATE_LIMIT, windowMs = RATE_WINDOW_MS) {
+export function createRateLimiter(
+  limit = RATE_LIMIT,
+  windowMs = RATE_WINDOW_MS,
+  maxBuckets = RATE_LIMIT_MAX_BUCKETS,
+) {
   const buckets = new Map<string, { count: number; resetAt: number }>();
   return (ip: string, now: number): boolean => {
-    if (buckets.size > 5000) {
-      for (const [key, bucket] of buckets) if (bucket.resetAt <= now) buckets.delete(key);
-    }
     const key = hashKey(ip);
-    const bucket = buckets.get(key);
-    if (!bucket || bucket.resetAt <= now) {
-      buckets.set(key, { count: 1, resetAt: now + windowMs });
-      return true;
+    const existing = buckets.get(key);
+    if (existing && existing.resetAt > now) {
+      // Refresh insertion order for FIFO/LRU eviction when full.
+      buckets.delete(key);
+      buckets.set(key, existing);
+      existing.count += 1;
+      return existing.count <= limit;
     }
-    bucket.count += 1;
-    return bucket.count <= limit;
+    if (buckets.size >= maxBuckets) {
+      for (const [k, bucket] of buckets) {
+        if (bucket.resetAt <= now) buckets.delete(k);
+      }
+      while (buckets.size >= maxBuckets) {
+        const oldest = buckets.keys().next().value;
+        if (oldest === undefined) break;
+        buckets.delete(oldest);
+      }
+    }
+    buckets.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
   };
 }
 
@@ -44,6 +60,43 @@ function hashKey(value: string): string {
     hash = Math.imul(hash, 0x01000193);
   }
   return (hash >>> 0).toString(36);
+}
+
+async function readBodyWithinLimit(request: Request, maxBytes: number): Promise<string | "too_large"> {
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    try {
+      await request.body?.cancel();
+    } catch {
+      // ignore cancel errors
+    }
+    return "too_large";
+  }
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      try {
+        await reader.cancel();
+      } catch {
+        // ignore cancel errors
+      }
+      return "too_large";
+    }
+    chunks.push(value);
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    merged.set(c, offset);
+    offset += c.byteLength;
+  }
+  return new TextDecoder().decode(merged);
 }
 
 export function allowedOrigin(origin: string | null): string | null {
@@ -88,8 +141,8 @@ export function createHandler(options: { fetchImpl?: typeof fetch; now?: () => n
     if (!limited(request.headers.get("cf-connecting-ip") ?? "unknown", now())) {
       return reply("retry", 429, origin, { "retry-after": "60" });
     }
-    const text = await request.text().catch(() => "");
-    if (text.length > MAX_BODY_BYTES) return reply("unpaid", 413, origin);
+    const text = await readBodyWithinLimit(request, MAX_BODY_BYTES).catch(() => "");
+    if (text === "too_large") return reply("unpaid", 413, origin);
     let body: unknown;
     try {
       body = JSON.parse(text);

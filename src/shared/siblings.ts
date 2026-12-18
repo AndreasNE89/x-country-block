@@ -7,6 +7,7 @@ export type Sibling = { name: string; msg: string; chromeId: string; amoSlug: st
 
 export const SIBLINGS: readonly Sibling[] = [
   { name: "StampStack", msg: "siblingStampStack", chromeId: "hfioggmggaefiiaehnfoiaajcdodnkkd", amoSlug: null },
+  { name: "TagSentry", msg: "siblingTagSentry", chromeId: "okhpllfgdakpjmdmgeejdeljdhfgdknp", amoSlug: null },
   { name: "Brolly", msg: "siblingBrolly", chromeId: "naanpnmchlfaineojmdeeaellpmjdhom", amoSlug: "brolly" },
   { name: "Clipwell", msg: "siblingClipwell", chromeId: "cjbmpaclmclcofabjbolkbdgphjhndfc", amoSlug: "clipwell" },
 ];

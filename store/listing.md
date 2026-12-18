@@ -102,7 +102,7 @@ Dashboard: item `gbealimmmdpllngehcjmgaifdmodijhm`.
 
 ### Package
 
-`release/x-country-block-0.4.0-chrome.zip`, built by `npm run build:prod`.
+`release/x-country-block-0.4.1-chrome.zip`, built by `npm run build:prod`.
 `manifest.json` is at the zip root.
 
 ### Store listing tab
@@ -187,9 +187,9 @@ slug stays).
 
 ### Files
 
-- Add-on: `release/x-country-block-0.4.0-firefox.zip`, built by
+- Add-on: `release/x-country-block-0.4.1-firefox.zip`, built by
   `npm run build:firefox:prod`.
-- Source code: `release/x-country-block-0.4.0-source.zip`, built by
+- Source code: `release/x-country-block-0.4.1-source.zip`, built by
   `npm run source:zip`. Rebuild steps are in `BUILD.md`.
 
 ### Listing fields
@@ -246,7 +246,7 @@ Tamis now speaks six more languages.
 
 ## Microsoft Edge Add-ons
 
-New listing. Upload the Chrome package: `release/x-country-block-0.4.0-chrome.zip`.
+New listing. Upload the Chrome package: `release/x-country-block-0.4.1-chrome.zip`.
 
 | Field | Value |
 |-------|-------|

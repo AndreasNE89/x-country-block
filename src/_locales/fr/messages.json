@@ -486,5 +486,14 @@
   },
   "siblingClipwell": {
     "message": "Enregistrez les vidéos des pages web"
+  },
+  "siblingTagSentry": {
+    "message": "Inspecteur de balises GA4 et Consent Mode"
+  },
+  "sendFeedback": {
+    "message": "Envoyer un avis"
+  },
+  "focusFreeNote": {
+    "message": "Le mode Masquer, la mise en surbrillance et les comptes toujours affichés restent gratuits. Seul le mode Focus (Afficher uniquement) doit être débloqué après l'essai de 7 jours."
   }
 }

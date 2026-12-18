@@ -93,6 +93,8 @@ export function showSessionId(doc: Document, sessionId: string): void {
     box.append(help, code);
     noteElement(doc).after(box);
   }
+  const existingHelp = box.querySelector(".paid-session-help") ?? box.querySelector("p");
+  if (existingHelp) existingHelp.textContent = SESSION_HELP_TEXT;
   let code = doc.getElementById("paid-session-id");
   if (!code) {
     code = doc.createElement("code");
@@ -221,7 +223,7 @@ export function pageRatingLinks(api: typeof chrome, firefox: boolean, nav: Navig
   }
   return {
     reviewUrl: storeReviewUrl(storeTarget(firefox, nav.userAgent, api.runtime.id), api.runtime.id ?? ""),
-    feedbackUrl: feedbackUrl(version, uiLang(lang)),
+    feedbackUrl: firefox ? feedbackUrl(null, null) : feedbackUrl(version, uiLang(lang)),
     readRateCard: async () => (await api.storage.local.get([RATE_CARD_KEY]))[RATE_CARD_KEY],
   };
 }

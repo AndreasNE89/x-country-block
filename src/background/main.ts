@@ -5,8 +5,8 @@ import {
   isBadgeMessage,
 } from "../shared/badge.ts";
 import { LEGACY_EXTPAY_KEYS, shouldClearLegacyPayData } from "../shared/license.ts";
-import { hasPurchaseConsent } from "../shared/data-consent.ts";
-import { isVerifyMessage } from "../shared/verify.ts";
+import { hasPurchaseConsent, PURCHASE_DATA_COLLECTION } from "../shared/data-consent.ts";
+import { isVerifyMessage, SESSION_KEY, VERIFY_STATE_KEY } from "../shared/verify.ts";
 import { createPurchaseVerifier } from "./verify-purchase.ts";
 import { isRateDoneMessage } from "../shared/rate-card.ts";
 import { createFocusRecorder, createWinRecorder, initRateCard, markRateCardDone, setUninstallSurvey } from "./rate-card.ts";
@@ -74,13 +74,34 @@ function uiLanguage(): string | undefined {
 chrome.runtime.onInstalled.addListener((details) => {
   if (shouldClearLegacyPayData(details)) void clearLegacyPayData();
   void initRateCard({ storage: chrome.storage.local }, details.reason);
-  setUninstallSurvey(chrome.runtime, uiLanguage());
+  setUninstallSurvey(chrome.runtime, uiLanguage(), __XCB_FIREFOX__);
 });
 
 try {
-  chrome.runtime.onStartup?.addListener(() => setUninstallSurvey(chrome.runtime, uiLanguage()));
+  chrome.runtime.onStartup?.addListener(() => setUninstallSurvey(chrome.runtime, uiLanguage(), __XCB_FIREFOX__));
 } catch {
   // no onStartup in this browser
+}
+
+try {
+  chrome.permissions?.onAdded?.addListener((added) => {
+    if (!__XCB_FIREFOX__) return;
+    if (!added.data_collection?.some((entry) => (PURCHASE_DATA_COLLECTION as readonly string[]).includes(entry))) {
+      return;
+    }
+    void (async () => {
+      try {
+        const stored = await chrome.storage.local.get([SESSION_KEY, VERIFY_STATE_KEY, "onlyShowPaid"]);
+        if (stored.onlyShowPaid === true || stored[VERIFY_STATE_KEY] !== "consent") return;
+        const sessionId = stored[SESSION_KEY];
+        if (typeof sessionId === "string" && sessionId) await verifyPurchase(sessionId);
+      } catch {
+        // storage unavailable
+      }
+    })();
+  });
+} catch {
+  // permissions.onAdded unavailable
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

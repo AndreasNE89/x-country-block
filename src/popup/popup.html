@@ -86,6 +86,7 @@
         </div>
         <p id="pro-ended" class="notice" hidden></p>
         <p id="pro-body"></p>
+        <p id="pro-free-note" class="help" hidden data-i18n="focusFreeNote">Hide matches mode, highlights, and Always-show accounts stay free. Only Focus mode (Only show) requires an unlock after the 7-day trial.</p>
         <p id="pro-price" class="muted"></p>
         <p id="pro-hint" class="help" hidden data-i18n="proHint">Tamis has no access to andreasne89.github.io, so after paying paste the purchase code from that page into Restore below.</p>
         <div id="pro-actions" class="actions">
@@ -164,9 +165,15 @@
     </details>
 
     <footer>
-      <span data-i18n="footerLocal">Runs in your browser · no extra requests to X ·</span>
-      <a href="https://andreasne89.github.io/x-country-block/privacy.html" target="_blank" rel="noopener"
-        data-i18n="privacy">Privacy</a>
+      <div class="footer-row">
+        <span data-i18n="footerLocal">Runs in your browser · no extra requests to X ·</span>
+        <a href="https://andreasne89.github.io/x-country-block/privacy.html" target="_blank" rel="noopener"
+          data-i18n="privacy">Privacy</a>
+        ·
+        <a id="feedback-link" href="https://ext-feedback.andreas-nelvik-engebretsen.workers.dev/feedback?ext=tamis" target="_blank" rel="noopener"
+          data-i18n="sendFeedback">Send feedback</a>
+      </div>
+      <div id="footer-siblings" class="footer-siblings" hidden></div>
     </footer>
     <p id="announce" class="sr-only" aria-live="polite"></p>
     <script src="popup.js"></script>

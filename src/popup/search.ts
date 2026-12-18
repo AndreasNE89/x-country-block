@@ -26,11 +26,21 @@ const LETTER_FOLDS: Record<string, string> = {
   ı: "i",
 };
 
-/** foldText with accents removed first, so "Côte" becomes "cote" instead of "c te". */
+/** foldText with Latin accents removed first, keeping Japanese dakuten/handakuten and Indic/Thai marks intact. */
 export function foldSearch(text: string): string {
-  const stripped = text
-    .normalize("NFD")
-    .replace(/\p{M}+/gu, "")
+  const nfd = text.normalize("NFD");
+  let out = "";
+  let latinBase = false;
+  for (const ch of nfd) {
+    if (/\p{M}/u.test(ch)) {
+      if (!latinBase) out += ch;
+      continue;
+    }
+    latinBase = /\p{Script=Latin}/u.test(ch);
+    out += ch;
+  }
+  const stripped = out
+    .normalize("NFC")
     .toLowerCase()
     .replace(/[øæœßłđðþı]/g, (ch) => LETTER_FOLDS[ch] ?? ch);
   return foldText(stripped);

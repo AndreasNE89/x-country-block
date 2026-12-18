@@ -486,5 +486,14 @@
   },
   "siblingClipwell": {
     "message": "Guarda vídeos de páginas web"
+  },
+  "siblingTagSentry": {
+    "message": "Inspector de etiquetas GA4 y Modo de Consentimiento"
+  },
+  "sendFeedback": {
+    "message": "Enviar comentarios"
+  },
+  "focusFreeNote": {
+    "message": "El modo Ocultar, el resaltado y las cuentas protegidas siguen siendo gratuitos. Solo el modo Enfoque (Mostrar solo) requiere desbloqueo tras la prueba de 7 días."
   }
 }

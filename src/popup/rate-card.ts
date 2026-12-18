@@ -79,7 +79,7 @@ export function mountRateCard(options: RateCardOptions): RateCardHandle {
   });
   listen(feedback, () => {
     if (!record) return;
-    open(feedbackUrl(version(), lang()));
+    open(options.firefox ? feedbackUrl(null, null) : feedbackUrl(version(), lang()));
     save(rateCardActed(record));
     options.refocus();
   });

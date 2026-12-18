@@ -25,9 +25,10 @@ import {
   syncThemeFlag,
   viewerHandle,
 } from "../shared/hide-dom.ts";
+import { uiLanguage } from "../shared/i18n.ts";
 import { isPingMessage, type PingResponse } from "../shared/messages.ts";
 import { SETTINGS_KEYS } from "../shared/settings.ts";
-import type { CountryIndex, Settings, UserRecord } from "../shared/types.ts";
+import { type CountryIndex, HOOK_INSTALLED, HOOK_SOURCE, type Settings, type UserRecord } from "../shared/types.ts";
 import { addAllowedHandle, allowButtonHandle } from "./allow-handle.ts";
 import {
   type CardKind,
@@ -114,10 +115,11 @@ export class ContentController {
   private readonly painted = new WeakMap<HTMLElement, Painted>();
   private readonly persister: UserPersister;
   private readonly state: SettingsState;
-  private readonly index: CountryIndex = defaultCountryIndex();
+  private readonly index: CountryIndex = defaultCountryIndex(uiLanguage());
   private readonly observer: MutationObserver;
   private readonly now: () => number;
   private readonly raf: (cb: () => void) => unknown;
+  private hookPort: MessagePort | null = null;
   private gen = 0;
   private scheduled = false;
   private stopped = false;
@@ -164,12 +166,18 @@ export class ContentController {
     doc.addEventListener("visibilitychange", this.onVisibility);
     doc.addEventListener("click", this.onClick, true);
     // href too: a node X reuses for another post may change only its links.
-    this.observer.observe(doc.documentElement, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["href"],
-    });
+    try {
+      if (doc.documentElement) {
+        this.observer.observe(doc.documentElement, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["href"],
+        });
+      }
+    } catch {
+      // fail open: observer unavailable
+    }
     try {
       this.deps.runtime?.onMessage.addListener(this.onRuntimeMessage);
     } catch {
@@ -185,13 +193,26 @@ export class ContentController {
     if (this.stopped) return;
     this.stopped = true;
     const { win, doc } = this.deps;
-    this.observer.disconnect();
+    try {
+      this.observer.disconnect();
+    } catch {
+      // ignore observer errors on teardown
+    }
     win.removeEventListener("message", this.onWindowMessage);
     win.removeEventListener("pagehide", this.onPageHide);
     doc.removeEventListener("visibilitychange", this.onVisibility);
     doc.removeEventListener("click", this.onClick, true);
     if (this.tick !== null) (this.deps.clearRepeat ?? ((h) => win.clearInterval(h as number)))(this.tick);
     this.persister.setAllowed(false);
+    if (this.hookPort) {
+      try {
+        this.hookPort.postMessage({ type: "hook-supersede" });
+        this.hookPort.close();
+      } catch {
+        // ignore closed port
+      }
+      this.hookPort = null;
+    }
     try {
       this.restoreAll();
     } catch {
@@ -288,15 +309,19 @@ export class ContentController {
 
   private readonly onStorageChanged = (changes: Record<string, { oldValue?: unknown; newValue?: unknown }>): void => {
     if (this.stopped) return;
-    const cache = changes.userCache;
-    if (cache) {
-      this.persister.setStored(cache.newValue);
-      if (this.absorbStored(cache.newValue, cache.oldValue)) {
-        this.gen += 1;
-        if (this.active()) this.schedule();
+    try {
+      const cache = changes.userCache;
+      if (cache) {
+        this.persister.setStored(cache.newValue);
+        if (this.absorbStored(cache.newValue, cache.oldValue)) {
+          this.gen += 1;
+          if (this.active()) this.schedule();
+        }
       }
+      if (this.state.applyChanges(changes, this.now())) this.settingsChanged();
+    } catch {
+      // fail open on malformed storage event
     }
-    if (this.state.applyChanges(changes, this.now())) this.settingsChanged();
   };
 
   /**
@@ -316,48 +341,100 @@ export class ContentController {
 
   private readonly onWindowMessage = (event: MessageEvent): void => {
     if (this.stopped) return;
-    if (this.orphaned()) {
-      this.stop();
-      return;
+    try {
+      if (this.orphaned()) {
+        this.stop();
+        return;
+      }
+      if (event.source === this.deps.win && event.origin === this.deps.win.location.origin) {
+        const msg = event.data as { source?: unknown; type?: unknown } | null;
+        if (msg?.source === HOOK_SOURCE && msg?.type === HOOK_INSTALLED) {
+          const port = event.ports?.[0];
+          if (port && !this.hookPort) {
+            this.hookPort = port;
+            port.onmessage = (portEvent) => this.absorbHookEvent(portEvent, true);
+          }
+          return;
+        }
+      }
+      if (this.hookPort) return;
+      this.absorbHookEvent(event, false);
+    } catch {
+      // fail open on unexpected window message
     }
-    const data = readHookMessage(event, this.deps.win);
-    if (!data) return;
-    const now = this.now();
-    for (const user of data.users) this.persister.note(this.users.put(user, now));
-    for (const tweet of data.tweets) this.tweets.put(tweet);
-    this.gen += 1;
-    if (this.active()) this.schedule();
   };
+
+  private absorbHookEvent(event: MessageEvent, trustedPort: boolean): void {
+    if (this.stopped) return;
+    try {
+      if (this.orphaned()) {
+        this.stop();
+        return;
+      }
+      const data = readHookMessage(event, this.deps.win, trustedPort);
+      if (!data) return;
+      const now = this.now();
+      for (const user of data.users) this.persister.note(this.users.put(user, now));
+      for (const tweet of data.tweets) this.tweets.put(tweet);
+      this.gen += 1;
+      if (this.active()) this.schedule();
+    } catch {
+      // fail open on malformed hook payload
+    }
+  }
 
   private onMutations(records: MutationRecord[]): void {
     if (!this.active()) return;
-    for (const record of records) {
-      // A card whose content changed (late render, node reuse) is decided again.
-      const target = record.target as Element;
-      const card = typeof target.closest === "function"
-        ? target.closest('article, [data-testid="notification"], [data-testid="UserCell"], [data-testid="cellInnerDiv"]')
-        : null;
-      if (card) this.painted.delete(card as HTMLElement);
+    try {
+      for (const record of records) {
+        // A card whose content changed (late render, node reuse) is decided again.
+        const rawTarget = record.target as { closest?: unknown; parentElement?: Element | null } | null;
+        const target =
+          rawTarget && typeof rawTarget.closest === "function"
+            ? (rawTarget as Element)
+            : (rawTarget?.parentElement ?? null);
+        const card =
+          target && typeof target.closest === "function"
+            ? target.closest(
+                'article, [data-testid="tweet"], [data-testid="notification"], [data-testid="UserCell"], [data-testid="cellInnerDiv"]',
+              )
+            : null;
+        if (card) this.painted.delete(card as HTMLElement);
+      }
+      this.schedule();
+    } catch {
+      // fail open: ignore layout drift during mutation handling
     }
-    this.schedule();
   }
 
   private readonly onClick = (event: Event): void => {
-    const handle = allowButtonHandle(event);
-    const area = this.deps.area;
-    if (!handle || !area) return;
-    addAllowedHandle(area, handle).catch(() => {
-      // extension context gone: nothing to update
-    });
+    try {
+      const handle = allowButtonHandle(event);
+      const area = this.deps.area;
+      if (!handle || !area) return;
+      addAllowedHandle(area, handle).catch(() => {
+        // extension context gone: nothing to update
+      });
+    } catch {
+      // fail open on DOM click error
+    }
   };
 
   private readonly onVisibility = (): void => {
-    if (this.deps.doc.visibilityState === "hidden") this.persister.flush();
-    else this.refreshSettings();
+    try {
+      if (this.deps.doc.visibilityState === "hidden") this.persister.flush();
+      else this.refreshSettings();
+    } catch {
+      // fail open
+    }
   };
 
   private readonly onPageHide = (): void => {
-    this.persister.flush();
+    try {
+      this.persister.flush();
+    } catch {
+      // fail open
+    }
   };
 
   private readonly onRuntimeMessage = (
@@ -421,7 +498,11 @@ export class ContentController {
       // fail open: never break x.com
     } finally {
       // Drop the mutations this pass made itself.
-      this.observer.takeRecords();
+      try {
+        this.observer.takeRecords();
+      } catch {
+        // ignore observer errors
+      }
     }
   }
 

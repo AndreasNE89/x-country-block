@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import {
+  bumpRevMetadata,
   claimKey,
   DEVICES_KEY,
   handleVerify,
@@ -195,5 +196,28 @@ describe("handleVerify", () => {
     const reply = await handleVerify({ session_id: "cs_x", install_id: A }, { secret: "k", paymentLink: LINK, fetchImpl });
     expect(reply).toEqual({ httpStatus: 400, status: "unpaid" });
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("should reject refunded Checkout Sessions via payment_intent.latest_charge and request expansion", async () => {
+    const fetchImpl = vi.fn(async (url: string) => {
+      expect(url).toContain("expand[]=payment_intent.latest_charge");
+      return new Response(
+        JSON.stringify({
+          id: SID,
+          mode: "payment",
+          status: "complete",
+          payment_status: "paid",
+          payment_link: LINK,
+          payment_intent: { latest_charge: { refunded: true, amount_refunded: 500 } },
+        }),
+        { status: 200 },
+      );
+    });
+    const reply = await handleVerify({ session_id: SID, install_id: A }, { secret: "k", paymentLink: LINK, fetchImpl: fetchImpl as unknown as typeof fetch });
+    expect(reply).toEqual({ httpStatus: 200, status: "unpaid" });
+    expect(bumpRevMetadata({ id: SID, metadata: { [DEVICES_KEY]: A, [REV_KEY]: "2" } })).toEqual({
+      [DEVICES_KEY]: A,
+      [REV_KEY]: "3",
+    });
   });
 });

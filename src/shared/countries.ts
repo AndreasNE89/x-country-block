@@ -929,10 +929,25 @@ export const MAJOR_CITIES: Record<string, string> = {
   auckland: "NZ",
 };
 
-export function buildCountryIndex(): CountryIndex {
+export function buildCountryIndex(locale?: string): CountryIndex {
   const names = new Map<string, string>();
   for (const [iso2, name] of Object.entries(COUNTRY_NAMES)) {
     names.set(foldText(name), iso2);
+  }
+  const tag = locale?.trim() ?? "";
+  if (tag && !/^en\b/i.test(tag)) {
+    try {
+      const display = new Intl.DisplayNames([tag], { type: "region", fallback: "none" });
+      for (const iso2 of Object.keys(COUNTRY_NAMES)) {
+        const localName = display.of(iso2);
+        if (localName && localName !== iso2) {
+          const folded = foldText(localName);
+          if (folded && !names.has(folded)) names.set(folded, iso2);
+        }
+      }
+    } catch {
+      // ignore unsupported locale tags
+    }
   }
   for (const [alias, iso2] of Object.entries(COUNTRY_ALIASES)) {
     names.set(foldText(alias), iso2);
@@ -965,7 +980,8 @@ export function buildCountryIndex(): CountryIndex {
 
 let cached: CountryIndex | undefined;
 
-export function defaultCountryIndex(): CountryIndex {
+export function defaultCountryIndex(locale?: string): CountryIndex {
+  if (locale && !/^en\b/i.test(locale.trim())) return buildCountryIndex(locale);
   cached ??= buildCountryIndex();
   return cached;
 }

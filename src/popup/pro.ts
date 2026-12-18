@@ -57,7 +57,16 @@ export function proView(settings: Settings, cardOpen: boolean, now = Date.now(),
             ended,
             showTrial: state === "locked",
             showSwitchToHide: stuckInOnly,
-            notice: stuckInOnly ? STUCK_TEXT : ended ? trialEndedText(focusDays) : null,
+            notice:
+              ended && focusDays > 0
+                ? stuckInOnly
+                  ? `${trialEndedText(focusDays)} ${STUCK_TEXT}`
+                  : trialEndedText(focusDays)
+                : stuckInOnly
+                  ? STUCK_TEXT
+                  : ended
+                    ? TRIAL_ENDED_TEXT
+                    : null,
           }
         : null,
     trialChip: state === "trial" ? trialChipText(trialDaysLeft(settings.trialStartedAt, now)) : null,

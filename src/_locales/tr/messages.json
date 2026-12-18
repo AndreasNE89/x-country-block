@@ -486,5 +486,14 @@
   },
   "siblingClipwell": {
     "message": "Web sayfalarındaki videoları kaydedin"
+  },
+  "siblingTagSentry": {
+    "message": "GA4 ve İzin Modu etiket denetleyicisi"
+  },
+  "sendFeedback": {
+    "message": "Geri bildirim gönder"
+  },
+  "focusFreeNote": {
+    "message": "Gizle modu, vurgulama ve her zaman gösterilen hesaplar ücretsiz kalır. Yalnızca 7 günlük deneme sonrası Odak modu (Yalnızca göster) için kilit açma gerekir."
   }
 }

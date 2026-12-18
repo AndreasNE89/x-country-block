@@ -66,13 +66,14 @@ export function createFocusRecorder(deps: Deps): (count: number) => void {
     if (!(count > 0)) return;
     const day = localDayKey(now());
     if (day === lastDay) return;
-    lastDay = day;
     running = running.then(async () => {
+      if (day === lastDay) return;
       try {
         const stored = await deps.storage.get(["filterMode", "onlyShowPaid", "trialStartedAt", FOCUS_TRIAL_KEY]);
         if (stored.filterMode !== "only" || stored.onlyShowPaid === true) return;
         const started = trialStartedAtFromUnknown(stored.trialStartedAt);
         if (!onlyShowAllowed(false, started, now())) return;
+        lastDay = day;
         const next = addFocusDay(stored[FOCUS_TRIAL_KEY], day);
         if (next) await deps.storage.set({ [FOCUS_TRIAL_KEY]: next });
       } catch {
@@ -100,12 +101,17 @@ type RuntimeLike = {
 };
 
 /** Points the uninstall survey at this version; a no-op where the browser lacks the API. */
-export function setUninstallSurvey(runtime: RuntimeLike | undefined, lang: string | undefined): void {
+export function setUninstallSurvey(
+  runtime: RuntimeLike | undefined,
+  lang: string | undefined,
+  firefox = false,
+): void {
   try {
     const set = runtime?.setUninstallURL;
     if (typeof set !== "function") return;
     const version = runtime?.getManifest?.().version ?? "";
-    void Promise.resolve(set.call(runtime, uninstallUrl(version, lang ?? ""))).catch(() => undefined);
+    const url = firefox ? uninstallUrl(null, null) : uninstallUrl(version, lang ?? "");
+    void Promise.resolve(set.call(runtime, url)).catch(() => undefined);
   } catch {
     // unsupported
   }

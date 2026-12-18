@@ -486,5 +486,14 @@
   },
   "siblingClipwell": {
     "message": "ウェブページの動画を保存"
+  },
+  "siblingTagSentry": {
+    "message": "GA4・Consent Mode タグインスペクター"
+  },
+  "sendFeedback": {
+    "message": "フィードバックを送る"
+  },
+  "focusFreeNote": {
+    "message": "非表示モード・ハイライト・常に表示するアカウントは引き続き無料です。7日間のトライアル終了後にロック解除が必要になるのはフォーカスモード（のみ表示）だけです。"
   }
 }

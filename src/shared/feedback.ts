@@ -14,16 +14,18 @@ export function uiLang(tag: string | undefined | null): string {
   return /^[a-z]{2}$/.test(lang) ? lang : "en";
 }
 
-function feedbackPageUrl(path: "bye" | "feedback", version: string, lang: string): string {
-  const query = new URLSearchParams({ ext: FEEDBACK_EXT, v: version, lang: uiLang(lang) });
+function feedbackPageUrl(path: "bye" | "feedback", version: string | null, lang: string | null): string {
+  const query = new URLSearchParams({ ext: FEEDBACK_EXT });
+  if (version !== null) query.set("v", version);
+  if (lang !== null) query.set("lang", uiLang(lang));
   return `${FEEDBACK_BASE}/${path}?${query.toString()}`;
 }
 
-export function uninstallUrl(version: string, lang: string): string {
+export function uninstallUrl(version: string | null, lang: string | null): string {
   return feedbackPageUrl("bye", version, lang);
 }
 
-export function feedbackUrl(version: string, lang: string): string {
+export function feedbackUrl(version: string | null, lang: string | null): string {
   return feedbackPageUrl("feedback", version, lang);
 }
 

@@ -486,5 +486,14 @@
   },
   "siblingClipwell": {
     "message": "Salve vídeos de páginas da web"
+  },
+  "siblingTagSentry": {
+    "message": "Inspetor de tags GA4 e Consent Mode"
+  },
+  "sendFeedback": {
+    "message": "Enviar feedback"
+  },
+  "focusFreeNote": {
+    "message": "O modo Ocultar, o destaque e as contas sempre exibidas continuam gratuitos. Apenas o modo Foco (Mostrar apenas) exige desbloqueio após o teste de 7 dias."
   }
 }

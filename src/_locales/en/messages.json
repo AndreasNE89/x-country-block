@@ -638,5 +638,17 @@
   "siblingClipwell": {
     "message": "Save videos from web pages",
     "description": "Tooltip: one-line description of another extension."
+  },
+  "siblingTagSentry": {
+    "message": "GA4 & Consent Mode tag inspector",
+    "description": "Tooltip: one-line description of another extension."
+  },
+  "sendFeedback": {
+    "message": "Send feedback",
+    "description": "Footer link to feedback page."
+  },
+  "focusFreeNote": {
+    "message": "Hide matches mode, highlights, and Always-show accounts stay free. Only Focus mode (Only show) requires an unlock after the 7-day trial.",
+    "description": "Shown inside the Focus mode card when the 7-day trial has ended."
   }
 }

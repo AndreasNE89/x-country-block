@@ -2,7 +2,7 @@
 
 Tamis (formerly X Country Block) is written in TypeScript and bundled with
 esbuild. This document explains how to rebuild the Firefox add-on submitted
-to AMO from the source archive `x-country-block-0.4.0-source.zip`.
+to AMO from the source archive `x-country-block-0.4.1-source.zip`.
 
 ## Requirements
 
@@ -43,13 +43,13 @@ npm --version
    This runs `node scripts/build.mjs --firefox --prod` and writes:
 
    - `dist-firefox/`, the unpacked add-on
-   - `release/x-country-block-0.4.0-firefox.zip`, the file uploaded to AMO
+   - `release/x-country-block-0.4.1-firefox.zip`, the file uploaded to AMO
 
 5. Compare with the submitted file. With the same Node.js version the zip is
    byte-for-byte identical:
 
    ```bash
-   sha256sum release/x-country-block-0.4.0-firefox.zip
+   sha256sum release/x-country-block-0.4.1-firefox.zip
    ```
 
    The compressed bytes come from the zlib bundled with Node.js, so another
@@ -57,14 +57,15 @@ npm --version
    In that case compare the contents instead:
 
    ```bash
-   mkdir submitted && cd submitted && unzip ../x-country-block-0.4.0-firefox.zip && cd ..
+   mkdir submitted && cd submitted && unzip ../x-country-block-0.4.1-firefox.zip && cd ..
    diff -r submitted dist-firefox
    ```
 
-The package contains exactly these 14 files: `manifest.json`,
+The package contains exactly these 21 files: `manifest.json`,
 `background.js`, `content.js`, `hook.js`, `paid-page.js`, `popup.js`,
-`popup.html`, `popup.css` and `icons/icon16.png`, `icon32.png`,
-`icon48.png`, `icon64.png`, `icon96.png`, `icon128.png`.
+`popup.html`, `popup.css`, `_locales/{de,en,es,fr,ja,pt_BR,tr}/messages.json`,
+and `icons/icon16.png`, `icon32.png`, `icon48.png`, `icon64.png`, `icon96.png`,
+`icon128.png`.
 
 ## Why the build is reproducible
 

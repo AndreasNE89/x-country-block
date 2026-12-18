@@ -3,6 +3,20 @@
 All notable changes to Tamis (formerly X Country Block). Versions match
 `package.json` and both manifests; `npm run check-version` enforces this.
 
+## 0.4.1 - 2026-12-18
+
+Resilience and clarity fixes across X filtering and the Focus mode popup.
+
+- **More resilient X/Twitter DOM handling.** Post scanning, badge counting and
+  Focus mode placeholders now guard against DOM structure changes and observer
+  errors without stalling or breaking the timeline.
+- **Clearer post-trial state.** When the 7-day Focus mode trial ends, the popup
+  plainly states what stays free forever (Hide & Highlight) versus what Focus mode
+  unlocks, with zero blank or blocking screens.
+- **Feedback & sister extensions.** The popup footer now links directly to Send
+  feedback alongside Tamis's sister extensions (including TagSentry), and the
+  storage, payment-verification and security checks were hardened.
+
 ## 0.4.0 - 2026-12-15
 
 Six new languages and a short recap when the trial ends.

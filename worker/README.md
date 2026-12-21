@@ -44,8 +44,13 @@ Support, in the Stripe dashboard (Payments > Checkout session > metadata):
 ## Deploy
 
 1. Stripe dashboard > Developers > API keys > Create restricted key, name
-   `tamis-verify`, permission **Checkout Sessions: Write** (includes read).
-   Everything else None.
+   `tamis-verify`, permissions **Checkout Sessions: Write** (`checkout_session_write`,
+   includes read), **Payment Intents: Read** (`payment_intent_read`) and
+   **Charges and Refunds: Read** (`charge_read`). Search by the code if a label
+   differs. Everything else None.
+   Without the two read permissions the Worker cannot see refunds: it still
+   unlocks, accepts refunded buyers, and logs "refund check skipped"
+   (`npx wrangler tail` shows it).
 2. Stripe dashboard > Payment links > the Focus mode link
    (`https://buy.stripe.com/5kQ28q1YCgfp2xjeR63VC00`):
    - copy its id (`plink_...`) into `PAYMENT_LINK_ID` in `wrangler.jsonc`;

@@ -15,7 +15,7 @@ if (!key || !action || !sessionId || !SESSION_ID_PATTERN.test(sessionId)) {
 }
 
 const url = `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`;
-const res = await fetch(`${url}?expand[]=payment_intent.latest_charge`, {
+const res = await fetch(url, {
   headers: { authorization: `Bearer ${key}` },
 });
 if (!res.ok) {

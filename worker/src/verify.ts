@@ -195,11 +195,17 @@ export function stripeRestApi(secret: string, fetchImpl: typeof fetch = fetch): 
         throw new StripeUnavailable("Stripe lookup failed.");
       }
       if (response.status === 403) {
-        // Fallback when restricted key lacks Charges/PaymentIntents read scope.
+        // Fallback when the restricted key lacks Charges/PaymentIntents read scope. If the plain
+        // lookup works, buyers still get in but refunds cannot be seen, so say so in the Worker log.
         try {
           response = await fetchImpl(sessionUrl(sessionId), { headers: auth });
         } catch {
           throw new StripeUnavailable("Stripe lookup failed.");
+        }
+        if (response.ok) {
+          console.warn("Stripe key cannot read PaymentIntents/Charges: refund check skipped. See worker/README.md, Deploy step 1.");
+        } else if (response.status === 403) {
+          console.warn("Stripe refused the key (403), so nobody can unlock: check its permissions. See worker/README.md, Deploy step 1.");
         }
       }
       if (response.ok) return (await response.json()) as CheckoutSession;

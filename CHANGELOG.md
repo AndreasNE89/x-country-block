@@ -3,6 +3,17 @@
 All notable changes to Tamis (formerly X Country Block). Versions match
 `package.json` and both manifests; `npm run check-version` enforces this.
 
+## 0.5.0 - 2026-12-23
+
+A new popup and a new icon. Filtering, prices and permissions are unchanged.
+
+- **See what is hidden at a glance.** A teal band at the top of the popup says
+  what Tamis is hiding or showing, how many posts that is on this tab, and holds
+  your picks and the mode switch.
+- **More room for the list.** Languages, countries and regions get more of the
+  popup, and "Highlight instead of hide" has moved below the list.
+- **A new icon**, a globe with a filter, drawn so the counter does not cover it.
+
 ## 0.4.1 - 2026-12-18
 
 Resilience and clarity fixes across X filtering and the Focus mode popup.

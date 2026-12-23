@@ -102,7 +102,7 @@ Dashboard: item `gbealimmmdpllngehcjmgaifdmodijhm`.
 
 ### Package
 
-`release/x-country-block-0.4.1-chrome.zip`, built by `npm run build:prod`.
+`release/x-country-block-0.5.0-chrome.zip`, built by `npm run build:prod`.
 `manifest.json` is at the zip root.
 
 ### Store listing tab
@@ -187,9 +187,9 @@ slug stays).
 
 ### Files
 
-- Add-on: `release/x-country-block-0.4.1-firefox.zip`, built by
+- Add-on: `release/x-country-block-0.5.0-firefox.zip`, built by
   `npm run build:firefox:prod`.
-- Source code: `release/x-country-block-0.4.1-source.zip`, built by
+- Source code: `release/x-country-block-0.5.0-source.zip`, built by
   `npm run source:zip`. Rebuild steps are in `BUILD.md`.
 
 ### Listing fields
@@ -235,18 +235,20 @@ Feedback: after a week and 5 days on which the filter acted, the popup shows a o
 **Release notes** (the version's "What's new" field)
 
 ```
-Tamis now speaks six more languages.
+Tamis has a new popup and a new icon.
 
-• Japanese, Spanish, Brazilian Portuguese, French, German and Turkish, including country and language names in your language.
-• When the Focus mode trial ends, the popup tells you on how many days you used it.
-• After buying Focus mode, the thank-you page names the developer's other extensions in one line.
+• A band at the top says what is being hidden or shown, and how many posts that is on this tab.
+• Your picks and the mode switch sit together in that band, so the language, country and region lists have more room.
+• "Highlight instead of hide" is now below the list.
+
+Filtering, prices and permissions have not changed.
 ```
 
 ---
 
 ## Microsoft Edge Add-ons
 
-New listing. Upload the Chrome package: `release/x-country-block-0.4.1-chrome.zip`.
+New listing. Upload the Chrome package: `release/x-country-block-0.5.0-chrome.zip`.
 
 | Field | Value |
 |-------|-------|

@@ -43,11 +43,21 @@
         </div>
       </section>
 
-      <div id="mode" class="mode" role="radiogroup" aria-label="Mode" data-i18n-aria="ariaMode">
-        <button type="button" id="mode-hide" role="radio" aria-checked="true" tabindex="0" disabled
-          data-needs-load data-i18n="modeHide">Hide matches</button>
-        <button type="button" id="mode-only" role="radio" aria-checked="false" tabindex="-1" disabled
-          data-needs-load data-i18n="modeOnly">Only show <span class="pill" aria-hidden="true">PRO</span><span class="sr-only" data-i18n="focusModeSr">, Focus mode</span></button>
+      <section id="tray" class="tray" aria-label="Your picks" data-i18n-aria="yourPicks" hidden>
+        <ul id="chips" class="chips"></ul>
+        <p id="tray-note" class="tray-note" hidden data-i18n="allCleared">All picks cleared.</p>
+        <button type="button" id="clear-all" class="link" data-i18n="clearAll">Clear all</button>
+        <button type="button" id="undo-clear" class="link" hidden data-i18n="undo">Undo</button>
+      </section>
+
+      <!-- The band ends in the sieve: teal grains falling through onto the page. -->
+      <div class="mode-band">
+        <div id="mode" class="mode" role="radiogroup" aria-label="Mode" data-i18n-aria="ariaMode">
+          <button type="button" id="mode-hide" role="radio" aria-checked="true" tabindex="0" disabled
+            data-needs-load data-i18n="modeHide">Hide matches</button>
+          <button type="button" id="mode-only" role="radio" aria-checked="false" tabindex="-1" disabled
+            data-needs-load data-i18n="modeOnly">Only show <span class="pill" aria-hidden="true">PRO</span><span class="sr-only" data-i18n="focusModeSr">, Focus mode</span></button>
+        </div>
       </div>
 
       <div id="trial-row" class="trial-row" hidden>
@@ -113,22 +123,6 @@
           <p id="restore-help" class="help" data-i18n="restoreHelp">It starts with cs_ and is shown on the thank-you page after payment. One purchase unlocks up to 3 devices.</p>
         </form>
       </section>
-
-      <div class="switch-row">
-        <label class="switch-text" for="mark-only">
-          <span id="mark-label" data-i18n="highlightInstead">Highlight instead of hide</span>
-          <span id="mark-help" class="help" data-i18n="helpOutlineMatches">Outline matches so you can check before hiding.</span>
-        </label>
-        <button type="button" id="mark-only" class="switch" role="switch" aria-checked="false"
-          aria-labelledby="mark-label" aria-describedby="mark-help" disabled data-needs-load></button>
-      </div>
-
-      <section id="tray" class="tray" aria-label="Your picks" data-i18n-aria="yourPicks" hidden>
-        <ul id="chips" class="chips"></ul>
-        <p id="tray-note" class="tray-note" hidden data-i18n="allCleared">All picks cleared.</p>
-        <button type="button" id="clear-all" class="link" data-i18n="clearAll">Clear all</button>
-        <button type="button" id="undo-clear" class="link" hidden data-i18n="undo">Undo</button>
-      </section>
     </div>
 
     <div id="tabs" class="tabs" role="tablist" aria-label="Pick from" data-i18n-aria="pickFrom">
@@ -147,6 +141,15 @@
       <p id="empty" class="empty" hidden></p>
     </div>
 
+    <div class="switch-row">
+      <label class="switch-text" for="mark-only">
+        <span id="mark-label" data-i18n="highlightInstead">Highlight instead of hide</span>
+        <span id="mark-help" class="sr-only" data-i18n="helpOutlineMatches">Outline matches so you can check before hiding.</span>
+      </label>
+      <button type="button" id="mark-only" class="switch" role="switch" aria-checked="false"
+        aria-labelledby="mark-label" aria-describedby="mark-help" disabled data-needs-load></button>
+    </div>
+
     <details id="accounts" class="accounts">
       <summary data-i18n="alwaysShowAccounts">Always show these accounts <span id="accounts-count" class="muted"></span></summary>
       <div class="accounts-body">
@@ -163,14 +166,12 @@
     </details>
 
     <footer>
-      <div class="footer-row">
-        <span data-i18n="footerLocal">Runs in your browser · no extra requests to X ·</span>
-        <a href="https://andreasne89.github.io/x-country-block/privacy.html" target="_blank" rel="noopener"
-          data-i18n="privacy">Privacy</a>
-        ·
-        <a id="feedback-link" href="https://ext-feedback.andreas-nelvik-engebretsen.workers.dev/feedback?ext=tamis" target="_blank" rel="noopener"
-          data-i18n="sendFeedback">Send feedback</a>
-      </div>
+      <span title="Runs in your browser, no extra requests to X" data-i18n="footerLocalShort"
+        data-i18n-title="footerLocal">Runs in your browser</span>
+      <a href="https://andreasne89.github.io/x-country-block/privacy.html" target="_blank" rel="noopener"
+        data-i18n="privacy">Privacy</a>
+      <a id="feedback-link" href="https://ext-feedback.andreas-nelvik-engebretsen.workers.dev/feedback?ext=tamis" target="_blank" rel="noopener"
+        data-i18n="sendFeedback">Send feedback</a>
       <div id="footer-siblings" class="footer-siblings" hidden></div>
     </footer>
     <p id="announce" class="sr-only" aria-live="polite"></p>

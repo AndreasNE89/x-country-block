@@ -409,8 +409,11 @@
   "handleHelp": {
     "message": "Ihre Posts werden nie ausgeblendet oder hervorgehoben."
   },
+  "footerLocalShort": {
+    "message": "Läuft in deinem Browser"
+  },
   "footerLocal": {
-    "message": "Läuft in deinem Browser · keine zusätzlichen Anfragen an X ·"
+    "message": "Läuft in deinem Browser, keine zusätzlichen Anfragen an X"
   },
   "privacy": {
     "message": "Datenschutz"

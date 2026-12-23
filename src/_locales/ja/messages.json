@@ -409,8 +409,11 @@
   "handleHelp": {
     "message": "これらのアカウントのポストは非表示にもハイライトにもなりません。"
   },
+  "footerLocalShort": {
+    "message": "ブラウザー内で動作"
+  },
   "footerLocal": {
-    "message": "ブラウザー内で動作・X への追加リクエストなし ·"
+    "message": "ブラウザー内で動作、X への追加リクエストなし"
   },
   "privacy": {
     "message": "プライバシー"

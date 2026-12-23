@@ -409,8 +409,11 @@
   "handleHelp": {
     "message": "Leurs posts ne sont jamais masqués ni surlignés."
   },
+  "footerLocalShort": {
+    "message": "Fonctionne dans votre navigateur"
+  },
   "footerLocal": {
-    "message": "Fonctionne dans votre navigateur · aucune requête en plus vers X ·"
+    "message": "Fonctionne dans votre navigateur, aucune requête en plus vers X"
   },
   "privacy": {
     "message": "Confidentialité"

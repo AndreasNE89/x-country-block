@@ -535,8 +535,12 @@
     "message": "Their posts are never hidden or highlighted.",
     "description": "Help."
   },
+  "footerLocalShort": {
+    "message": "Runs in your browser",
+    "description": "Footer note. footerLocal is its tooltip and says the rest."
+  },
   "footerLocal": {
-    "message": "Runs in your browser · no extra requests to X ·",
+    "message": "Runs in your browser, no extra requests to X",
     "description": "Footer, followed by a Privacy link."
   },
   "privacy": {

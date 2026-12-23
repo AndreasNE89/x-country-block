@@ -409,8 +409,11 @@
   "handleHelp": {
     "message": "Gönderileri asla gizlenmez veya vurgulanmaz."
   },
+  "footerLocalShort": {
+    "message": "Tarayıcınızda çalışır"
+  },
   "footerLocal": {
-    "message": "Tarayıcınızda çalışır · X’e ek istek yok ·"
+    "message": "Tarayıcınızda çalışır, X’e ek istek yok"
   },
   "privacy": {
     "message": "Gizlilik"

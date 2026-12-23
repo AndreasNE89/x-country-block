@@ -340,7 +340,10 @@ export function startPopup(options: PopupOptions): PopupHandle {
     setRadio(ui.modeHide, !only);
     setRadio(ui.modeOnly, only);
     ui.markOnly.setAttribute("aria-checked", String(settings.markOnly));
-    ui.markHelp.textContent = highlightHelp(settings);
+    const help = highlightHelp(settings);
+    ui.markHelp.textContent = help;
+    // The row has one line for its label; sighted mouse users get the help as a tooltip.
+    ui.markOnly.title = help;
   }
 
   function paintPro(): void {
@@ -756,7 +759,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
     if (links.length > 0) {
       const nodes: Array<Node | string> = [doc.createTextNode(`${t("moreFromMaker")}: `)];
       links.forEach((link, i) => {
-        if (i > 0) nodes.push(doc.createTextNode(" · "));
+        if (i > 0) nodes.push(doc.createTextNode(" "));
         const a = doc.createElement("a");
         a.href = link.url;
         a.target = "_blank";

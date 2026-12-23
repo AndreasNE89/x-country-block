@@ -409,8 +409,11 @@
   "handleHelp": {
     "message": "Os posts dessas contas nunca são ocultados nem destacados."
   },
+  "footerLocalShort": {
+    "message": "Roda no seu navegador"
+  },
   "footerLocal": {
-    "message": "Roda no seu navegador · sem requisições extras ao X ·"
+    "message": "Roda no seu navegador, sem requisições extras ao X"
   },
   "privacy": {
     "message": "Privacidade"

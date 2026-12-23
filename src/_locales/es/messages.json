@@ -409,8 +409,11 @@
   "handleHelp": {
     "message": "Sus publicaciones nunca se ocultan ni se resaltan."
   },
+  "footerLocalShort": {
+    "message": "Funciona en tu navegador"
+  },
   "footerLocal": {
-    "message": "Funciona en tu navegador · sin solicitudes extra a X ·"
+    "message": "Funciona en tu navegador, sin solicitudes extra a X"
   },
   "privacy": {
     "message": "Privacidad"

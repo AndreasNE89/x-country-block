@@ -1,10 +1,11 @@
-// The Tamis mark: a round sieve drawn as five feed rows on a teal tile; the
-// marigold middle row is the one you keep. Geometry is fitted to whole
-// pixels for each export size so row edges stay crisp.
+// The Tamis mark: a globe with a marigold filter in front of it, on a teal tile. The globe is
+// the countries, the filter is what Tamis does. Drawn in a 96 unit box. Toolbar sizes have
+// their own simpler drawing, brand/icon-16.svg. The filter is on the left because the count
+// badge covers the bottom right corner of the toolbar icon.
 
 export const COLORS = {
-  tileTop: "#33959A",
-  tileBottom: "#1C676D",
+  tileTop: "#2FA9A8",
+  tileBottom: "#0F5560",
   deep: "#155257",
   marigold: "#FFB638",
   marigoldDark: "#FFC45C",
@@ -14,50 +15,69 @@ export const COLORS = {
   plate: "#0B3336",
 };
 
-/**
- * Tile and disc geometry for a square icon of `size` px whose tile is inset
- * by `margin` px. Row height and gap keep the master's 10:5 rhythm and a
- * disc of 70/112 of the tile, rounded to whole pixels.
- */
-export function iconGeometry(size, margin) {
-  const tile = size - 2 * margin;
-  const target = (tile * 70) / 112;
-  const rowH = Math.max(1, Math.round(target / 7));
-  const gap = Math.max(1, Math.round(target / 14));
-  const disc = 5 * rowH + 4 * gap;
-  const top = Math.floor((size - disc) / 2);
-  return { size, margin, tile, rowH, gap, disc, top, radius: (tile * 26) / 112 };
-}
+/** The unit box the mark is drawn in. */
+export const BOX = 96;
 
-/** An SVG string of the tile icon. `plate` adds the soft drop plate. */
-export function iconSvg(
-  geometry,
-  { id = "tamis", plate = true, highlight = true, rowColor = "#FFFFFF", comment = "" } = {},
-) {
-  const { size, margin, tile, rowH, gap, disc, top, radius } = geometry;
-  const unit = tile / 112;
-  const rows = [0, 1, 2, 3, 4]
-    .map((i) => {
-      const fill = i === 2 ? COLORS.marigold : rowColor;
-      return `<rect x="0" y="${top + i * (rowH + gap)}" width="${size}" height="${rowH}" fill="${fill}"/>`;
-    })
-    .join("\n    ");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
-${comment ? `  <!-- ${comment} -->\n` : ""}  <defs>
-    <linearGradient id="${id}-tile" x1="0" y1="${margin}" x2="0" y2="${margin + tile}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="${COLORS.tileTop}"/>
-      <stop offset="1" stop-color="${COLORS.tileBottom}"/>
-    </linearGradient>
-    <clipPath id="${id}-disc"><circle cx="${size / 2}" cy="${top + disc / 2}" r="${disc / 2}"/></clipPath>
+/** The teal tile alone. */
+const tileShapes = (id) => `<defs>
+  <linearGradient id="${id}-mt" x1="0.15" y1="0" x2="0.85" y2="1">
+  <stop offset="0" stop-color="#2FA9A8"/>
+  <stop offset="1" stop-color="#0F5560"/>
+  </linearGradient>
+  <radialGradient id="${id}-mg" cx=".28" cy=".1" r=".85">
+  <stop offset="0" stop-color="#8CEBDD" stop-opacity=".75"/>
+  <stop offset="1" stop-color="#8CEBDD" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="${id}-me" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff" stop-opacity=".5"/>
+  <stop offset=".35" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
   </defs>
-${plate ? `  <rect x="${margin}" y="${fmt(margin + 2 * unit)}" width="${tile}" height="${tile}" rx="${fmt(radius)}" fill="${COLORS.plate}" fill-opacity=".16"/>\n` : ""}  <rect x="${margin}" y="${margin}" width="${tile}" height="${tile}" rx="${fmt(radius)}" fill="url(#${id}-tile)"/>
-${highlight ? `  <rect x="${fmt(margin + 0.75 * unit)}" y="${fmt(margin + 0.75 * unit)}" width="${fmt(tile - 1.5 * unit)}" height="${fmt(tile - 1.5 * unit)}" rx="${fmt(radius - 0.75 * unit)}" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="${fmt(1.5 * unit)}"/>\n` : ""}  <g clip-path="url(#${id}-disc)">
-    ${rows}
+  <path d="M0 48C0 9 9 0 48 0S96 9 96 48 87 96 48 96 0 87 0 48Z" fill="url(#${id}-mt)"/>
+  <path d="M0 48C0 9 9 0 48 0S96 9 96 48 87 96 48 96 0 87 0 48Z" fill="url(#${id}-mg)"/>
+  <path d="M0 48C0 9 9 0 48 0S96 9 96 48 87 96 48 96 0 87 0 48Z" transform="translate(.6 .6) scale(.9875)" fill="none" stroke="url(#${id}-me)" stroke-width="1.2"/>`;
+
+/** The globe and the filter alone, for use on a teal field. */
+export const glyphShapes = (id) => `<defs>
+  <linearGradient id="${id}-mw" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#FFFFFF"/>
+  <stop offset="1" stop-color="#D5F1EE"/>
+  </linearGradient>
+  <linearGradient id="${id}-mf" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#FFD466"/>
+  <stop offset="1" stop-color="#FF9E2C"/>
+  </linearGradient>
+  <filter id="${id}-ms" x="-30%" y="-30%" width="160%" height="170%">
+  <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#052E35" flood-opacity="0.35"/>
+  </filter>
+  <clipPath id="${id}-mc">
+  <circle cx="43" cy="42" r="28"/>
+  </clipPath>
+  </defs>
+  <g transform="translate(96 0) scale(-1 1)">
+  <circle cx="43" cy="42" r="28" fill="url(#${id}-mw)" filter="url(#${id}-ms)"/>
+  <g clip-path="url(#${id}-mc)" fill="none" stroke="#17747B" stroke-width="3.4">
+  <ellipse cx="43" cy="42" rx="12.5" ry="29"/>
+  <path d="M12 32H74M12 52H74"/>
   </g>
+  <path d="M47 50H83Q88 50 85 54L72 69.5V82Q72 84 70 85.2L62 89.6Q58 91.5 58 87V69.5L45 54Q42 50 47 50Z" fill="#0F5A64" stroke="#0F5A64" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M47 50H83Q88 50 85 54L72 69.5V82Q72 84 70 85.2L62 89.6Q58 91.5 58 87V69.5L45 54Q42 50 47 50Z" fill="url(#${id}-mf)" transform="translate(0 -3)"/>
+  </g>`;
+
+/** The whole mark as SVG shapes in a 96 unit box. `id` must be unique in the document. */
+export const markShapes = (id) => `${tileShapes(id)}\n  ${glyphShapes(id)}`;
+
+/** An SVG string of the icon at `size` px, with `margin` px of transparent space around the tile. */
+export function iconSvg(size, margin, { id = "tamis", comment = "" } = {}) {
+  const unit = BOX / (size - 2 * margin);
+  const pad = fmt(margin * unit);
+  const view = fmt(size * unit);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${view} ${view}" width="${size}" height="${size}">
+${comment ? `  <!-- ${comment} -->\n` : ""}  ${markShapes(id)}
 </svg>
 `;
 }
 
 function fmt(n) {
-  return String(Math.round(n * 1000) / 1000);
+  return Math.round(n * 1000) / 1000;
 }

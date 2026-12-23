@@ -8,21 +8,19 @@
   </head>
   <body aria-busy="true">
     <header class="bar">
-      <svg class="mark" width="24" height="24" viewBox="8 8 112 112" aria-hidden="true" focusable="false">
+      <svg class="mark" width="24" height="24" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
         <defs>
-          <linearGradient id="mark-tile" x1="0" y1="8" x2="0" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#33959A" />
-            <stop offset="1" stop-color="#1C676D" />
-          </linearGradient>
-          <clipPath id="mark-disc"><circle cx="64" cy="64" r="35" /></clipPath>
+        <linearGradient id="mark-mt" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2FA9A8"/>
+        <stop offset="1" stop-color="#0F5560"/>
+        </linearGradient>
         </defs>
-        <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#mark-tile)" />
-        <g clip-path="url(#mark-disc)">
-          <rect x="0" y="29" width="128" height="10" fill="#FFFFFF" />
-          <rect x="0" y="44" width="128" height="10" fill="#FFFFFF" />
-          <rect x="0" y="59" width="128" height="10" fill="#FFB638" />
-          <rect x="0" y="74" width="128" height="10" fill="#FFFFFF" />
-          <rect x="0" y="89" width="128" height="10" fill="#FFFFFF" />
+        <path d="M0 16C0 2.6 2.6 0 16 0S32 2.6 32 16 29.4 32 16 32 0 29.4 0 16Z" fill="url(#mark-mt)"/>
+        <g transform="translate(32 0) scale(-1 1)">
+        <circle cx="13" cy="13" r="9" fill="#fff"/>
+        <path d="M13 3V23M3 13H23" stroke="#17747B" stroke-width="2"/>
+        <path d="M13 16H29L23.5 22.5V28L18.5 30V22.5Z" fill="#125C66" stroke="#125C66" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M13.5 16H28.5L23.5 22V27.5L18.5 29V22Z" fill="#FFB53D" stroke="#FFB53D" stroke-linejoin="round"/>
         </g>
       </svg>
       <h1 class="brand">Tamis</h1>

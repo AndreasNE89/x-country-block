@@ -134,7 +134,6 @@ const THEMES = {
     button: "#FFFFFF",
     frame: "rgba(20,32,31,.10)",
     shadow: "0 2px 4px rgba(11,51,54,.10),0 18px 48px rgba(11,51,54,.16)",
-    tile: {},
     word: "#14201F",
     dot: "#FFB638",
   },
@@ -149,8 +148,6 @@ const THEMES = {
     button: "#1E2428",
     frame: "#2E3739",
     shadow: "0 2px 4px rgba(0,0,0,.4),0 18px 48px rgba(0,0,0,.5)",
-    // The lighter tile the dark lockup uses (brand/lockup-dark.svg).
-    tile: { top: "#3AA3A8", bottom: "#21747A" },
     word: "#E8EFEF",
     dot: "#FFC45C",
   },
@@ -241,7 +238,7 @@ function brandMark(wm, theme) {
   const cap = 25;
   const word = wordmarkAt(wm, { x: tile + 16, y: tile / 2 + cap / 2, cap, color: theme.word, dot: theme.dot });
   const width = Math.ceil(word.box.right);
-  return `<svg width="${width}" height="${tile}" viewBox="0 0 ${width} ${tile}" aria-hidden="true">${tileMarkup({ id: "brand", x: 0, y: 0, size: tile, ...theme.tile })}${word.markup}</svg>`;
+  return `<svg width="${width}" height="${tile}" viewBox="0 0 ${width} ${tile}" aria-hidden="true">${tileMarkup({ id: "brand", x: 0, y: 0, size: tile })}${word.markup}</svg>`;
 }
 
 /**

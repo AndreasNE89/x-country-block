@@ -1,14 +1,14 @@
 # Tamis brand masters
 
-The mark is a round sieve (French *tamis*) drawn as five feed rows. The
-marigold middle row is the one you keep. There are no flags, pins, slashes
+The mark is a globe with a marigold filter in front of it: the globe is the
+countries, the filter is what Tamis does. There are no flags, pins, slashes
 or X marks anywhere in the artwork.
 
 | File | Use | Source |
 |------|-----|--------|
-| `icon-16.svg` | Toolbar icon at 16 and 32 px (3 rows, whole pixels) | Drawn by hand. Edit this file. |
+| `icon-16.svg` | Toolbar icon at 16 and 32 px (simpler, lines on whole pixels) | Drawn by hand. Edit this file. |
 | `icon.svg` | App icon master, 128 artboard, 112 px tile | Generated |
-| `mark.svg` | 24 px inline mark (popup header, privacy page) | Generated |
+| `mark.svg` | Inline mark (popup header, privacy page) | Generated from `icon-16.svg` |
 | `wordmark.svg` | "Tamis" in Inter SemiBold, outlined; the i's dot is a marigold bar | Generated |
 | `lockup.svg`, `lockup-dark.svg` | Mark, wordmark and descriptor for light and dark surfaces | Generated |
 
@@ -25,8 +25,7 @@ The five store screenshots (`store/screenshots/*.png`) come from
 same canvas, palette, mark and wordmark. It has the same needs. See
 `store/screenshots/README.md`.
 
-Sizes: 16 and 32 come from `icon-16.svg`. 48, 64, 96 and 512 use the master
-proportions, fitted to whole pixels per size. `icons/icon128.png` and
+Sizes: 16 and 32 come from `icon-16.svg`. 48, 64, 96 and 512 use the master. `icons/icon128.png` and
 `store/cws-icon-128.png` are 96 px artwork with 16 px of transparent padding,
 as the Chrome Web Store asks. The Edge logo fills its 300 px frame.
 
@@ -34,10 +33,11 @@ as the Chrome Web Store asks. The Edge logo fills its 300 px frame.
 
 | Token | Hex | Use |
 |-------|-----|-----|
-| Brand teal | `#33959A` | Top of the tile, focus ring (light) |
-| Primary teal | `#1C676D` | Bottom of the tile, buttons, checkboxes |
+| Tile teal | `#2FA9A8` to `#0F5560` | The icon's tile, top to bottom |
+| Brand teal | `#33959A` | Focus ring (light) |
+| Primary teal | `#1C676D` | Buttons, checkboxes |
 | Deep teal | `#155257` | Hover, end of the promo gradient |
-| Marigold | `#FFB638` | Kept row, PRO pill, badge |
+| Marigold | `#FFB638` | Filter, PRO pill, badge |
 | Marigold (dark UI) | `#FFC45C` | Accent fills on dark surfaces |
 | Highlight on x.com | `#B86E00` | Outline on matched posts, all X themes |
 | Ink | `#14201F` | Text, wordmark |

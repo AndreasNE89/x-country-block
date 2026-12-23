@@ -1,7 +1,7 @@
 // Store and social compositions. Each returns a full HTML page of exactly
 // width x height CSS px; text other than the outlined wordmark uses Inter
 // from Google Fonts (INTER_LINK), which render-brand.mjs waits for.
-import { INTER_LINK, discMarkup, tileMarkup, wordmarkAt } from "./artwork.mjs";
+import { INTER_LINK, glyphMarkup, wordmarkAt } from "./artwork.mjs";
 import { COLORS } from "./icon.mjs";
 
 const FIELD = { from: "#2F9096", to: COLORS.deep };
@@ -21,33 +21,33 @@ function field(id, width, height) {
 }
 
 /**
- * The promo motif: the five-row disc on the teal field, its marigold row
- * running out of the disc to underline the white wordmark. `gap` sets the
- * scale (rows are 2 gaps tall, the disc 14 gaps wide). Measure first with
- * heroSize to centre it.
+ * The promo motif: the globe and filter on the teal field, beside the white
+ * wordmark with a marigold line under it. `gap` sets the scale (the lines are
+ * 2 gaps tall, the glyph 14 gaps wide). Measure first with heroSize to centre it.
  */
 export function heroSize(wm, gap) {
-  const disc = 14 * gap;
+  const glyph = 14 * gap;
   const cap = 4.9 * gap;
-  return { disc, cap, width: disc + 3 * gap + (wm.width * cap) / wm.capHeight };
+  return { glyph, cap, width: glyph + 3 * gap + (wm.width * cap) / wm.capHeight };
 }
 
 export function heroMarkup(wm, { id, x, cy, gap, lineEnd }) {
-  const { disc, cap } = heroSize(wm, gap);
+  const { glyph, cap } = heroSize(wm, gap);
   const rowH = 2 * gap;
-  const cx = x + disc / 2;
-  const top = cy - disc / 2;
-  const rows = discMarkup({ id, cx, cy, rowH, gap });
-  const baseline = rows.keptRow.top - 1.1 * gap;
-  const word = wordmarkAt(wm, { x: x + disc + 3 * gap, y: baseline, cap, color: "#FFFFFF" });
-  const underline = `<rect x="${r2(cx)}" y="${r2(rows.keptRow.top)}" width="${r2((lineEnd ?? word.box.right) - cx)}" height="${r2(rowH)}" rx="${r2(gap)}" fill="${COLORS.marigold}"/>`;
+  const top = cy - glyph / 2;
+  const rowTop = (i) => top + i * 3 * gap;
+  const word = wordmarkAt(wm, { x: x + glyph + 3 * gap, y: rowTop(2) - 1.1 * gap, cap, color: "#FFFFFF" });
+  // The drawing fills 8..81 x 14..91 of its 96 unit box; scale that part up to `glyph`.
+  const box = (glyph * 96) / 77;
+  const art = glyphMarkup({ id, x: x - box * 0.083, y: top - box * 0.145, size: box });
+  const underline = `<rect x="${r2(word.box.left)}" y="${r2(rowTop(2))}" width="${r2((lineEnd ?? word.box.right) - word.box.left)}" height="${r2(rowH)}" rx="${r2(gap)}" fill="${COLORS.marigold}"/>`;
   return {
-    markup: `${rows.markup}${underline}${word.markup}`,
+    markup: `${art}${underline}${word.markup}`,
     textLeft: word.box.left,
     textRight: word.box.right,
     top,
-    bottom: top + disc,
-    rowTop: (i) => top + i * 3 * gap,
+    bottom: top + glyph,
+    rowTop,
     rowH,
   };
 }
@@ -64,7 +64,7 @@ export function promoTile(wm) {
   const gap = 10.5;
   const size = heroSize(wm, gap);
   const hero = heroMarkup(wm, { id: "promo", x: Math.round((width - size.width) / 2), cy: height / 2, gap });
-  // The rows the sieve lets through, trailing off to the right of the disc.
+  // Faint feed rows below the marigold line.
   const rows = faintRows([
     { x: hero.textLeft, y: hero.rowTop(3), width: hero.textRight - hero.textLeft - 20, height: hero.rowH },
     { x: hero.textLeft, y: hero.rowTop(4), width: (hero.textRight - hero.textLeft) * 0.55, height: hero.rowH },

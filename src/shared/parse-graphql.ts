@@ -3,13 +3,37 @@ import type { ParsedGraphQL, TweetRecord, UserRecord } from "./types.ts";
 // Real X payloads nest about 40 levels deep; deeper branches are skipped rather than overflowing.
 const MAX_DEPTH = 150;
 const NUMERIC_ID = /^\d{1,25}$/;
+const HANDLE_RE = /^[A-Za-z0-9_]{1,20}$/;
 
 type IdKind = "User" | "Tweet";
 
-export function parseGraphQL(payload: unknown): ParsedGraphQL {
+/** Extract a screenName variable from a GraphQL URL (e.g. AboutAccountQuery?variables={"screenName":"..."}). */
+export function screenNameFromGraphqlUrl(url?: string): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url, "https://x.com");
+    const raw = parsed.searchParams.get("variables");
+    if (!raw) return null;
+    const vars = JSON.parse(raw) as Record<string, unknown>;
+    const candidate =
+      typeof vars.screenName === "string"
+        ? vars.screenName
+        : typeof vars.screen_name === "string"
+          ? vars.screen_name
+          : null;
+    if (!candidate) return null;
+    const trimmed = candidate.trim().replace(/^@/, "");
+    return HANDLE_RE.test(trimmed) ? trimmed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function parseGraphQL(payload: unknown, url?: string): ParsedGraphQL {
   const tweets = new Map<string, TweetRecord>();
   const users = new Map<string, UserRecord>();
-  walk(payload, tweets, users, 0);
+  const urlScreenName = screenNameFromGraphqlUrl(url);
+  walk(payload, tweets, users, 0, urlScreenName);
   linkQuotes(tweets);
   return { tweets: [...tweets.values()], users: [...users.values()] };
 }
@@ -19,10 +43,11 @@ function walk(
   tweets: Map<string, TweetRecord>,
   users: Map<string, UserRecord>,
   depth: number,
+  urlScreenName: string | null,
 ): void {
   if (!node || typeof node !== "object" || depth > MAX_DEPTH) return;
   if (Array.isArray(node)) {
-    for (const item of node) walk(item, tweets, users, depth + 1);
+    for (const item of node) walk(item, tweets, users, depth + 1, urlScreenName);
     return;
   }
   const obj = node as Record<string, unknown>;
@@ -34,7 +59,7 @@ function walk(
     // skip this tweet
   }
   try {
-    if (isUser(obj)) extractUser(obj, users);
+    if (isUser(obj)) extractUser(obj, users, urlScreenName);
   } catch {
     // skip this user
   }
@@ -44,7 +69,7 @@ function walk(
   } catch {
     return;
   }
-  for (const value of values) walk(value, tweets, users, depth + 1);
+  for (const value of values) walk(value, tweets, users, depth + 1, urlScreenName);
 }
 
 /** Fill `quoted` for quotes X sent by id only, when the quoted tweet is in the same response. */
@@ -120,7 +145,7 @@ function idFrom(obj: Record<string, unknown>, kind: IdKind): string | null {
 function nodeIdNumber(id: string, kind: IdKind): string | null {
   if (!id || id.length > 64 || typeof atob !== "function") return null;
   try {
-    const match = atob(id).match(/^(User|Tweet):(\d{1,25})$/);
+    const match = atob(id).match(/^(User|Tweet)\s*:\s*(\d{1,25})$/);
     return match && match[1] === kind ? match[2]! : null;
   } catch {
     return null;
@@ -269,15 +294,21 @@ function retweetedIdFrom(obj: Record<string, unknown>, legacy: Record<string, un
   );
 }
 
-function extractUser(obj: Record<string, unknown>, users: Map<string, UserRecord>): void {
-  const userId = idFrom(obj, "User") ?? "";
-  if (!userId) return;
+function extractUser(
+  obj: Record<string, unknown>,
+  users: Map<string, UserRecord>,
+  urlScreenName: string | null = null,
+): void {
   const legacy = isRecord(obj.legacy) ? obj.legacy : {};
+  const hasAbout = isRecord(obj.about_profile) || isRecord(obj.about);
+  const screenName = screenNameFromUser(obj, legacy) ?? (hasAbout ? urlScreenName : null);
+  const numericId = idFrom(obj, "User");
+  const userId = numericId ?? (hasAbout && screenName ? `@${screenName.toLowerCase()}` : "");
+  if (!userId) return;
   const location = locationFromUser(obj, legacy);
   const lang = typeof legacy.lang === "string" ? legacy.lang : null;
   const basedIn = basedInFrom(obj, legacy);
   const connectedVia = connectedViaFrom(obj);
-  const screenName = screenNameFromUser(obj, legacy);
   const locationAccurate = locationAccurateFrom(obj);
   const prev = users.get(userId);
   users.set(userId, {
@@ -350,6 +381,26 @@ function countryText(value: unknown): string | null {
   );
 }
 
+let regionNamesEn: Intl.DisplayNames | null | undefined;
+
+function iso2CountryName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const code = value.trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code)) return null;
+  try {
+    if (regionNamesEn === undefined) {
+      regionNamesEn =
+        typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function"
+          ? new Intl.DisplayNames(["en"], { type: "region", fallback: "none" })
+          : null;
+    }
+    const name = regionNamesEn?.of(code);
+    return name && name !== code ? name : null;
+  } catch {
+    return null;
+  }
+}
+
 function basedInFrom(obj: Record<string, unknown>, legacy: Record<string, unknown>): string | null {
   const about = aboutProfile(obj) ?? (isRecord(obj.about) ? obj.about : null);
   return (
@@ -360,7 +411,8 @@ function basedInFrom(obj: Record<string, unknown>, legacy: Record<string, unknow
     countryText(isRecord(obj.location) ? obj.location.country : null) ??
     countryText(isRecord(obj.location) ? obj.location.country_code : null) ??
     countryText(obj.country) ??
-    countryText(legacy.country)
+    countryText(legacy.country) ??
+    iso2CountryName(about?.created_country)
   );
 }
 

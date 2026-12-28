@@ -5,6 +5,7 @@ import { USER_TTL_MS } from "../shared/cache.ts";
 import type { TweetRecord, UserRecord } from "../shared/types.ts";
 
 const ID = /^\d{1,25}$/;
+const HANDLE_ID = /^@[A-Za-z0-9_]{1,20}$/;
 const SCREEN_NAME = /^[A-Za-z0-9_]{1,20}$/;
 const LANG = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,2}$/;
 const TEXT_MAX = 160;
@@ -28,9 +29,15 @@ function lang(value: unknown): string | null {
   return typeof value === "string" && LANG.test(value) ? value : null;
 }
 
+function userIdValue(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  if (ID.test(value)) return value;
+  return HANDLE_ID.test(value) ? value.toLowerCase() : null;
+}
+
 export function sanitizeUser(raw: unknown): UserRecord | null {
   if (!isObject(raw)) return null;
-  const userId = id(raw.userId);
+  const userId = userIdValue(raw.userId);
   if (!userId) return null;
   return {
     userId,

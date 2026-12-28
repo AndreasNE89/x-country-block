@@ -68,7 +68,7 @@ Tamis only uses information already loaded on the page: the post's language tag,
 Location labels can be wrong, for example for people who use a VPN or travel. Tamis passes them on as they are.
 
 PRIVATE BY DESIGN
-• Runs in your browser. No extra requests to X, no analytics. The only server is a purchase check that runs when you buy or restore Focus mode.
+• Runs in your browser with no analytics and no account. When country or region filters are active, Tamis also makes rate-limited checks against X's own About-this-account endpoint from your tab for accounts without a cached country signal (cached locally for 30 days). The only Tamis server checks Focus mode purchases when you buy or restore.
 • Your picks, your Focus mode status and a cache of account locations you have already been shown stay on this device. Uninstalling removes them.
 • No flags or labels next to anyone's name. Highlight mode adds a short note inside matched posts, shown only to you, saying why they matched.
 
@@ -102,7 +102,7 @@ Dashboard: item `gbealimmmdpllngehcjmgaifdmodijhm`.
 
 ### Package
 
-`release/x-country-block-0.5.0-chrome.zip`, built by `npm run build:prod`.
+`release/x-country-block-0.5.1-chrome.zip`, built by `npm run build:prod`.
 `manifest.json` is at the zip root.
 
 ### Store listing tab
@@ -140,7 +140,7 @@ Saves the user's picks (countries, regions, languages), the filter mode, the hig
 **Permission justification: host permissions**
 
 ```
-x.com and twitter.com: the extension's only job is to filter posts on these sites. Its scripts read the posts and profile data that X has already loaded into the page, compare them with the user's picks, and hide or outline matching posts. It makes no requests of its own to X or anywhere else.
+x.com and twitter.com: the extension's only job is to filter posts on these sites. Its scripts read the posts and profile data X loads into the page, and when country or region filtering is active while signed in, make strictly rate-limited requests directly to x.com's AboutAccountQuery GraphQL endpoint for visible accounts lacking a cached "Account based in" signal (cached locally for 30 days, backing off on 429). It compares these with the user's picks and hides or outlines matching posts. No browsing or profile data is ever sent to Tamis or any third party.
 
 andreasne89.github.io/x-country-block/privacy.html: a small script runs only on this one page, which is the developer's privacy policy and also the page Stripe returns buyers to after a Focus mode purchase. When the page is opened with a Stripe Checkout Session ID in its address, the script shows that purchase code to the buyer and passes it to the extension's background script, which confirms it with the developer's purchase-check service (tamis-verify.andreas-nelvik-engebretsen.workers.dev) before unlocking Focus mode on this device. It reads nothing else and runs on no other page. The purchase-check service needs no host permission: it answers with CORS headers for extension origins.
 ```
@@ -187,9 +187,9 @@ slug stays).
 
 ### Files
 
-- Add-on: `release/x-country-block-0.5.0-firefox.zip`, built by
+- Add-on: `release/x-country-block-0.5.1-firefox.zip`, built by
   `npm run build:firefox:prod`.
-- Source code: `release/x-country-block-0.5.0-source.zip`, built by
+- Source code: `release/x-country-block-0.5.1-source.zip`, built by
   `npm run source:zip`. Rebuild steps are in `BUILD.md`.
 
 ### Listing fields
@@ -223,7 +223,7 @@ Firefox only after the user grants that optional permission from the popup's
 **Notes to reviewer**
 
 ```
-Tamis (formerly X Country Block) filters posts on x.com by country, region and language, using only data X has already loaded. Its only network request is the Focus mode purchase check described below.
+Tamis (formerly X Country Block) filters posts on x.com by country, region and language. When country or region filtering is active while signed in, the MAIN-world hook also makes strictly rate-limited, sequential requests directly to x.com's AboutAccountQuery endpoint (using the active session cookies and headers observed from X's own GraphQL traffic, backing off on 429, cached locally for 30 days) for visible authors without a cached "Account based in" signal. The only non-X network request is the Focus mode purchase check described below.
 
 Build: see BUILD.md in the source archive (npm ci, then npm run build:firefox:prod). With Node.js 22.23.2, the version in BUILD.md, the zip rebuilds byte-for-byte. With another Node.js version the extracted files are identical, but the compressed bytes can differ (see BUILD.md step 5).
 
@@ -235,20 +235,18 @@ Feedback: after a week and 5 days on which the filter acted, the popup shows a o
 **Release notes** (the version's "What's new" field)
 
 ```
-Tamis has a new popup and a new icon.
+Country filtering reliability fixes:
 
-• A band at the top says what is being hidden or shown, and how many posts that is on this tab.
-• Your picks and the mode switch sit together in that band, so the language, country and region lists have more room.
-• "Highlight instead of hide" is now below the list.
-
-Filtering, prices and permissions have not changed.
+• Fixed a startup handshake race between the page hook and content script that could drop GraphQL data on Brave, Chrome and Firefox.
+• Added rate-limited, locally cached About-this-account lookups so accounts whose country only appears in X's "Account based in" panel (including accounts with the VPN/accuracy warning) are filtered directly on your timeline.
+• Hardened AboutAccountQuery parsing and visited About-sheet caching.
 ```
 
 ---
 
 ## Microsoft Edge Add-ons
 
-New listing. Upload the Chrome package: `release/x-country-block-0.5.0-chrome.zip`.
+New listing. Upload the Chrome package: `release/x-country-block-0.5.1-chrome.zip`.
 
 | Field | Value |
 |-------|-------|

@@ -122,7 +122,7 @@ Location labels can be wrong, for example for people who use a VPN or travel. Ta
 PRIVATE BY DESIGN
 • Tamis runs in your browser, with no analytics and no account. Its only server checks Focus mode purchases, and only when you buy or restore.
 • The optional feedback page and uninstall survey receive only what you choose to send, plus the extension name, version and language. No identifiers.
-• It only uses what X has already loaded in your tab. It makes no extra requests to X.
+• When country or region filtering is active, Tamis also makes rate-limited requests directly from your tab to X's own About-this-account endpoint for visible accounts without a cached country signal (cached locally for 30 days). Nothing is sent to Tamis or third parties.
 • Everything it stores stays on your device and is removed when you uninstall it.
 • No flags or labels next to anyone's name. Highlight mode adds a short note inside matched posts, shown only to you, saying why they matched.
 
@@ -213,7 +213,7 @@ Location labels can be wrong, for example for people who use a VPN or travel. Ta
 PRIVATE BY DESIGN
 • Tamis runs in your browser, with no analytics and no account. Its only server checks Focus mode purchases, and only when you buy or restore.
 • The optional feedback page and uninstall survey receive only what you choose to send, plus the extension name, version and language. No identifiers.
-• It only uses what X has already loaded in your tab. It makes no extra requests to X.
+• When country or region filtering is active, Tamis also makes rate-limited requests directly from your tab to X's own About-this-account endpoint for visible accounts without a cached country signal (cached locally for 30 days). Nothing is sent to Tamis or third parties.
 • Everything it stores stays on your device and is removed when you uninstall it.
 • In Firefox, the purchase code is only sent after you allow it in the popup.
 • No flags or labels next to anyone's name. Highlight mode adds a short note inside matched posts, shown only to you, saying why they matched.

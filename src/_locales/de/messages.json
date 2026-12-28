@@ -413,7 +413,7 @@
     "message": "Läuft in deinem Browser"
   },
   "footerLocal": {
-    "message": "Läuft in deinem Browser, keine zusätzlichen Anfragen an X"
+    "message": "Läuft in deinem Browser · kein Tracking · kein Tamis-Konto"
   },
   "privacy": {
     "message": "Datenschutz"

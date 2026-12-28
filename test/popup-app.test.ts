@@ -1010,7 +1010,7 @@ describe("footer", () => {
     expect(footerText).toContain("Runs in your browser Privacy");
     // The rest of the promise is the tooltip, so the footer stays two lines.
     expect(document.querySelector("footer span")?.getAttribute("title")).toBe(
-      "Runs in your browser, no extra requests to X",
+      "Runs in your browser · no tracking · no Tamis account",
     );
     expect(footerText).toContain("Send feedback");
     expect(document.getElementById("feedback-link")?.getAttribute("href")).toContain("ext=tamis");

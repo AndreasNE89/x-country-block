@@ -36,8 +36,12 @@ straight away, with no reload.
 
 ## How it decides
 
-Tamis only uses data X has already loaded in the page. It makes no requests
-of its own.
+Tamis reads the posts and profiles X loads into your tab, and when
+country or region filtering is active while signed in, makes rate-limited
+requests directly from your tab to X's own About-this-account GraphQL
+endpoint (`AboutAccountQuery`) for visible accounts that lack a cached
+country signal (cached locally for 30 days, with automatic backoff on
+rate limits).
 
 - The post's language tag and the account's language.
 - The "Account based in" or "Connected via" line from X's About this
@@ -96,9 +100,9 @@ Focus mode. Never upload them.
 
 | Command | Output | Upload to |
 |---------|--------|-----------|
-| `npm run build:prod` | `release/x-country-block-0.5.0-chrome.zip` | Chrome Web Store, Edge Add-ons |
-| `npm run build:firefox:prod` | `release/x-country-block-0.5.0-firefox.zip` | Firefox Add-ons |
-| `npm run source:zip` | `release/x-country-block-0.5.0-source.zip` | Firefox Add-ons (source code) |
+| `npm run build:prod` | `release/x-country-block-0.5.1-chrome.zip` | Chrome Web Store, Edge Add-ons |
+| `npm run build:firefox:prod` | `release/x-country-block-0.5.1-firefox.zip` | Firefox Add-ons |
+| `npm run source:zip` | `release/x-country-block-0.5.1-source.zip` | Firefox Add-ons (source code) |
 
 Mozilla reviewers: [BUILD.md](BUILD.md) explains how to rebuild the Firefox
 package from the source archive.

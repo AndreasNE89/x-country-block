@@ -339,7 +339,7 @@ export function aboutSheetSignals(root: ParentNode, pathname: string): AboutSign
       if (text === "connected via") connectedVia ??= clipSignal(valueAfter(leaf, sheet));
     }
     if (!basedIn && !connectedVia) continue;
-    const doubt = /may not be accurate|may be inaccurate/i.test(sheet.textContent ?? "");
+    const doubt = /may not be accurate|may be inaccurate|m(?:ay|ight) not represent/i.test(sheet.textContent ?? "");
     return { handle, basedIn, connectedVia, locationAccurate: doubt ? false : null };
   }
   return null;
@@ -595,14 +595,12 @@ export function findTweetArticles(root: ParentNode): HTMLElement[] {
   const found: HTMLElement[] = [];
   const seen = new Set<HTMLElement>();
   try {
-    for (const node of root.querySelectorAll('article, [data-testid="tweet"]')) {
+    for (const node of root.querySelectorAll('article, [role="article"], [data-testid="tweet"]')) {
       if (!(node instanceof HTMLElement)) continue;
       if (node.getAttribute("data-testid") === "notification") continue;
-      // If X wraps a tweet in <article> AND marks an inner element [data-testid="tweet"], keep the outer card only.
-      if (node.tagName !== "ARTICLE") {
-        const parentArticle = node.parentElement?.closest("article");
-        if (parentArticle && parentArticle.getAttribute("data-testid") !== "notification") continue;
-      }
+      // If X wraps a tweet in <article> / [role="article"] AND marks an inner element, keep the outer card only.
+      const parentArticle = node.parentElement?.closest('article, [role="article"]');
+      if (parentArticle && parentArticle.getAttribute("data-testid") !== "notification") continue;
       if (seen.has(node) || !tweetIdFromArticle(node)) continue;
       seen.add(node);
       found.push(node);

@@ -7,6 +7,12 @@ export const HOOK_SOURCE = "x-country-block" as const;
 export const HOOK_VERSION = 2 as const;
 /** Posted once by a hook when it installs, so hooks of earlier builds in the same page stand down. */
 export const HOOK_INSTALLED = "hook-installed" as const;
+/** Posted by the content script once its window message listener is attached. */
+export const HOOK_READY = "content-ready" as const;
+/** Posted back over the private MessagePort once the content script binds it. */
+export const HOOK_ACK = "hook-ack" as const;
+/** Posted over the private MessagePort to request a rate-limited AboutAccountQuery lookup. */
+export const HOOK_LOOKUP = "lookup-about" as const;
 
 export type FilterMode = "hide" | "only";
 

@@ -540,7 +540,7 @@
     "description": "Footer note. footerLocal is its tooltip and says the rest."
   },
   "footerLocal": {
-    "message": "Runs in your browser, no extra requests to X",
+    "message": "Runs in your browser · no tracking · no Tamis account",
     "description": "Footer, followed by a Privacy link."
   },
   "privacy": {

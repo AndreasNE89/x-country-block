@@ -3,6 +3,24 @@
 All notable changes to Tamis (formerly X Country Block). Versions match
 `package.json` and both manifests; `npm run check-version` enforces this.
 
+## 0.5.1 - 2026-12-28
+
+Reliability fixes for country filtering on X.
+
+- **Fixed startup hook race (Brave, Chrome, Firefox).** The page hook and
+  content script now complete a bidirectional MessageChannel handshake with
+  early-batch buffering so GraphQL responses are never silently dropped when
+  the hook runs before the content script finishes initializing.
+- **Rate-limited About-this-account lookup.** Because X omits `about_profile`
+  ("Account based in") from timeline responses, Tamis now queries X's own
+  `AboutAccountQuery` directly from your tab (strictly sequential, rate-limited,
+  backing off on 429, and cached locally for 30 days) for visible accounts
+  lacking a cached country signal when country or region filters are active.
+- **Hardened GraphQL & About-sheet parsing.** Decodes base64 user IDs with
+  whitespace, resolves `screenName` from `AboutAccountQuery` URLs, caches
+  visited About sheets even for previously uncached handles, and matches
+  `[role="article"]` post containers.
+
 ## 0.5.0 - 2026-12-23
 
 A new popup and a new icon. Filtering, prices and permissions are unchanged.

@@ -174,12 +174,12 @@
       </div>
 
       <h1>Privacy policy</h1>
-      <p class="meta">Effective 15 December 2026. Tamis was previously called X Country Block.</p>
+      <p class="meta">Effective 28 December 2026. Tamis was previously called X Country Block.</p>
 
       <div class="summary">
         <ul>
           <li>Tamis runs in your browser, with no analytics and no account. Its only server checks Focus mode purchases, and only when you buy or restore.</li>
-          <li>It only uses what X has already loaded in your tab. It makes no extra requests to X.</li>
+          <li>It reads data X loads into your tab and, when country or region filtering is active, makes rate-limited requests directly to X's own About-this-account endpoint for visible accounts that lack a cached country signal (cached locally for 30 days).</li>
           <li>Everything it stores stays on your device and is removed when you uninstall it.</li>
           <li>Focus mode is paid once through Stripe. Stripe handles the payment details.</li>
           <li>The optional feedback page and uninstall survey receive only what you choose to send, plus the extension name, version and language. No identifiers.</li>
@@ -188,8 +188,12 @@
 
       <h2>What Tamis reads</h2>
       <p>
-        On x.com and twitter.com, Tamis reads data that X has already loaded into the page: the responses
-        to X's own requests for posts and profiles, and the posts on screen. From them it uses each post's
+        On x.com and twitter.com, Tamis reads data that X loads into the page: the responses
+        to X's own requests for posts and profiles, and the posts on screen. When you are signed in and
+        have country or region picks active, Tamis also sends rate-limited requests directly from your
+        tab to X's own About-this-account GraphQL endpoint (<code>AboutAccountQuery</code>) for visible
+        authors that do not yet have a cached "Account based in" signal, stopping automatically if X
+        returns a rate limit. From these responses it uses each post's
         language and place tag, and for each author the handle, profile location, account language and the
         "Account based in" or "Connected via" line that X shows under About this account. It compares these
         with your picks to decide which posts to hide or highlight. It adds no flags or labels next to
@@ -294,7 +298,7 @@
       <ul>
         <li>No analytics, tracking, advertising or data sales.</li>
         <li>No Tamis account, and no server of our own apart from the purchase check and the optional feedback pages described above.</li>
-        <li>No requests to X beyond the ones X's own page makes.</li>
+        <li>No requests to third-party servers (apart from the optional Stripe purchase check and feedback pages described above); About-this-account lookups talk directly to x.com from your tab.</li>
         <li>No remote code: everything Tamis runs ships inside the extension.</li>
       </ul>
 

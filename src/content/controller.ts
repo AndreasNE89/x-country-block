@@ -20,15 +20,27 @@ import {
   MARK_LABEL_CLASS,
   NO_PAINT,
   paintCard,
+  screenNameFromElement,
   screenNameFromPath,
   SLIM_ATTR,
   syncThemeFlag,
+  tweetIdFromArticle,
+  userIdFromElement,
   viewerHandle,
 } from "../shared/hide-dom.ts";
 import { uiLanguage } from "../shared/i18n.ts";
 import { isPingMessage, type PingResponse } from "../shared/messages.ts";
 import { SETTINGS_KEYS } from "../shared/settings.ts";
-import { type CountryIndex, HOOK_INSTALLED, HOOK_SOURCE, type Settings, type UserRecord } from "../shared/types.ts";
+import {
+  type CountryIndex,
+  HOOK_ACK,
+  HOOK_INSTALLED,
+  HOOK_LOOKUP,
+  HOOK_READY,
+  HOOK_SOURCE,
+  type Settings,
+  type UserRecord,
+} from "../shared/types.ts";
 import { addAllowedHandle, allowButtonHandle } from "./allow-handle.ts";
 import {
   type CardKind,
@@ -115,11 +127,12 @@ export class ContentController {
   private readonly painted = new WeakMap<HTMLElement, Painted>();
   private readonly persister: UserPersister;
   private readonly state: SettingsState;
-  private readonly index: CountryIndex = defaultCountryIndex(uiLanguage());
+  private cachedIndex: CountryIndex | null = null;
   private readonly observer: MutationObserver;
   private readonly now: () => number;
   private readonly raf: (cb: () => void) => unknown;
   private hookPort: MessagePort | null = null;
+  private readonly lookupRequested = new Set<string>();
   private gen = 0;
   private scheduled = false;
   private stopped = false;
@@ -146,6 +159,11 @@ export class ContentController {
     this.observer = new MutationObserver((records) => this.onMutations(records));
   }
 
+  private get index(): CountryIndex {
+    this.cachedIndex ??= defaultCountryIndex(uiLanguage());
+    return this.cachedIndex;
+  }
+
   get settings(): Settings {
     return this.state.current;
   }
@@ -162,6 +180,11 @@ export class ContentController {
   async start(): Promise<void> {
     const { win, doc } = this.deps;
     win.addEventListener("message", this.onWindowMessage);
+    try {
+      win.postMessage?.({ source: HOOK_SOURCE, type: HOOK_READY }, win.location.origin);
+    } catch {
+      // fail open
+    }
     win.addEventListener("pagehide", this.onPageHide);
     doc.addEventListener("visibilitychange", this.onVisibility);
     doc.addEventListener("click", this.onClick, true);
@@ -353,6 +376,12 @@ export class ContentController {
           if (port && !this.hookPort) {
             this.hookPort = port;
             port.onmessage = (portEvent) => this.absorbHookEvent(portEvent, true);
+            try {
+              port.postMessage({ type: HOOK_ACK });
+            } catch {
+              // ignore closed port
+            }
+            if (this.active()) this.schedule();
           }
           return;
         }
@@ -549,11 +578,48 @@ export class ContentController {
           if (!isPainted(item.el, paint, key)) changes.push({ el: item.el, paint, key });
         }
         if (key && item.kind !== "user") this.counter.track(key, paint.kind !== "none");
+        if (item.kind === "tweet") this.maybeRequestAboutLookup(item.el, paint, ctx);
       } catch {
         // fail open for this card
       }
     }
     this.applyChanges(items, changes);
+  }
+
+  /**
+   * When country/region filtering is active and a signed-in user sees a post whose author has no
+   * cached "Account based in" signal yet (and isn't already hidden or exempt), ask the MAIN-world
+   * hook to run a rate-limited AboutAccountQuery lookup once per handle.
+   */
+  private maybeRequestAboutLookup(el: HTMLElement, paint: CardPaint, ctx: PageContext): void {
+    const port = this.hookPort;
+    if (!port || !ctx.viewer) return;
+    const settings = this.state.current;
+    if (settings.hiddenCountryCodes.length === 0 && settings.hiddenRegionIds.length === 0) return;
+    const needsCheck =
+      paint.kind === "none" ||
+      (paint.kind === "slim" && paint.reason.includes("unknown"));
+    if (!needsCheck) return;
+    const id = tweetIdFromArticle(el);
+    let record = id ? this.tweets.get(id) : undefined;
+    if (record?.retweetedId) record = this.tweets.get(record.retweetedId) ?? record.retweeted ?? record;
+    const domHandle = screenNameFromElement(el);
+    const userId = record?.authorId ?? userIdFromElement(el);
+    const author =
+      (userId ? this.users.peek(userId) : undefined) ??
+      (domHandle ? this.users.byScreenName(domHandle) : undefined);
+    if (author?.basedIn) return;
+    const handle = author?.screenName || domHandle;
+    if (!handle) return;
+    const lower = handle.toLowerCase();
+    if (lower === ctx.viewer || settings.allowedHandles.includes(lower)) return;
+    if (this.lookupRequested.has(lower)) return;
+    this.lookupRequested.add(lower);
+    try {
+      port.postMessage({ type: HOOK_LOOKUP, screenName: handle });
+    } catch {
+      // ignore closed port
+    }
   }
 
   /**
@@ -635,12 +701,14 @@ export class ContentController {
     this.gen += 1;
     if (!about) return;
     const known = this.users.byScreenName(about.handle);
-    if (!known) return;
     const filled: UserRecord = {
-      ...known,
-      basedIn: known.basedIn ?? about.basedIn,
-      connectedVia: known.connectedVia ?? about.connectedVia,
-      locationAccurate: known.locationAccurate ?? (known.basedIn ? null : about.locationAccurate),
+      userId: known?.userId ?? `@${about.handle}`,
+      screenName: known?.screenName ?? about.handle,
+      location: known?.location ?? null,
+      basedIn: known?.basedIn ?? about.basedIn,
+      connectedVia: known?.connectedVia ?? about.connectedVia,
+      lang: known?.lang ?? null,
+      locationAccurate: known?.locationAccurate ?? (known?.basedIn ? null : about.locationAccurate),
     };
     this.persister.note(this.users.put(filled, this.now()));
   }

@@ -413,7 +413,7 @@
     "message": "Tarayıcınızda çalışır"
   },
   "footerLocal": {
-    "message": "Tarayıcınızda çalışır, X’e ek istek yok"
+    "message": "Tarayıcınızda çalışır · izleme yok · Tamis hesabı yok"
   },
   "privacy": {
     "message": "Gizlilik"

@@ -42,7 +42,14 @@ function sameFields(a: UserRecord, b: UserRecord): boolean {
   );
 }
 
-/** LRU of users keyed by id, using Map insertion order (oldest first), with a screen-name index. */
+function isHandleKey(userId: string): boolean {
+  return userId.startsWith("@");
+}
+
+/**
+ * Merge a sighting into the cache. Returns the merged row when it is worth saving (new, a field
+ * changed, or last saved more than USER_REFRESH_MS ago), otherwise null.
+ */
 export class UserCache {
   private readonly rows = new Map<string, StoredUser>();
   private readonly names = new Map<string, string>();
@@ -75,10 +82,12 @@ export class UserCache {
    * changed, or last saved more than USER_REFRESH_MS ago), otherwise null.
    */
   put(user: UserRecord, now: number): StoredUser | null {
-    const prev = this.rows.get(user.userId);
-    const merged = mergeUser(prev, user);
+    const canonical = this.resolveCanonical(user);
+    const prev = canonical.prev;
+    const merged = mergeUser(prev, canonical.next);
     const worthSaving = !prev || !sameFields(prev, merged) || now - prev.seenAt >= USER_REFRESH_MS;
     const row: StoredUser = { ...merged, seenAt: worthSaving || !prev ? now : prev.seenAt };
+    if (canonical.replacedId) this.rows.delete(canonical.replacedId);
     this.insert(row);
     this.evict();
     return worthSaving ? row : null;
@@ -92,10 +101,15 @@ export class UserCache {
   absorb(stored: StoredUser[]): boolean {
     let changed = false;
     for (const row of stored) {
-      const prev = this.rows.get(row.userId);
-      if (prev && prev.seenAt >= row.seenAt) continue;
-      const merged: StoredUser = { ...mergeUser(prev, row), seenAt: row.seenAt };
-      if (!prev || !sameFields(prev, merged)) changed = true;
+      const canonical = this.resolveCanonical(row);
+      const prev = canonical.prev;
+      if (prev && !canonical.replacedId && prev.seenAt >= row.seenAt) continue;
+      const merged: StoredUser = {
+        ...mergeUser(prev, canonical.next),
+        seenAt: prev ? Math.max(prev.seenAt, row.seenAt) : row.seenAt,
+      };
+      if (!prev || canonical.replacedId || !sameFields(prev, merged)) changed = true;
+      if (canonical.replacedId) this.rows.delete(canonical.replacedId);
       this.insert(merged);
     }
     this.evict();
@@ -108,12 +122,42 @@ export class UserCache {
     this.rows.clear();
     this.names.clear();
     const sorted = [...stored].sort((a, b) => a.seenAt - b.seenAt);
-    for (const row of sorted) this.insert(row);
+    for (const row of sorted) {
+      const canonical = this.resolveCanonical(row);
+      if (canonical.replacedId) this.rows.delete(canonical.replacedId);
+      const merged = mergeUser(canonical.prev, canonical.next);
+      this.insert({ ...merged, seenAt: canonical.prev ? Math.max(canonical.prev.seenAt, row.seenAt) : row.seenAt });
+    }
     for (const row of current) {
-      const prev = this.rows.get(row.userId);
-      this.insert(prev ? { ...mergeUser(prev, row), seenAt: Math.max(prev.seenAt, row.seenAt) } : row);
+      const canonical = this.resolveCanonical(row);
+      if (canonical.replacedId) this.rows.delete(canonical.replacedId);
+      const prev = canonical.prev;
+      this.insert(
+        prev
+          ? { ...mergeUser(prev, canonical.next), seenAt: Math.max(prev.seenAt, row.seenAt) }
+          : { ...canonical.next, seenAt: row.seenAt },
+      );
     }
     this.evict();
+  }
+
+  private resolveCanonical(incoming: UserRecord): {
+    prev: StoredUser | undefined;
+    next: UserRecord;
+    replacedId: string | null;
+  } {
+    const direct = this.rows.get(incoming.userId);
+    const handle = (incoming.screenName ?? (isHandleKey(incoming.userId) ? incoming.userId.slice(1) : null))?.toLowerCase();
+    const byNameId = handle ? this.names.get(handle) : undefined;
+    const byName = byNameId ? this.rows.get(byNameId) : undefined;
+    if (isHandleKey(incoming.userId) && byName && !isHandleKey(byName.userId)) {
+      return { prev: byName, next: { ...incoming, userId: byName.userId }, replacedId: null };
+    }
+    if (!isHandleKey(incoming.userId) && byName && isHandleKey(byName.userId)) {
+      const base = direct ? { ...mergeUser(byName, direct), seenAt: Math.max(byName.seenAt, direct.seenAt) } : byName;
+      return { prev: base, next: incoming, replacedId: byName.userId };
+    }
+    return { prev: direct, next: incoming, replacedId: null };
   }
 
   /** Oldest first. */

@@ -413,7 +413,7 @@
     "message": "Fonctionne dans votre navigateur"
   },
   "footerLocal": {
-    "message": "Fonctionne dans votre navigateur, aucune requête en plus vers X"
+    "message": "Fonctionne dans votre navigateur · aucun suivi · sans compte Tamis"
   },
   "privacy": {
     "message": "Confidentialité"

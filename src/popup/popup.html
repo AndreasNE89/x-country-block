@@ -60,6 +60,30 @@
         </div>
       </div>
 
+      <section id="preset-bar" class="preset-bar" aria-label="Filter presets" data-i18n-aria="presetsAria" hidden>
+        <ul id="preset-chips" class="preset-chips"></ul>
+        <button type="button" id="preset-add" class="preset-add" disabled data-needs-load data-i18n="savePreset">+ Save preset <span id="preset-add-pill" class="pill" aria-hidden="true">PRO</span></button>
+      </section>
+
+      <form id="preset-form" class="preset-form" hidden novalidate>
+        <input id="preset-input" type="text" maxlength="40" autocomplete="off" spellcheck="false"
+          placeholder="Preset name (e.g. Local news)" data-i18n-placeholder="presetNamePlaceholder" />
+        <button type="submit" id="preset-save" class="btn btn-small btn-primary" data-i18n="save">Save</button>
+        <button type="button" id="preset-cancel" class="btn btn-small btn-ghost" data-i18n="cancel">Cancel</button>
+        <p id="preset-error" class="error" hidden></p>
+      </form>
+
+      <div id="logic-bar" class="logic-bar" hidden>
+        <span class="logic-label" data-i18n="matchLogicLabel">Match</span>
+        <div id="logic-group" class="logic-group" role="radiogroup" aria-label="Match" data-i18n-aria="matchLogicLabel">
+          <button type="button" id="logic-or" role="radio" aria-checked="true" tabindex="0"
+            data-i18n="matchLogicOr">Any (OR)</button>
+          <button type="button" id="logic-and" role="radio" aria-checked="false" tabindex="-1"
+            data-i18n="matchLogicAnd">Place + Lang (AND) <span id="logic-and-pill" class="pill" aria-hidden="true">PRO</span></button>
+        </div>
+        <span id="logic-preview" class="preview-pill" hidden></span>
+      </div>
+
       <div id="trial-row" class="trial-row" hidden>
         <span id="trial-chip" class="chip-accent"></span>
         <button type="button" id="trial-buy" class="link" data-i18n="unlockFocus">Unlock Focus mode</button>
@@ -89,11 +113,13 @@
 
       <section id="pro-card" class="pro-card" aria-labelledby="pro-title" hidden>
         <div class="pro-head">
-          <h2 id="pro-title" tabindex="-1" data-i18n="focusMode">Focus mode <span class="pill">PRO</span></h2>
+          <h2 id="pro-title" tabindex="-1"><span id="pro-title-text" data-i18n="focusMode">Focus mode</span> <span class="pill">PRO</span></h2>
           <button type="button" id="pro-close" class="icon-btn" aria-label="Close Focus mode offer" data-i18n-aria="closeFocusOffer">×</button>
         </div>
         <p id="pro-ended" class="notice" hidden></p>
+        <p id="pro-preview" class="notice" hidden></p>
         <p id="pro-body"></p>
+        <p id="pro-suite" class="help" data-i18n="proSuiteSummary">Includes Focus mode, saved presets, auto-keep followed accounts, surface &amp; quote/repost rules, Place + Language (AND), and JSON backup.</p>
         <p id="pro-free-note" class="help" hidden data-i18n="focusFreeNote">Hide matches mode, highlights, and Always-show accounts stay free. Only Focus mode (Only show) requires an unlock after the 7-day trial.</p>
         <p id="pro-price" class="muted"></p>
         <p id="pro-hint" class="help" hidden data-i18n="proHint">Tamis has no access to andreasne89.github.io, so after paying paste the purchase code from that page into Restore below.</p>
@@ -150,9 +176,74 @@
         aria-labelledby="mark-label" aria-describedby="mark-help" disabled data-needs-load></button>
     </div>
 
+    <details id="rules" class="rules">
+      <summary>
+        <span data-i18n="filterRules">Filter rules</span>
+        <span id="rules-pill" class="pill" aria-hidden="true">PRO</span>
+        <span id="rules-badge" class="muted"></span>
+      </summary>
+      <div class="rules-body">
+        <div class="rule-row">
+          <label class="switch-text" for="exempt-following">
+            <span data-i18n="exemptFollowing">Always show accounts I follow</span>
+            <span id="follow-preview" class="preview-inline" hidden></span>
+          </label>
+          <button type="button" id="exempt-following" class="switch" role="switch" aria-checked="false" disabled data-needs-load></button>
+        </div>
+
+        <div class="rule-group">
+          <span class="rule-label" data-i18n="surfacesLabel">Filter on these X feeds</span>
+          <div id="surface-pills" class="surface-pills">
+            <button type="button" class="surface-pill" data-surface="home" aria-pressed="true" data-i18n="surfaceHome">Home</button>
+            <button type="button" class="surface-pill" data-surface="replies" aria-pressed="true" data-i18n="surfaceReplies">Replies</button>
+            <button type="button" class="surface-pill" data-surface="search" aria-pressed="true" data-i18n="surfaceSearch">Search</button>
+            <button type="button" class="surface-pill" data-surface="notifications" aria-pressed="true" data-i18n="surfaceNotifications">Notifications</button>
+            <button type="button" class="surface-pill" data-surface="profiles" aria-pressed="true" data-i18n="surfaceProfiles">Profiles</button>
+          </div>
+        </div>
+
+        <div class="rule-row">
+          <label class="switch-text" for="filter-quotes">
+            <span data-i18n="filterQuotesLabel">Include quote tweets (Hide mode)</span>
+            <span id="quotes-preview" class="preview-inline" hidden></span>
+          </label>
+          <button type="button" id="filter-quotes" class="switch" role="switch" aria-checked="true" disabled data-needs-load></button>
+        </div>
+
+        <div class="rule-row">
+          <label class="switch-text" for="filter-reposts">
+            <span data-i18n="filterRepostsLabel">Include reposts (Hide mode)</span>
+            <span id="reposts-preview" class="preview-inline" hidden></span>
+          </label>
+          <button type="button" id="filter-reposts" class="switch" role="switch" aria-checked="true" disabled data-needs-load></button>
+        </div>
+
+        <div class="rule-group backup-group">
+          <span class="rule-label" data-i18n="backupHeading">Local JSON backup</span>
+          <div class="backup-actions">
+            <button type="button" id="backup-export" class="btn btn-small btn-ghost" data-i18n="backupExport">Export JSON</button>
+            <button type="button" id="backup-copy" class="btn btn-small btn-ghost" data-i18n="backupCopy">Copy JSON</button>
+            <button type="button" id="backup-import-toggle" class="btn btn-small btn-ghost" aria-expanded="false"
+              aria-controls="backup-import-box" data-i18n="backupImport">Import JSON</button>
+          </div>
+          <div id="backup-import-box" class="backup-import-box" hidden>
+            <input id="backup-file" type="file" accept="application/json,.json" hidden />
+            <div class="backup-actions">
+              <button type="button" id="backup-choose" class="btn btn-small btn-ghost" data-i18n="backupChooseFile">Choose file</button>
+              <button type="button" id="backup-apply" class="btn btn-small btn-primary" data-i18n="backupApply">Apply</button>
+            </div>
+            <textarea id="backup-paste" rows="2" spellcheck="false"
+              placeholder="Or paste tamis-settings JSON here" data-i18n-placeholder="backupPastePlaceholder"></textarea>
+          </div>
+          <p id="backup-status" class="help" hidden></p>
+        </div>
+      </div>
+    </details>
+
     <details id="accounts" class="accounts">
       <summary data-i18n="alwaysShowAccounts">Always show these accounts <span id="accounts-count" class="muted"></span></summary>
       <div class="accounts-body">
+        <button type="button" id="accounts-follow-hint" class="follow-hint" hidden></button>
         <form id="handle-form" class="handle-form" novalidate>
           <label for="handle-input" class="sr-only" data-i18n="accountToShow">Account to always show</label>
           <input id="handle-input" type="text" placeholder="@handle" autocomplete="off" spellcheck="false"

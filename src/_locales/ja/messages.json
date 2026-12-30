@@ -497,6 +497,233 @@
     "message": "フィードバックを送る"
   },
   "focusFreeNote": {
-    "message": "非表示モード・ハイライト・常に表示するアカウントは引き続き無料です。7日間のトライアル終了後にロック解除が必要になるのはフォーカスモード（のみ表示）だけです。"
+    "message": "非表示モード・ハイライト・常に表示するアカウントは引き続き無料です。Tamis Pro（フォーカスモード・プリセット・フィルタールール）は7日間のトライアル後に買い切りで解除できます。"
+  },
+  "collapsePeek": {
+    "message": "折りたたむ"
+  },
+  "proTitle": {
+    "message": "Tamis Pro"
+  },
+  "proSuiteSummary": {
+    "message": "フォーカスモード、保存プリセット、フォロー中の自動表示、画面・引用・リポスト設定、地域＋言語（AND）、ローカルJSONバックアップを含みます。"
+  },
+  "proRulesBody": {
+    "message": "フォロー中のアカウントを自動で残し、フィルターするX画面や引用・リポストの扱い、ローカルJSONバックアップを設定できます。"
+  },
+  "proPresetsBody": {
+    "message": "非表示用とフォーカス用の設定を別々に保存してワンタップで切り替え、設定をローカルJSONで書き出し・読み込みできます。"
+  },
+  "proAndBody": {
+    "message": "どちらか一方ではなく、選択した地域と言語の両方に一致するポストのみを対象にします。"
+  },
+  "proTrialStarted": {
+    "message": "Tamis Proの7日間無料トライアルを開始しました。"
+  },
+  "presetsAria": {
+    "message": "フィルタープリセット"
+  },
+  "savePreset": {
+    "message": "+ プリセット保存"
+  },
+  "presetNamePlaceholder": {
+    "message": "プリセット名（例: 国内ニュース）"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "presetSaved": {
+    "message": "プリセット「$NAME$」を保存しました。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetApplied": {
+    "message": "プリセット「$NAME$」に切り替えました。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetRemoved": {
+    "message": "プリセット「$NAME$」を削除しました。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "errPresetName": {
+    "message": "プリセット名を入力してください。"
+  },
+  "errPresetLimit": {
+    "message": "プリセットは最大$COUNT$件まで保存できます。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "removePresetLabel": {
+    "message": "プリセット $NAME$ を削除",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "matchLogicLabel": {
+    "message": "一致条件"
+  },
+  "matchLogicOr": {
+    "message": "いずれか (OR)"
+  },
+  "matchLogicAnd": {
+    "message": "地域＋言語 (AND)"
+  },
+  "previewAndShort": {
+    "message": "$FROM$ → $TO$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      },
+      "to": {
+        "content": "$2"
+      }
+    }
+  },
+  "previewAndDelta": {
+    "message": "このタブでは OR で $FROM$ 件 → 地域＋言語 (AND) で $TO$ 件に一致します。",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      },
+      "to": {
+        "content": "$2"
+      }
+    }
+  },
+  "filterRules": {
+    "message": "フィルタールール"
+  },
+  "exemptFollowing": {
+    "message": "フォロー中のアカウントを常に表示"
+  },
+  "previewFollowingOne": {
+    "message": "このタブでフォロー中の1件がフィルターされています。"
+  },
+  "previewFollowingMany": {
+    "message": "このタブでフォロー中の$COUNT$件がフィルターされています。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewFollowingShort": {
+    "message": "フォロー中 $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewHiddenShort": {
+    "message": "このタブで $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "accountsFollowHintOne": {
+    "message": "フォロー中の1件がここでフィルターされました — 自動で残す (PRO)"
+  },
+  "accountsFollowHintMany": {
+    "message": "フォロー中の$COUNT$件がここでフィルターされました — 自動で残す (PRO)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "surfacesLabel": {
+    "message": "フィルターするX画面"
+  },
+  "surfaceHome": {
+    "message": "ホーム"
+  },
+  "surfaceReplies": {
+    "message": "返信"
+  },
+  "surfaceSearch": {
+    "message": "検索"
+  },
+  "surfaceNotifications": {
+    "message": "通知"
+  },
+  "surfaceProfiles": {
+    "message": "プロフィール"
+  },
+  "filterQuotesLabel": {
+    "message": "引用ポストを含める（非表示）"
+  },
+  "filterRepostsLabel": {
+    "message": "リポストを含める（非表示）"
+  },
+  "previewQuotesOne": {
+    "message": "このタブで1件が引用のみによって一致しました。"
+  },
+  "previewQuotesMany": {
+    "message": "このタブで$COUNT$件が引用のみによって一致しました。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupHeading": {
+    "message": "ローカルJSONバックアップ"
+  },
+  "backupExport": {
+    "message": "JSONを書き出す"
+  },
+  "backupCopy": {
+    "message": "JSONをコピー"
+  },
+  "backupImport": {
+    "message": "JSONを読み込む"
+  },
+  "backupChooseFile": {
+    "message": "ファイルを選択"
+  },
+  "backupApply": {
+    "message": "適用"
+  },
+  "backupPastePlaceholder": {
+    "message": "または tamis-settings のJSONを貼り付け"
+  },
+  "backupCopied": {
+    "message": "設定JSONをコピーしました。"
+  },
+  "backupExported": {
+    "message": "tamis-settings.json として書き出しました。"
+  },
+  "backupImported": {
+    "message": "設定を読み込みました。"
+  },
+  "backupInvalid": {
+    "message": "有効なTamis設定バックアップではありません。"
+  },
+  "rulesActiveCount": {
+    "message": "$COUNT$ 件有効",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

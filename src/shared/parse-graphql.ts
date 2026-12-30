@@ -310,8 +310,10 @@ function extractUser(
   const basedIn = basedInFrom(obj, legacy);
   const connectedVia = connectedViaFrom(obj);
   const locationAccurate = locationAccurateFrom(obj);
+  const following = followingFromUser(obj, legacy);
   const prev = users.get(userId);
-  users.set(userId, {
+  const mergedFollowing = following ?? prev?.following;
+  const record: UserRecord = {
     userId,
     screenName: screenName ?? prev?.screenName ?? null,
     location: location ?? prev?.location ?? null,
@@ -319,7 +321,9 @@ function extractUser(
     connectedVia: connectedVia ?? prev?.connectedVia ?? null,
     lang: lang ?? prev?.lang ?? null,
     locationAccurate: locationAccurate ?? prev?.locationAccurate ?? null,
-  });
+  };
+  if (typeof mergedFollowing === "boolean") record.following = mergedFollowing;
+  users.set(userId, record);
 }
 
 function screenNameFromUser(
@@ -421,4 +425,18 @@ function connectedViaFrom(obj: Record<string, unknown>): string | null {
   if (about && typeof about.source === "string" && about.source.trim()) return about.source;
   if (typeof obj.connected_via === "string" && obj.connected_via.trim()) return obj.connected_via;
   return null;
+}
+
+/**
+ * Passive following state from X's GraphQL User object (in-memory per tab only, never cached to disk).
+ * Supports both 2025/2026 `relationship_perspectives.following` and `legacy.following`.
+ */
+function followingFromUser(
+  obj: Record<string, unknown>,
+  legacy: Record<string, unknown>,
+): boolean | undefined {
+  const rel = isRecord(obj.relationship_perspectives) ? obj.relationship_perspectives : null;
+  if (rel && typeof rel.following === "boolean") return rel.following;
+  if (typeof legacy.following === "boolean") return legacy.following;
+  return undefined;
 }

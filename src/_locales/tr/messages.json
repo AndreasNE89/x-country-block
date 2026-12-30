@@ -497,6 +497,233 @@
     "message": "Geri bildirim gönder"
   },
   "focusFreeNote": {
-    "message": "Gizle modu, vurgulama ve her zaman gösterilen hesaplar ücretsiz kalır. Yalnızca 7 günlük deneme sonrası Odak modu (Yalnızca göster) için kilit açma gerekir."
+    "message": "Gizle modu, vurgulama ve her zaman gösterilen hesaplar ücretsiz kalır. Tamis Pro (Odak modu, ön ayarlar ve filtre kuralları) 7 günlük deneme sonrası tek seferlik kilit açma gerektirir."
+  },
+  "collapsePeek": {
+    "message": "Daralt"
+  },
+  "proTitle": {
+    "message": "Tamis Pro"
+  },
+  "proSuiteSummary": {
+    "message": "Odak modu, kayıtlı ön ayarlar, takip edilenleri otomatik koruma, akış ve alıntı/repost kuralları, Konum + Dil (VE) ve yerel JSON yedeklemeyi içerir."
+  },
+  "proRulesBody": {
+    "message": "Takip ettiğiniz hesapları otomatik koruyun, hangi X akışlarının filtreleneceğini seçin, alıntı, repost ve yerel JSON yedeklemeyi yönetin."
+  },
+  "proPresetsBody": {
+    "message": "Ayrı Gizle ve Odak profilleri kaydedip tek dokunuşla geçin ve ayarlarınızı yerel JSON olarak dışa/içe aktarın."
+  },
+  "proAndBody": {
+    "message": "Herhangi biri yerine aynı gönderide hem seçili konumun hem de seçili dilin eşleşmesini gerektirir."
+  },
+  "proTrialStarted": {
+    "message": "7 günlük Tamis Pro denemesi başladı."
+  },
+  "presetsAria": {
+    "message": "Filtre ön ayarları"
+  },
+  "savePreset": {
+    "message": "+ Ön ayar kaydet"
+  },
+  "presetNamePlaceholder": {
+    "message": "Ön ayar adı (örn. Yerel haberler)"
+  },
+  "save": {
+    "message": "Kaydet"
+  },
+  "presetSaved": {
+    "message": "“$NAME$” ön ayarı kaydedildi.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetApplied": {
+    "message": "“$NAME$” ön ayarına geçildi.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetRemoved": {
+    "message": "“$NAME$” ön ayarı silindi.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "errPresetName": {
+    "message": "Bu ön ayar için bir ad yazın."
+  },
+  "errPresetLimit": {
+    "message": "En fazla $COUNT$ ön ayar kaydedebilirsiniz.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "removePresetLabel": {
+    "message": "$NAME$ ön ayarını sil",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "matchLogicLabel": {
+    "message": "Eşleşme"
+  },
+  "matchLogicOr": {
+    "message": "Herhangi biri (VEYA)"
+  },
+  "matchLogicAnd": {
+    "message": "Konum + Dil (VE)"
+  },
+  "previewAndShort": {
+    "message": "$FROM$ → $TO$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      },
+      "to": {
+        "content": "$2"
+      }
+    }
+  },
+  "previewAndDelta": {
+    "message": "Bu sekmede: VEYA ile $FROM$ gönderi → Konum + Dil (VE) ile $TO$ gönderi eşleşir.",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      },
+      "to": {
+        "content": "$2"
+      }
+    }
+  },
+  "filterRules": {
+    "message": "Filtre kuralları"
+  },
+  "exemptFollowing": {
+    "message": "Takip ettiğim hesapları hep göster"
+  },
+  "previewFollowingOne": {
+    "message": "Takip ettiğiniz 1 hesap bu sekmede filtreleniyor."
+  },
+  "previewFollowingMany": {
+    "message": "Takip ettiğiniz $COUNT$ hesap bu sekmede filtreleniyor.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewFollowingShort": {
+    "message": "$COUNT$ takip",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewHiddenShort": {
+    "message": "bu sekmede $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "accountsFollowHintOne": {
+    "message": "Takip ettiğiniz 1 hesap burada filtrelendi — Tümünü koru (PRO)"
+  },
+  "accountsFollowHintMany": {
+    "message": "Takip ettiğiniz $COUNT$ hesap burada filtrelendi — Tümünü koru (PRO)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "surfacesLabel": {
+    "message": "Bu X akışlarında filtrele"
+  },
+  "surfaceHome": {
+    "message": "Ana Sayfa"
+  },
+  "surfaceReplies": {
+    "message": "Yanıtlar"
+  },
+  "surfaceSearch": {
+    "message": "Arama"
+  },
+  "surfaceNotifications": {
+    "message": "Bildirimler"
+  },
+  "surfaceProfiles": {
+    "message": "Profiller"
+  },
+  "filterQuotesLabel": {
+    "message": "Alıntı gönderileri dahil et (Gizle)"
+  },
+  "filterRepostsLabel": {
+    "message": "Repostları dahil et (Gizle)"
+  },
+  "previewQuotesOne": {
+    "message": "Bu sekmedeki 1 gönderi yalnızca alıntı nedeniyle eşleşti."
+  },
+  "previewQuotesMany": {
+    "message": "Bu sekmedeki $COUNT$ gönderi yalnızca alıntı nedeniyle eşleşti.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupHeading": {
+    "message": "Yerel JSON yedekleme"
+  },
+  "backupExport": {
+    "message": "JSON dışa aktar"
+  },
+  "backupCopy": {
+    "message": "JSON kopyala"
+  },
+  "backupImport": {
+    "message": "JSON içe aktar"
+  },
+  "backupChooseFile": {
+    "message": "Dosya seç"
+  },
+  "backupApply": {
+    "message": "Uygula"
+  },
+  "backupPastePlaceholder": {
+    "message": "Veya tamis-settings JSON metnini yapıştırın"
+  },
+  "backupCopied": {
+    "message": "Ayar JSON metni panoya kopyalandı."
+  },
+  "backupExported": {
+    "message": "Ayarlar tamis-settings.json olarak dışa aktarıldı."
+  },
+  "backupImported": {
+    "message": "Ayarlar içe aktarıldı."
+  },
+  "backupInvalid": {
+    "message": "Geçerli bir Tamis ayar yedeği değil."
+  },
+  "rulesActiveCount": {
+    "message": "$COUNT$ etkin",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

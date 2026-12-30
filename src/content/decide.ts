@@ -2,6 +2,7 @@
 import {
   type AboutSignals,
   type CardPaint,
+  hasRepostSocialContext,
   NO_PAINT,
   notificationActors,
   screenNameFromElement,
@@ -19,6 +20,7 @@ import {
   type MatchDecision,
   tweetDecision,
 } from "../shared/match.ts";
+import { effectiveExemptFollowing, effectiveFilterReposts } from "../shared/settings.ts";
 import type { CountryIndex, Settings, TweetRecord, UserRecord } from "../shared/types.ts";
 
 export const INACCURATE_NOTE = " (may be inaccurate)";
@@ -55,6 +57,12 @@ export type Verdict = {
   /** Account the card is judged by, as shown on X (for "Always show @handle"). */
   handle: string | null;
   focal: boolean;
+  /** True when the card is a repost (retweeted record or repost socialContext). */
+  isRepost?: boolean;
+  /** True when passive GraphQL indicated the viewer follows the judged author. */
+  authorFollowing?: boolean;
+  /** True when Hide mode matched solely because of a quoted post. */
+  quoteOnly?: boolean;
 };
 
 const SHOW: Verdict = { reason: null, handle: null, focal: false };
@@ -86,7 +94,13 @@ export function cardKey(el: Element, kind: CardKind): string | null {
   }
 }
 
-function isExempt(handle: string | null, ctx: PageContext, settings: Settings): boolean {
+function isExempt(
+  handle: string | null,
+  author: UserRecord | undefined,
+  ctx: PageContext,
+  settings: Settings,
+): boolean {
+  if (effectiveExemptFollowing(settings) && author?.following === true) return true;
   if (!handle) return false;
   const folded = handle.toLowerCase();
   return folded === ctx.viewer || settings.allowedHandles.includes(folded);
@@ -171,25 +185,32 @@ export function tweetVerdict(
   index: CountryIndex,
 ): Verdict {
   const id = tweetIdFromArticle(card);
-  let record = id ? sources.tweet(id) : undefined;
+  const rawRecord = id ? sources.tweet(id) : undefined;
+  const isRepost = Boolean(rawRecord?.retweetedId || rawRecord?.retweeted || hasRepostSocialContext(card));
   // A repost is judged by the post it shows. X links the original, so the record is usually the
   // original already; an id that resolves to the repost wrapper is swapped for the original.
-  if (record?.retweetedId) record = sources.tweet(record.retweetedId) ?? record.retweeted ?? record;
+  const record = rawRecord?.retweetedId
+    ? sources.tweet(rawRecord.retweetedId) ?? rawRecord.retweeted ?? rawRecord
+    : rawRecord;
   const domHandle = screenNameFromElement(card);
   const userId = record?.authorId ?? userIdFromElement(card);
   const cached = authorFor(sources, userId, domHandle);
   const author = withAbout(cached, cached?.screenName ?? domHandle, ctx.about);
   const handle = author?.screenName || domHandle;
   const focal = !!id && id === ctx.focalId;
-  if (isExempt(handle, ctx, settings)) return { reason: null, handle, focal };
+  const authorFollowing = author?.following === true;
+  if (isExempt(handle, author, ctx, settings)) return { reason: null, handle, focal, isRepost, authorFollowing };
+  if (isRepost && effectiveFilterMode(settings) === "hide" && !effectiveFilterReposts(settings)) {
+    return { reason: null, handle, focal, isRepost, authorFollowing };
+  }
 
   const place = record?.place ?? visiblePlaceFromCard(card);
   const lang = record?.lang ?? languageCodeFromName(visibleTranslatedFrom(card) ?? "") ?? null;
   const quotedSource = record ? (record.quotedId ? sources.tweet(record.quotedId) : undefined) ?? record.quoted : null;
   const quotedAuthor = quotedSource?.authorId ? sources.userById(quotedSource.authorId) : undefined;
-  // Quotes count one level deep, as X draws them; an always-shown quoted account is not held against the card.
+  // Quotes count one level deep, as X draws them; an always-shown or exempt-following quoted account is not held against the card.
   const quoted =
-    quotedSource && !isExempt(quotedAuthor?.screenName ?? null, ctx, settings)
+    quotedSource && !isExempt(quotedAuthor?.screenName ?? null, quotedAuthor, ctx, settings)
       ? { ...quotedSource, quoted: null, retweeted: null }
       : null;
 
@@ -210,7 +231,8 @@ export function tweetVerdict(
     return cardDecision(full, new UsersView(sources, author?.userId ? author : undefined, strip), settings, index);
   };
   const reason = reasonWithDoubt(decide, doubted(author) || (!!quoted && doubted(quotedAuthor)), settings);
-  return { reason, handle, focal };
+  const quoteOnly = Boolean(reason && reason.startsWith("Quotes a match:"));
+  return { reason, handle, focal, isRepost, authorFollowing, quoteOnly };
 }
 
 function accountReason(author: UserRecord | undefined, settings: Settings, index: CountryIndex): MatchDecision {
@@ -237,7 +259,7 @@ export function notificationVerdict(
     const cached = authorFor(sources, actor.userId, actor.handle);
     const author = withAbout(cached, cached?.screenName ?? actor.handle, ctx.about);
     const handle = author?.screenName || actor.handle;
-    if (isExempt(handle, ctx, settings)) return { reason: null, handle, focal: false };
+    if (isExempt(handle, author, ctx, settings)) return { reason: null, handle, focal: false };
     const reason = reasonWithDoubt(
       (strip) => accountReason(strip ? withoutDoubtedBasedIn(author) : author, settings, index),
       doubted(author),
@@ -265,7 +287,7 @@ export function userCellVerdict(
   const cached = sources.userByHandle(domHandle);
   const author = withAbout(cached, domHandle, ctx.about);
   const handle = author?.screenName || domHandle;
-  if (isExempt(handle, ctx, settings)) return { reason: null, handle, focal: false };
+  if (isExempt(handle, author, ctx, settings)) return { reason: null, handle, focal: false };
   const decision = accountReason(author, settings, index);
   if (!decision.hit && !decision.decided) return { reason: null, handle, focal: false };
   const reason = reasonWithDoubt(
@@ -288,7 +310,7 @@ export function profileVerdict(
   const cached = sources.userByHandle(pageName);
   const author = withAbout(cached ?? { ...emptyUser(), screenName: pageName }, pageName, ctx.about);
   const handle = author?.screenName || pageName;
-  if (isExempt(handle, ctx, settings)) return { reason: null, handle, focal: false };
+  if (isExempt(handle, author, ctx, settings)) return { reason: null, handle, focal: false };
   const reason = reasonWithDoubt(
     (strip) => accountReason(strip ? withoutDoubtedBasedIn(author) : author, settings, index),
     doubted(author),
@@ -306,12 +328,16 @@ function emptyUser(): UserRecord {
  * outline and a label instead of disappearing. In Only show, set-aside posts collapse to a slim
  * row rather than vanish, so a sparse match rate cannot leave an endlessly loading timeline.
  */
-export function paintFor(verdict: Verdict, kind: CardKind, settings: Settings): CardPaint {
+export function paintFor(verdict: Verdict, kind: CardKind, settings: Settings, peeked = false): CardPaint {
   if (!verdict.reason) return NO_PAINT;
   const label = kind !== "user";
   if (settings.markOnly || verdict.focal) {
     return { kind: "mark", reason: verdict.reason, handle: label ? verdict.handle : null, label };
   }
-  if (kind !== "user" && effectiveFilterMode(settings) === "only") return { kind: "slim", reason: verdict.reason };
+  if (kind !== "user" && effectiveFilterMode(settings) === "only") {
+    return peeked
+      ? { kind: "peek", reason: verdict.reason, handle: verdict.handle }
+      : { kind: "slim", reason: verdict.reason };
+  }
   return { kind: "hide", reason: verdict.reason };
 }

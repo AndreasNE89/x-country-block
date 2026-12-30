@@ -58,4 +58,12 @@ describe("popup layout", () => {
     // Summary (about 26px) + the Add form (24px) + gaps and padding.
     expect(Number.parseFloat(rule(".accounts[open]")["min-height"])).toBeGreaterThanOrEqual(66);
   });
+
+  it("should let the rules accordion shrink before .top and stay within 520px", () => {
+    const rulesMin = Number.parseFloat(rule(".rules")["min-height"]);
+    const top = flexShrink(".top") * POPUP_HEIGHT;
+    const rules = flexShrink(".rules") * rulesMin;
+    expect((POPUP_HEIGHT * top) / (top + rules)).toBeLessThan(1);
+    expect(rule(".rules")["overflow-y"]).toBe("auto");
+  });
 });

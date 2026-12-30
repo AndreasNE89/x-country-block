@@ -3,6 +3,17 @@
 All notable changes to Tamis (formerly X Country Block). Versions match
 `package.json` and both manifests; `npm run check-version` enforces this.
 
+## 0.6.0 - 2026-12-30
+
+Unified Tamis Pro ($5.99 one-time, 7-day free trial, up to 3 devices — same price, zero new permissions; Hide and Highlight stay free forever).
+
+- **Auto-exempt accounts you follow (Pro).** One switch keeps posts and quotes from accounts you follow visible, using X's passive in-memory GraphQL relationship flag (never saved to disk or written to the 30-day profile cache) and skipping `AboutAccountQuery` lookups for followed accounts.
+- **Per-surface & quote/repost filter rules (Pro).** Choose which X feeds Tamis filters (`Home`, `Replies`, `Search`, `Notifications`, `Profiles`) and toggle Hide-mode quote-tweet and repost cascading independently.
+- **Click-to-Peek on Focus slim rows.** Collapsed Focus-mode rows are now clickable to temporarily inspect a set-aside post, tap "Always show @handle", or fold it back into a slim row.
+- **Saved filter presets & local JSON backup (Pro).** Save separate Hide and Focus profiles for one-tap switching without overwriting picks, plus export/import settings locally as JSON (never exporting license codes, install IDs, or profile cache).
+- **Place + Language (AND) matching (Pro).** Require both a ticked place and a ticked language on the same post when both are selected, with live preview-while-locked counts on the active X tab.
+- **Unified 7-day Pro trial & translations.** Starting the 7-day trial from Hide-side Pro features preserves Hide mode instead of switching to Only show; all 7 UI locales updated with full parity.
+
 ## 0.5.1 - 2026-12-28
 
 Reliability fixes for country filtering on X.

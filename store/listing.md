@@ -102,7 +102,7 @@ Dashboard: item `gbealimmmdpllngehcjmgaifdmodijhm`.
 
 ### Package
 
-`release/x-country-block-0.5.1-chrome.zip`, built by `npm run build:prod`.
+`release/x-country-block-0.6.0-chrome.zip`, built by `npm run build:prod`.
 `manifest.json` is at the zip root.
 
 ### Store listing tab
@@ -187,9 +187,9 @@ slug stays).
 
 ### Files
 
-- Add-on: `release/x-country-block-0.5.1-firefox.zip`, built by
+- Add-on: `release/x-country-block-0.6.0-firefox.zip`, built by
   `npm run build:firefox:prod`.
-- Source code: `release/x-country-block-0.5.1-source.zip`, built by
+- Source code: `release/x-country-block-0.6.0-source.zip`, built by
   `npm run source:zip`. Rebuild steps are in `BUILD.md`.
 
 ### Listing fields
@@ -235,18 +235,19 @@ Feedback: after a week and 5 days on which the filter acted, the popup shows a o
 **Release notes** (the version's "What's new" field)
 
 ```
-Country filtering reliability fixes:
+Tamis Pro expansion ($5.99 one-time, 7-day free trial — Hide and Highlight stay free):
 
-• Fixed a startup handshake race between the page hook and content script that could drop GraphQL data on Brave, Chrome and Firefox.
-• Added rate-limited, locally cached About-this-account lookups so accounts whose country only appears in X's "Account based in" panel (including accounts with the VPN/accuracy warning) are filtered directly on your timeline.
-• Hardened AboutAccountQuery parsing and visited About-sheet caching.
+• Auto-exempt followed accounts (Pro): keep posts from accounts you follow visible using passive in-memory GraphQL signals (never saved to disk), also reducing About-this-account lookups.
+• Per-surface & quote/repost rules (Pro): choose which X feeds to filter (Home, Replies, Search, Notifications, Profiles) and toggle Hide-mode quote and repost filtering.
+• Click-to-Peek on Focus mode rows: click any collapsed Focus row to peek at the post, tap "Always show @handle", or collapse it again.
+• Saved filter presets, Place + Language (AND) matching, and local JSON backup (Pro): keep separate Hide and Focus profiles and transfer settings across devices with zero accounts.
 ```
 
 ---
 
 ## Microsoft Edge Add-ons
 
-New listing. Upload the Chrome package: `release/x-country-block-0.5.1-chrome.zip`.
+New listing. Upload the Chrome package: `release/x-country-block-0.6.0-chrome.zip`.
 
 | Field | Value |
 |-------|-------|

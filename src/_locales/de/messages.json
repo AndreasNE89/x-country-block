@@ -497,6 +497,233 @@
     "message": "Feedback senden"
   },
   "focusFreeNote": {
-    "message": "Der Ausblenden-Modus, das Hervorheben und Ausnahmen bleiben kostenlos. Nur der Fokusmodus (Nur anzeigen) erfordert nach dem 7-Tage-Test eine Freischaltung."
+    "message": "Der Ausblenden-Modus, das Hervorheben und Ausnahmen bleiben kostenlos. Tamis Pro (Fokusmodus, Vorlagen und Filterregeln) erfordert nach dem 7-Tage-Test eine einmalige Freischaltung."
+  },
+  "collapsePeek": {
+    "message": "Einklappen"
+  },
+  "proTitle": {
+    "message": "Tamis Pro"
+  },
+  "proSuiteSummary": {
+    "message": "Enthält Fokusmodus, gespeicherte Vorlagen, gefolgte Konten automatisch behalten, Feed- & Zitat-/Repost-Regeln, Ort + Sprache (UND) und lokales JSON-Backup."
+  },
+  "proRulesBody": {
+    "message": "Behalte Konten, denen du folgst, automatisch bei, wähle aktive X-Feeds und steuere Zitate, Reposts sowie lokales JSON-Backup."
+  },
+  "proPresetsBody": {
+    "message": "Speichere getrennte Ausblenden- und Fokus-Profile für den Wechsel per Klick sowie lokalen JSON-Export und -Import."
+  },
+  "proAndBody": {
+    "message": "Verlange sowohl einen gewählten Ort als auch eine gewählte Sprache im selben Post statt nur eines davon."
+  },
+  "proTrialStarted": {
+    "message": "7-tägiger Test von Tamis Pro gestartet."
+  },
+  "presetsAria": {
+    "message": "Filtervorlagen"
+  },
+  "savePreset": {
+    "message": "+ Vorlage speichern"
+  },
+  "presetNamePlaceholder": {
+    "message": "Vorlagenname (z. B. Lokalnews)"
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "presetSaved": {
+    "message": "Vorlage „$NAME$“ gespeichert.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetApplied": {
+    "message": "Zu Vorlage „$NAME$“ gewechselt.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetRemoved": {
+    "message": "Vorlage „$NAME$“ entfernt.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "errPresetName": {
+    "message": "Gib einen Namen für diese Vorlage ein."
+  },
+  "errPresetLimit": {
+    "message": "Du kannst bis zu $COUNT$ Vorlagen speichern.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "removePresetLabel": {
+    "message": "Vorlage $NAME$ löschen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "matchLogicLabel": {
+    "message": "Treffer"
+  },
+  "matchLogicOr": {
+    "message": "Beliebig (ODER)"
+  },
+  "matchLogicAnd": {
+    "message": "Ort + Sprache (UND)"
+  },
+  "previewAndShort": {
+    "message": "$FROM$ → $TO$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      },
+      "to": {
+        "content": "$2"
+      }
+    }
+  },
+  "previewAndDelta": {
+    "message": "Auf diesem Tab: $FROM$ Posts mit ODER → $TO$ mit Ort + Sprache (UND).",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      },
+      "to": {
+        "content": "$2"
+      }
+    }
+  },
+  "filterRules": {
+    "message": "Filterregeln"
+  },
+  "exemptFollowing": {
+    "message": "Konten, denen ich folge, immer zeigen"
+  },
+  "previewFollowingOne": {
+    "message": "1 Konto, dem du folgst, wird auf diesem Tab gefiltert."
+  },
+  "previewFollowingMany": {
+    "message": "$COUNT$ Konten, denen du folgst, werden auf diesem Tab gefiltert.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewFollowingShort": {
+    "message": "$COUNT$ gefolgt",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewHiddenShort": {
+    "message": "$COUNT$ auf diesem Tab",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "accountsFollowHintOne": {
+    "message": "1 gefolgtes Konto wurde hier gefiltert — Alle automatisch zeigen (PRO)"
+  },
+  "accountsFollowHintMany": {
+    "message": "$COUNT$ gefolgte Konten wurden hier gefiltert — Alle automatisch zeigen (PRO)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "surfacesLabel": {
+    "message": "Auf diesen X-Feeds filtern"
+  },
+  "surfaceHome": {
+    "message": "Startseite"
+  },
+  "surfaceReplies": {
+    "message": "Antworten"
+  },
+  "surfaceSearch": {
+    "message": "Suche"
+  },
+  "surfaceNotifications": {
+    "message": "Mitteilungen"
+  },
+  "surfaceProfiles": {
+    "message": "Profile"
+  },
+  "filterQuotesLabel": {
+    "message": "Zitierte Posts einbeziehen (Ausblenden)"
+  },
+  "filterRepostsLabel": {
+    "message": "Reposts einbeziehen (Ausblenden)"
+  },
+  "previewQuotesOne": {
+    "message": "1 Post auf diesem Tab traf nur über ein Zitat zu."
+  },
+  "previewQuotesMany": {
+    "message": "$COUNT$ Posts auf diesem Tab trafen nur über Zitate zu.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupHeading": {
+    "message": "Lokales JSON-Backup"
+  },
+  "backupExport": {
+    "message": "JSON exportieren"
+  },
+  "backupCopy": {
+    "message": "JSON kopieren"
+  },
+  "backupImport": {
+    "message": "JSON importieren"
+  },
+  "backupChooseFile": {
+    "message": "Datei wählen"
+  },
+  "backupApply": {
+    "message": "Anwenden"
+  },
+  "backupPastePlaceholder": {
+    "message": "Oder tamis-settings JSON hier einfügen"
+  },
+  "backupCopied": {
+    "message": "Einstellungen als JSON kopiert."
+  },
+  "backupExported": {
+    "message": "Einstellungen als tamis-settings.json exportiert."
+  },
+  "backupImported": {
+    "message": "Einstellungen importiert."
+  },
+  "backupInvalid": {
+    "message": "Keine gültige Tamis-Sicherungsdatei."
+  },
+  "rulesActiveCount": {
+    "message": "$COUNT$ aktiv",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

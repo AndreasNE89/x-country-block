@@ -169,8 +169,8 @@ describe("TAM-M4: localized country exonyms and visibleTranslatedFrom precision"
   });
 });
 
-describe("TAM-M5: virtualizer notification rows, UserCell borders, and inert slim rows", () => {
-  it("targets inner wrapper div of plain cellInnerDiv, collapses UserCell borders, and sets/clears inert", () => {
+describe("TAM-M5: virtualizer notification rows, UserCell borders, and clickable peek slim rows", () => {
+  it("targets inner wrapper div of plain cellInnerDiv, collapses UserCell borders, and keeps slim rows clickable for Click-to-Peek", () => {
     document.body.innerHTML = `
       <div data-testid="cellInnerDiv" id="outer"><div id="inner"><a href="/alice/status/55">liked</a></div></div>
       <div data-testid="cellInnerDiv" id="userWrap"><div data-testid="UserCell" id="user"></div></div>
@@ -178,7 +178,10 @@ describe("TAM-M5: virtualizer notification rows, UserCell borders, and inert sli
     expect(findNotificationRows(document).map((r) => r.id)).toEqual(["inner"]);
     const inner = document.getElementById("inner")!;
     paintCard(inner, { kind: "slim", reason: "Hidden" }, "n:55");
-    expect(inner.hasAttribute("inert")).toBe(true);
+    // Slim rows stay clickable (no inert, no pointer-events:none) while hiding inner children via display:none.
+    expect(inner.hasAttribute("inert")).toBe(false);
+    expect(MARK_CSS).not.toContain("pointer-events:none");
+    expect(MARK_CSS).toContain("[data-xcb-slim]>*{display:none!important}");
     clearAllPaint(document);
     expect(inner.hasAttribute("inert")).toBe(false);
     expect(MARK_CSS).toContain(`[data-testid="cellInnerDiv"]:has([data-xcb-hide]:not([data-xcb-slim]))>div`);

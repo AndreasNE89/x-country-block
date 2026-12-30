@@ -24,6 +24,7 @@ import {
   regionsForCountry,
   regionsFromLocation,
 } from "./regions.ts";
+import { effectiveFilterQuotes, effectiveMatchLogic } from "./settings.ts";
 import type { CountryIndex, FilterMode, Settings, TweetRecord, UserRecord } from "./types.ts";
 
 const NOT_IN_PICKS = "Not in your Focus picks";
@@ -40,6 +41,8 @@ export type MatchDecision = {
   decided: boolean;
   /** X tagged the post itself as having no language (photo, link, emoji or mentions only). */
   noLanguage?: boolean;
+  /** In AND mode, narrows which dimension was missing for Focus mode's unknown note. */
+  missing?: "location" | "language" | "location and language";
 };
 
 export function actionReason(decision: MatchDecision, settings: Settings): string | null {
@@ -59,12 +62,13 @@ export function actionReason(decision: MatchDecision, settings: Settings): strin
 
 /**
  * Focus mode ("Only show") keeps proven matches and sets everything else aside:
- * - a match for any pick keeps the post;
+ * - a match for any pick keeps the post (or both place and language in AND mode);
  * - something is known but none of it matches: set aside;
  * - nothing is known: set aside too (the store listing promises this), with a
  *   reason that says what was missing;
  * - except a post X tags as having no language (photo, link, emoji) when only
- *   languages are ticked: the language pick has nothing to judge, so it stays.
+ *   languages are ticked (or when geo already matched in AND mode): the language
+ *   pick has nothing to judge, so it stays.
  */
 function focusReason(decision: MatchDecision, settings: Settings): string | null {
   if (decision.hit) return null;
@@ -73,7 +77,8 @@ function focusReason(decision: MatchDecision, settings: Settings): string | null
   const langPicked = settings.hiddenLanguageCodes.length > 0;
   if (decision.noLanguage && !geoPicked) return null;
   const unknown =
-    geoPicked && langPicked ? "location and language" : geoPicked ? "location" : "language";
+    decision.missing ??
+    (geoPicked && langPicked ? "location and language" : geoPicked ? "location" : "language");
   return `${NOT_IN_PICKS} (${unknown} unknown)`;
 }
 
@@ -1010,14 +1015,50 @@ export function tweetDecision(
   index: CountryIndex,
 ): MatchDecision {
   if (hideListsEmpty(settings)) return emptyDecision();
-  let out = emptyDecision();
+  const hasGeo = geoPicks(settings);
+  const hasLang = settings.hiddenLanguageCodes.length > 0;
+  const useAnd = effectiveMatchLogic(settings) === "and" && hasGeo && hasLang;
+
+  let geo = emptyDecision();
   if (tweet.place) {
-    out = mergeDecision(out, textDecision(tweet.place, "place", settings, index));
+    geo = mergeDecision(geo, textDecision(tweet.place, "place", settings, index));
   }
+  if (author) {
+    geo = mergeDecision(geo, authorGeoDecision(author, settings, index));
+  }
+
   const postLang = langDecision(tweet.lang, "post", settings);
-  out = mergeDecision(out, postLang);
   const includeAuthorLang = !postLang.decided || effectiveFilterMode(settings) === "hide";
-  return mergeDecision(out, authorDecision(author, settings, index, includeAuthorLang));
+  const lang = mergeDecision(
+    postLang,
+    includeAuthorLang && author ? langDecision(author.lang, "account", settings) : emptyDecision(),
+  );
+
+  if (!useAnd) {
+    // Preserve exact OR precedence: tweet.place -> postLang -> authorLang -> authorGeo.
+    let out = emptyDecision();
+    if (tweet.place) out = mergeDecision(out, textDecision(tweet.place, "place", settings, index));
+    out = mergeDecision(out, postLang);
+    return mergeDecision(out, authorDecision(author, settings, index, includeAuthorLang));
+  }
+
+  // Compound Place AND Language mode (when both geo and language picks are active).
+  if (geo.hit && lang.hit) {
+    return { hit: `${geo.hit} + ${lang.hit}`, decided: true };
+  }
+  // In Focus mode, a photo/emoji/link post from a picked place still stays when lang has nothing to judge.
+  if (effectiveFilterMode(settings) === "only" && geo.hit && lang.noLanguage) {
+    return { hit: geo.hit, decided: true, noLanguage: true };
+  }
+  // A proven miss on either side proves the compound rule did not match.
+  if ((geo.decided && !geo.hit) || (lang.decided && !lang.hit)) {
+    return { hit: null, decided: true };
+  }
+  const missing: MatchDecision["missing"] =
+    !geo.decided && !lang.decided ? "location and language" : !geo.decided ? "location" : "language";
+  const out: MatchDecision = { hit: null, decided: false, missing };
+  if (lang.noLanguage) out.noLanguage = true;
+  return out;
 }
 
 export function shouldHideTweet(
@@ -1030,10 +1071,10 @@ export function shouldHideTweet(
 }
 
 /**
- * A post card: the post itself, and in Hide mode the post it quotes. The content
- * script judges a repost by the original post (it passes that post here with
- * `retweeted: null`), so `tweet.retweeted` is not followed. In Focus mode a quote
- * from a picked place does not keep a parent post from elsewhere.
+ * A post card: the post itself, and in Hide mode (unless disabled via Pro rules) the post it quotes.
+ * The content script judges a repost by the original post (it passes that post here with
+ * `retweeted: null`), so `tweet.retweeted` is not followed. In Focus mode a quote from a picked
+ * place does not keep a parent post from elsewhere.
  */
 export function cardDecision(
   tweet: TweetRecord,
@@ -1049,7 +1090,7 @@ export function cardDecision(
     case "only":
       return self;
     case "hide": {
-      if (!tweet.quoted) return self;
+      if (!tweet.quoted || !effectiveFilterQuotes(settings)) return self;
       const quoted = cardDecision(tweet.quoted, users, settings, index);
       if (quoted.hit) return { hit: `Quotes a match: ${quoted.hit}`, decided: true };
       return mergeDecision(self, quoted);

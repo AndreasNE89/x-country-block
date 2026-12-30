@@ -652,7 +652,301 @@
     "description": "Footer link to feedback page."
   },
   "focusFreeNote": {
-    "message": "Hide matches mode, highlights, and Always-show accounts stay free. Only Focus mode (Only show) requires an unlock after the 7-day trial.",
-    "description": "Shown inside the Focus mode card when the 7-day trial has ended."
+    "message": "Hide matches mode, highlights, and Always-show accounts stay free. Tamis Pro (Focus mode, presets, and filter rules) requires a one-time unlock after the 7-day trial.",
+    "description": "Shown inside the Pro card when the 7-day trial has ended."
+  },
+  "collapsePeek": {
+    "message": "Collapse",
+    "description": "Button inside a peeked Focus mode post to fold it back into a slim row."
+  },
+  "proTitle": {
+    "message": "Tamis Pro",
+    "description": "Pro card heading when opened from presets, rules, or compound matching."
+  },
+  "proSuiteSummary": {
+    "message": "Includes Focus mode, saved presets, auto-keep followed accounts, feed & quote/repost rules, Place + Language (AND), and local JSON backup.",
+    "description": "One-line summary of everything included in Tamis Pro."
+  },
+  "proRulesBody": {
+    "message": "Auto-keep accounts you follow, choose which X feeds to filter, and control quote tweets, reposts, and local JSON backup.",
+    "description": "Pro card body when opened from Filter rules."
+  },
+  "proPresetsBody": {
+    "message": "Save separate Hide and Focus filter profiles and switch in one tap, plus export and import settings as local JSON.",
+    "description": "Pro card body when opened from Presets or Backup."
+  },
+  "proAndBody": {
+    "message": "Require both a ticked place and a ticked language on the same post, instead of matching either one.",
+    "description": "Pro card body when opened from Place + Lang (AND)."
+  },
+  "proTrialStarted": {
+    "message": "Tamis Pro 7-day trial started.",
+    "description": "Screen-reader message when starting the unified Pro trial."
+  },
+  "presetsAria": {
+    "message": "Filter presets",
+    "description": "Screen-reader label for the preset pill bar."
+  },
+  "savePreset": {
+    "message": "+ Save preset",
+    "description": "Button to save current picks and rules as a preset."
+  },
+  "presetNamePlaceholder": {
+    "message": "Preset name (e.g. Local news)",
+    "description": "Placeholder for the new preset name input."
+  },
+  "save": {
+    "message": "Save",
+    "description": "Save button."
+  },
+  "presetSaved": {
+    "message": "Saved preset “$NAME$”.",
+    "description": "Announcement after saving a preset.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Local news"
+      }
+    }
+  },
+  "presetApplied": {
+    "message": "Switched to preset “$NAME$”.",
+    "description": "Announcement after activating a preset.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Local news"
+      }
+    }
+  },
+  "presetRemoved": {
+    "message": "Removed preset “$NAME$”.",
+    "description": "Announcement after deleting a preset.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Local news"
+      }
+    }
+  },
+  "errPresetName": {
+    "message": "Type a name for this preset.",
+    "description": "Validation error when preset name is empty."
+  },
+  "errPresetLimit": {
+    "message": "You can save up to $COUNT$ presets.",
+    "description": "Error when preset limit is reached.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
+  },
+  "removePresetLabel": {
+    "message": "Delete preset $NAME$",
+    "description": "Accessible label for removing a preset chip.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Local news"
+      }
+    }
+  },
+  "matchLogicLabel": {
+    "message": "Match",
+    "description": "Label before Any (OR) / Place + Lang (AND)."
+  },
+  "matchLogicOr": {
+    "message": "Any (OR)",
+    "description": "Radio option matching any picked place or language."
+  },
+  "matchLogicAnd": {
+    "message": "Place + Lang (AND)",
+    "description": "Radio option requiring both a picked place and a picked language."
+  },
+  "previewAndShort": {
+    "message": "$FROM$ → $TO$",
+    "description": "Compact live preview comparing OR count to AND count on this tab.",
+    "placeholders": {
+      "from": {
+        "content": "$1",
+        "example": "14"
+      },
+      "to": {
+        "content": "$2",
+        "example": "4"
+      }
+    }
+  },
+  "previewAndDelta": {
+    "message": "On this tab: $FROM$ posts match Any (OR) → $TO$ match Place + Language (AND).",
+    "description": "Live preview line inside the Pro card for AND matching.",
+    "placeholders": {
+      "from": {
+        "content": "$1",
+        "example": "14"
+      },
+      "to": {
+        "content": "$2",
+        "example": "4"
+      }
+    }
+  },
+  "filterRules": {
+    "message": "Filter rules",
+    "description": "Summary heading for the Filter rules accordion."
+  },
+  "exemptFollowing": {
+    "message": "Always show accounts I follow",
+    "description": "Pro switch automatically keeping posts from followed accounts."
+  },
+  "previewFollowingOne": {
+    "message": "1 account you follow is filtered on this tab.",
+    "description": "Live preview in Pro card when 1 followed account is filtered."
+  },
+  "previewFollowingMany": {
+    "message": "$COUNT$ accounts you follow are filtered on this tab.",
+    "description": "Live preview in Pro card when multiple followed accounts are filtered.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "previewFollowingShort": {
+    "message": "$COUNT$ following",
+    "description": "Short summary badge on Filter rules showing followed accounts filtered on this tab.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "previewHiddenShort": {
+    "message": "$COUNT$ on this tab",
+    "description": "Inline preview badge next to a locked rule switch.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "accountsFollowHintOne": {
+    "message": "1 account you follow was filtered here — Auto-keep all (PRO)",
+    "description": "Hint button inside Always-show accounts when 1 followed account is filtered."
+  },
+  "accountsFollowHintMany": {
+    "message": "$COUNT$ accounts you follow were filtered here — Auto-keep all (PRO)",
+    "description": "Hint button inside Always-show accounts when multiple followed accounts are filtered.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "surfacesLabel": {
+    "message": "Filter on these X feeds",
+    "description": "Label above the per-surface toggle pills."
+  },
+  "surfaceHome": {
+    "message": "Home",
+    "description": "Home timeline surface pill."
+  },
+  "surfaceReplies": {
+    "message": "Replies",
+    "description": "Reply threads surface pill."
+  },
+  "surfaceSearch": {
+    "message": "Search",
+    "description": "Search & Explore surface pill."
+  },
+  "surfaceNotifications": {
+    "message": "Notifications",
+    "description": "Notifications surface pill."
+  },
+  "surfaceProfiles": {
+    "message": "Profiles",
+    "description": "Profiles surface pill."
+  },
+  "filterQuotesLabel": {
+    "message": "Include quote tweets (Hide mode)",
+    "description": "Switch controlling whether Hide mode hides posts quoting a match."
+  },
+  "filterRepostsLabel": {
+    "message": "Include reposts (Hide mode)",
+    "description": "Switch controlling whether Hide mode hides reposts."
+  },
+  "previewQuotesOne": {
+    "message": "1 post on this tab matched only via a quote.",
+    "description": "Live preview in Pro card when 1 post matched only via a quote."
+  },
+  "previewQuotesMany": {
+    "message": "$COUNT$ posts on this tab matched only via quotes.",
+    "description": "Live preview in Pro card when multiple posts matched only via quotes.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "backupHeading": {
+    "message": "Local JSON backup",
+    "description": "Heading for local settings JSON export and import."
+  },
+  "backupExport": {
+    "message": "Export JSON",
+    "description": "Button to download settings as JSON."
+  },
+  "backupCopy": {
+    "message": "Copy JSON",
+    "description": "Button to copy settings JSON to clipboard."
+  },
+  "backupImport": {
+    "message": "Import JSON",
+    "description": "Button to open the JSON import box."
+  },
+  "backupChooseFile": {
+    "message": "Choose file",
+    "description": "Button to pick a backup JSON file."
+  },
+  "backupApply": {
+    "message": "Apply",
+    "description": "Button to apply pasted settings JSON."
+  },
+  "backupPastePlaceholder": {
+    "message": "Or paste tamis-settings JSON here",
+    "description": "Textarea placeholder for pasting settings JSON."
+  },
+  "backupCopied": {
+    "message": "Settings JSON copied to clipboard.",
+    "description": "Status after copying backup JSON."
+  },
+  "backupExported": {
+    "message": "Settings exported as tamis-settings.json.",
+    "description": "Status after downloading backup JSON."
+  },
+  "backupImported": {
+    "message": "Settings imported.",
+    "description": "Status after importing backup JSON."
+  },
+  "backupInvalid": {
+    "message": "Not a valid Tamis settings backup file.",
+    "description": "Error when imported JSON is invalid."
+  },
+  "rulesActiveCount": {
+    "message": "$COUNT$ active",
+    "description": "Badge showing how many custom Pro rules are active.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
   }
 }

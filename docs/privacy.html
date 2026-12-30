@@ -174,7 +174,7 @@
       </div>
 
       <h1>Privacy policy</h1>
-      <p class="meta">Effective 28 December 2026. Tamis was previously called X Country Block.</p>
+      <p class="meta">Effective 30 December 2026. Tamis was previously called X Country Block.</p>
 
       <div class="summary">
         <ul>
@@ -194,30 +194,38 @@
         tab to X's own About-this-account GraphQL endpoint (<code>AboutAccountQuery</code>) for visible
         authors that do not yet have a cached "Account based in" signal, stopping automatically if X
         returns a rate limit. From these responses it uses each post's
-        language and place tag, and for each author the handle, profile location, account language and the
-        "Account based in" or "Connected via" line that X shows under About this account. It compares these
+        language and place tag, and for each author the handle, profile location, account language,
+        the "Account based in" or "Connected via" line that X shows under About this account, and
+        (strictly in memory for open tabs, never saved to disk) whether you follow that author so
+        Tamis Pro can keep followed accounts visible when enabled. It compares these
         with your picks to decide which posts to hide or highlight. It adds no flags or labels next to
-        anyone's name. In Highlight mode, and on a matched post you open directly, it shows a short note
-        inside the post saying why it matched, for example "Tamis · Post language: Portuguese" or the
-        "Account based in" place X shows. These notes appear only in your own browser.
+        anyone's name. In Highlight mode, on a peeked Focus-mode post, and on a matched post you open
+        directly, it shows a short note inside the post saying why it matched, for example "Tamis ·
+        Post language: Portuguese" or the "Account based in" place X shows. These notes appear only in
+        your own browser.
       </p>
 
       <h2>What Tamis stores, and where</h2>
       <p>
         Tamis stores data only in your browser's extension storage on this device
-        (<code>chrome.storage.local</code>). None of it is synced or sent anywhere.
+        (<code>chrome.storage.local</code>). None of it is synced or sent anywhere. If you use Tamis
+        Pro's local JSON backup, exported files contain only your picks, rules, always-show handles,
+        and saved presets (never payment codes, install IDs, or the profile cache) and stay wherever
+        you save them.
       </p>
       <ul>
         <li>
           <strong>Your settings:</strong> the countries, regions and languages you pick, the filter mode,
-          whether matches are highlighted instead of hidden, whether filtering is paused, and the accounts
-          you choose to always show.
+          whether matches are highlighted instead of hidden, whether filtering is paused, the accounts
+          you choose to always show, and any Tamis Pro filter rules (auto-exempt following preference,
+          active X feeds, quote/repost toggles, Place + Language AND mode) and saved filter presets.
         </li>
         <li>
           <strong>A cache of public profile data</strong> about accounts whose posts appeared on pages you
           opened: account ID, handle, profile location, "Account based in" or "Connected via", and account
           language. It lets matching keep working as you scroll without asking X again. It is used only for
-          matching and is never sent anywhere. Only accounts that carry a location signal are kept, at most
+          matching and is never sent anywhere. Whether you follow an account is never written to this cache.
+          Only accounts that carry a location signal are kept, at most
           5,000 of them, and each entry expires after 30 days. Nothing new is cached in private or incognito
           windows, or while no filter is active. Each time you open X in a normal window, Tamis trims the
           stored cache to these limits, even while filtering is paused or nothing is ticked. The first time
@@ -225,10 +233,10 @@
           Block 0.1.x). A location an account has cleared is removed.
         </li>
         <li>
-          <strong>Focus mode status:</strong> whether you have bought Focus mode, and when a free trial
-          started. After a purchase or restore it also keeps the purchase code (the Stripe Checkout
-          Session ID), a random install ID and the result of the last purchase check, so a check that
-          could not finish can be retried.
+          <strong>Tamis Pro status:</strong> whether you have bought Tamis Pro (Focus mode, presets and
+          filter rules), and when a free trial started. After a purchase or restore it also keeps the
+          purchase code (the Stripe Checkout Session ID), a random install ID and the result of the last
+          purchase check, so a check that could not finish can be retried.
         </li>
         <li>
           <strong>Rate-card counters:</strong> when Tamis was installed, on how many days it hid or

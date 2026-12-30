@@ -34,6 +34,9 @@ export function onlyShowAllowed(
   return now - trialStartedAt < ONLY_SHOW_TRIAL_MS;
 }
 
+/** Unified Tamis Pro entitlement check (paid one-time unlock or active 7-day trial). */
+export const proAllowed = onlyShowAllowed;
+
 /** Whole days left in a running trial, rounded up; 0 when no trial is running. */
 export function trialDaysLeft(trialStartedAt: number | null, now = Date.now()): number {
   if (trialStartedAt === null || !onlyShowAllowed(false, trialStartedAt, now)) return 0;

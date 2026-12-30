@@ -1,4 +1,5 @@
 import { t } from "./i18n.ts";
+import type { FilterSurface } from "./types.ts";
 
 const TWEET_ID_RE = /\/status\/(\d+)/;
 const USER_ID_RE = /\/i\/user\/(\d+)(?:[/?#]|$)/;
@@ -52,12 +53,17 @@ export const MARK_ATTR = "data-xcb-mark";
 export const HIDE_ATTR = "data-xcb-hide";
 /** Set with HIDE_ATTR when a card is collapsed to a slim "set aside" row instead of removed. */
 export const SLIM_ATTR = "data-xcb-slim";
+/** Set when a user clicked a Focus-mode slim row to temporarily inspect the card. */
+export const PEEK_ATTR = "data-xcb-peek";
 /** What the paint was decided for (tweet id or account), so a reused node is re-checked. */
 export const KEY_ATTR = "data-xcb-id";
 /** On the "Always show @handle" button: the handle to add to allowedHandles. */
 export const ALLOW_ATTR = "data-xcb-allow";
+/** On the "Collapse" button inside a peeked Focus card. */
+export const COLLAPSE_ATTR = "data-xcb-collapse";
 /** One outline colour that passes 3:1 on X's light, Dim and Lights out themes. */
 export const HIGHLIGHT_COLOR = "#B86E00";
+const PEEK_COLOR = "#1C676D";
 const DARK_ATTR = "data-xcb-dark";
 const MARK_STYLE_ID = "xcb-mark-style";
 const SIGNAL_MAX = 80;
@@ -165,6 +171,29 @@ export function screenNameFromStatusHref(href: string): string | null {
 export function focalTweetId(pathname: string): string | null {
   const match = pathname.match(/^\/(?:[A-Za-z0-9_]+|i\/web)\/status\/(\d+)/);
   return match?.[1] ?? null;
+}
+
+/** Classify an X route into one of Tamis's filterable surfaces, or null for other routes (Lists, etc.). */
+export function surfaceForPath(pathname: string): FilterSurface | null {
+  const clean = pathname.replace(/\/+$/, "") || "/";
+  if (clean === "/" || clean === "/home" || clean.startsWith("/home/")) return "home";
+  if (focalTweetId(clean) !== null) return "replies";
+  if (clean === "/search" || clean.startsWith("/search/") || clean === "/explore" || clean.startsWith("/explore/")) {
+    return "search";
+  }
+  if (clean === "/notifications" || clean.startsWith("/notifications/")) return "notifications";
+  if (screenNameFromPath(clean) !== null) return "profiles";
+  return null;
+}
+
+/** True when the card displays X's repost socialContext banner (not Pinned). */
+export function hasRepostSocialContext(card: Element): boolean {
+  const ctx = card.querySelector('[data-testid="socialContext"]');
+  if (!ctx) return false;
+  for (const link of ctx.querySelectorAll("a[href]")) {
+    if (profileHandleFromHref(link.getAttribute("href") ?? "")) return true;
+  }
+  return /\b(?:repost|retweet)\w*\b/i.test(ctx.textContent ?? "");
 }
 
 /** The signed-in account, from the side navigation. Null when X does not show it (logged out). */
@@ -386,19 +415,25 @@ export const MARK_CSS = [
   // stack into a grey band on a page where every card is hidden.
   `[data-testid="cellInnerDiv"]:has([${HIDE_ATTR}]:not([${SLIM_ATTR}]))>div{border-bottom-width:0!important}`,
   `[${MARK_ATTR}]{outline:2px solid ${HIGHLIGHT_COLOR}!important;outline-offset:-2px!important}`,
+  `[${PEEK_ATTR}]{outline:2px dashed ${PEEK_COLOR}!important;outline-offset:-2px!important}`,
   // Only-show: a slim row per set-aside post keeps X's loader below the fold, so X does not
-  // fetch page after page into an empty-looking timeline, and says why the post is missing.
-  `[${SLIM_ATTR}]{display:block!important;min-height:0!important;height:auto!important;padding:0!important;pointer-events:none!important;cursor:default!important}`,
+  // fetch page after page into an empty-looking timeline, and lets the user click to peek.
+  `[${SLIM_ATTR}]{display:block!important;min-height:0!important;height:auto!important;padding:0!important;cursor:pointer!important}`,
   `[${SLIM_ATTR}]>*{display:none!important}`,
-  `[${SLIM_ATTR}]::before{content:attr(title);display:block;padding:4px 16px;font:400 12px/16px ${FONT};color:#536471;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
+  `[${SLIM_ATTR}]::before{content:attr(title);display:block;padding:5px 16px;font:400 12px/16px ${FONT};color:#536471;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
+  `[${SLIM_ATTR}]:hover::before{background:rgba(28,103,109,0.08)}`,
   `html[${DARK_ATTR}] [${SLIM_ATTR}]::before{color:#8B98A5}`,
+  `html[${DARK_ATTR}] [${SLIM_ATTR}]:hover::before{background:rgba(92,195,200,0.12)}`,
   // X's post <article> is a flex row around one content column. Wrapping it and giving the
   // label a full-width box puts the label on its own line under the post; in a column or block
   // parent the same width simply fills the row.
   `[${MARK_ATTR}]:has(>.${MARK_LABEL_CLASS}){flex-wrap:wrap!important}`,
+  `[${PEEK_ATTR}]:has(>.${MARK_LABEL_CLASS}){flex-wrap:wrap!important}`,
   `.${MARK_LABEL_CLASS}{flex:none;box-sizing:border-box;width:calc(100% - 24px);display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 12px 10px;padding:4px 8px;border-radius:6px;background:#FFB638;color:#14201F;font:500 12px/16px ${FONT}}`,
-  `.${MARK_LABEL_CLASS} button{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;color:#14201F}`,
-  `.${MARK_LABEL_CLASS} button:focus-visible{outline:2px solid #14201F;outline-offset:2px}`,
+  `[${PEEK_ATTR}]>.${MARK_LABEL_CLASS}{background:#E6F2F2;color:#14201F}`,
+  `html[${DARK_ATTR}] [${PEEK_ATTR}]>.${MARK_LABEL_CLASS}{background:#1B3033;color:#E8EFEF}`,
+  `.${MARK_LABEL_CLASS} button{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;color:inherit}`,
+  `.${MARK_LABEL_CLASS} button:focus-visible{outline:2px solid currentColor;outline-offset:2px}`,
 ].join("");
 
 /**
@@ -447,6 +482,7 @@ export type CardPaint =
   | { kind: "none" }
   | { kind: "hide"; reason: string }
   | { kind: "slim"; reason: string }
+  | { kind: "peek"; reason: string; handle: string | null }
   | { kind: "mark"; reason: string; handle: string | null; label: boolean };
 
 export const NO_PAINT: CardPaint = { kind: "none" };
@@ -458,18 +494,30 @@ function ownLabel(el: HTMLElement): HTMLElement | null {
   return null;
 }
 
-function labelMatches(label: HTMLElement | null, text: string, handle: string | null): boolean {
+function labelMatches(
+  label: HTMLElement | null,
+  text: string,
+  handle: string | null,
+  collapsible = false,
+): boolean {
   if (!label) return false;
   const button = label.querySelector(`[${ALLOW_ATTR}]`);
+  const collapse = label.querySelector(`[${COLLAPSE_ATTR}]`);
   return (
     label.firstElementChild?.textContent === text &&
-    (button?.getAttribute(ALLOW_ATTR) ?? null) === handle
+    (button?.getAttribute(ALLOW_ATTR) ?? null) === handle &&
+    Boolean(collapse) === collapsible
   );
 }
 
-function renderLabel(el: HTMLElement, text: string, handle: string | null): void {
+function renderLabel(
+  el: HTMLElement,
+  text: string,
+  handle: string | null,
+  collapsible = false,
+): void {
   const current = ownLabel(el);
-  if (labelMatches(current, text, handle)) return;
+  if (labelMatches(current, text, handle, collapsible)) return;
   current?.remove();
   const doc = el.ownerDocument;
   const label = doc.createElement("div");
@@ -485,22 +533,35 @@ function renderLabel(el: HTMLElement, text: string, handle: string | null): void
     button.textContent = t("alwaysShowHandle", handle);
     label.append(button);
   }
+  if (collapsible) {
+    const button = doc.createElement("button");
+    button.type = "button";
+    button.setAttribute(COLLAPSE_ATTR, "");
+    button.textContent = t("collapsePeek");
+    label.append(button);
+  }
   el.append(label);
 }
 
 function paintedReason(el: HTMLElement): string | null {
-  return el.getAttribute(MARK_ATTR) ?? el.getAttribute(HIDE_ATTR);
+  return el.getAttribute(MARK_ATTR) ?? el.getAttribute(PEEK_ATTR) ?? el.getAttribute(HIDE_ATTR);
 }
 
 /** Whether the element already shows `paint` for `key`, so a pass can skip it. */
 export function isPainted(el: HTMLElement, paint: CardPaint, key: string | null): boolean {
   switch (paint.kind) {
     case "none":
-      return !el.hasAttribute(HIDE_ATTR) && !el.hasAttribute(MARK_ATTR) && !ownLabel(el);
+      return (
+        !el.hasAttribute(HIDE_ATTR) &&
+        !el.hasAttribute(MARK_ATTR) &&
+        !el.hasAttribute(PEEK_ATTR) &&
+        !ownLabel(el)
+      );
     case "hide":
       return (
         el.getAttribute(HIDE_ATTR) === paint.reason &&
         !el.hasAttribute(SLIM_ATTR) &&
+        !el.hasAttribute(PEEK_ATTR) &&
         el.style.getPropertyValue("display") === "none" &&
         el.getAttribute(KEY_ATTR) === key
       );
@@ -508,13 +569,23 @@ export function isPainted(el: HTMLElement, paint: CardPaint, key: string | null)
       return (
         el.getAttribute(HIDE_ATTR) === paint.reason &&
         el.hasAttribute(SLIM_ATTR) &&
+        !el.hasAttribute(PEEK_ATTR) &&
         el.getAttribute(KEY_ATTR) === key
       );
+    case "peek": {
+      if (el.getAttribute(PEEK_ATTR) !== paint.reason || el.hasAttribute(HIDE_ATTR) || el.hasAttribute(MARK_ATTR)) {
+        return false;
+      }
+      if (el.getAttribute(KEY_ATTR) !== key) return false;
+      return labelMatches(ownLabel(el), brandReason(paint.reason), paint.handle, true);
+    }
     case "mark": {
-      if (el.getAttribute(MARK_ATTR) !== paint.reason || el.hasAttribute(HIDE_ATTR)) return false;
+      if (el.getAttribute(MARK_ATTR) !== paint.reason || el.hasAttribute(HIDE_ATTR) || el.hasAttribute(PEEK_ATTR)) {
+        return false;
+      }
       if (el.getAttribute(KEY_ATTR) !== key) return false;
       const label = ownLabel(el);
-      return paint.label ? labelMatches(label, brandReason(paint.reason), paint.handle) : !label;
+      return paint.label ? labelMatches(label, brandReason(paint.reason), paint.handle, false) : !label;
     }
     default: {
       const _never: never = paint;
@@ -529,6 +600,7 @@ function clearPaint(el: HTMLElement): void {
   el.removeAttribute(MARK_ATTR);
   el.removeAttribute(HIDE_ATTR);
   el.removeAttribute(SLIM_ATTR);
+  el.removeAttribute(PEEK_ATTR);
   el.removeAttribute(KEY_ATTR);
   el.removeAttribute("inert");
   ownLabel(el)?.remove();
@@ -545,9 +617,9 @@ function clearPaint(el: HTMLElement): void {
 }
 
 /**
- * Show `paint` on a card: "hide" removes it, "slim" collapses it to a one-line "set aside" row,
- * "mark" outlines it (with an optional in-card label), "none" restores it. Returns false when the
- * card already showed it.
+ * Show `paint` on a card: "hide" removes it, "slim" collapses it to a clickable one-line
+ * "set aside" row, "peek" reveals a clicked slim row with Always-show and Collapse buttons,
+ * "mark" outlines it (with an optional in-card label), "none" restores it.
  */
 export function paintCard(el: HTMLElement, paint: CardPaint, key: string | null): boolean {
   if (isPainted(el, paint, key)) return false;
@@ -565,11 +637,14 @@ export function paintCard(el: HTMLElement, paint: CardPaint, key: string | null)
     case "slim":
       el.setAttribute(SLIM_ATTR, "");
       el.setAttribute(HIDE_ATTR, paint.reason);
-      el.setAttribute("inert", "");
+      return true;
+    case "peek":
+      el.setAttribute(PEEK_ATTR, paint.reason);
+      renderLabel(el, title, paint.handle, true);
       return true;
     case "mark":
       el.setAttribute(MARK_ATTR, paint.reason);
-      if (paint.label) renderLabel(el, title, paint.handle);
+      if (paint.label) renderLabel(el, title, paint.handle, false);
       return true;
     default: {
       const _never: never = paint;
@@ -581,7 +656,7 @@ export function paintCard(el: HTMLElement, paint: CardPaint, key: string | null)
 /** Restore every card this extension painted under `root` (pause, or extension unloaded). */
 export function clearAllPaint(root: ParentNode): number {
   let cleared = 0;
-  for (const el of root.querySelectorAll(`[${HIDE_ATTR}], [${MARK_ATTR}], [${KEY_ATTR}]`)) {
+  for (const el of root.querySelectorAll(`[${HIDE_ATTR}], [${MARK_ATTR}], [${PEEK_ATTR}], [${KEY_ATTR}]`)) {
     if (el instanceof HTMLElement) {
       clearPaint(el);
       cleared += 1;

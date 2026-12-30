@@ -497,6 +497,233 @@
     "message": "Envoyer un avis"
   },
   "focusFreeNote": {
-    "message": "Le mode Masquer, la mise en surbrillance et les comptes toujours affichés restent gratuits. Seul le mode Focus (Afficher uniquement) doit être débloqué après l'essai de 7 jours."
+    "message": "Le mode Masquer, la mise en surbrillance et les comptes toujours affichés restent gratuits. Tamis Pro (mode Focus, préréglages et règles) demande un paiement unique après l'essai de 7 jours."
+  },
+  "collapsePeek": {
+    "message": "Replier"
+  },
+  "proTitle": {
+    "message": "Tamis Pro"
+  },
+  "proSuiteSummary": {
+    "message": "Inclut mode Focus, préréglages, conservation des comptes suivis, règles par fil et citations/reposts, Lieu + Langue (ET) et sauvegarde JSON locale."
+  },
+  "proRulesBody": {
+    "message": "Gardez automatiquement les comptes que vous suivez, choisissez quels fils X filtrer et gérez citations, reposts et sauvegarde JSON locale."
+  },
+  "proPresetsBody": {
+    "message": "Enregistrez des profils Masquer et Focus séparés et basculez en un clic, avec export et import local au format JSON."
+  },
+  "proAndBody": {
+    "message": "Exige à la fois un lieu coché et une langue cochée sur un même post, au lieu de l'un ou l'autre."
+  },
+  "proTrialStarted": {
+    "message": "Essai gratuit de 7 jours de Tamis Pro démarré."
+  },
+  "presetsAria": {
+    "message": "Préréglages de filtre"
+  },
+  "savePreset": {
+    "message": "+ Enregistrer"
+  },
+  "presetNamePlaceholder": {
+    "message": "Nom du préréglage (ex. Actu locale)"
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "presetSaved": {
+    "message": "Préréglage « $NAME$ » enregistré.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetApplied": {
+    "message": "Passé au préréglage « $NAME$ ».",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetRemoved": {
+    "message": "Préréglage « $NAME$ » supprimé.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "errPresetName": {
+    "message": "Saisissez un nom pour ce préréglage."
+  },
+  "errPresetLimit": {
+    "message": "Vous pouvez enregistrer jusqu'à $COUNT$ préréglages.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "removePresetLabel": {
+    "message": "Supprimer le préréglage $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "matchLogicLabel": {
+    "message": "Critère"
+  },
+  "matchLogicOr": {
+    "message": "L'un ou l'autre (OU)"
+  },
+  "matchLogicAnd": {
+    "message": "Lieu + Langue (ET)"
+  },
+  "previewAndShort": {
+    "message": "$FROM$ → $TO$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      },
+      "to": {
+        "content": "$2"
+      }
+    }
+  },
+  "previewAndDelta": {
+    "message": "Sur cet onglet : $FROM$ posts avec OU → $TO$ avec Lieu + Langue (ET).",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      },
+      "to": {
+        "content": "$2"
+      }
+    }
+  },
+  "filterRules": {
+    "message": "Règles de filtre"
+  },
+  "exemptFollowing": {
+    "message": "Toujours afficher les comptes suivis"
+  },
+  "previewFollowingOne": {
+    "message": "1 compte que vous suivez est filtré sur cet onglet."
+  },
+  "previewFollowingMany": {
+    "message": "$COUNT$ comptes que vous suivez sont filtrés sur cet onglet.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewFollowingShort": {
+    "message": "$COUNT$ suivis",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewHiddenShort": {
+    "message": "$COUNT$ sur cet onglet",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "accountsFollowHintOne": {
+    "message": "1 compte suivi a été filtré ici — Tous les garder (PRO)"
+  },
+  "accountsFollowHintMany": {
+    "message": "$COUNT$ comptes suivis ont été filtrés ici — Tous les garder (PRO)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "surfacesLabel": {
+    "message": "Filtrer sur ces fils X"
+  },
+  "surfaceHome": {
+    "message": "Accueil"
+  },
+  "surfaceReplies": {
+    "message": "Réponses"
+  },
+  "surfaceSearch": {
+    "message": "Recherche"
+  },
+  "surfaceNotifications": {
+    "message": "Notifications"
+  },
+  "surfaceProfiles": {
+    "message": "Profils"
+  },
+  "filterQuotesLabel": {
+    "message": "Inclure les citations (mode Masquer)"
+  },
+  "filterRepostsLabel": {
+    "message": "Inclure les reposts (mode Masquer)"
+  },
+  "previewQuotesOne": {
+    "message": "1 post sur cet onglet a correspondu uniquement via une citation."
+  },
+  "previewQuotesMany": {
+    "message": "$COUNT$ posts sur cet onglet ont correspondu uniquement via des citations.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupHeading": {
+    "message": "Sauvegarde JSON locale"
+  },
+  "backupExport": {
+    "message": "Exporter JSON"
+  },
+  "backupCopy": {
+    "message": "Copier JSON"
+  },
+  "backupImport": {
+    "message": "Importer JSON"
+  },
+  "backupChooseFile": {
+    "message": "Choisir un fichier"
+  },
+  "backupApply": {
+    "message": "Appliquer"
+  },
+  "backupPastePlaceholder": {
+    "message": "Ou collez ici le JSON tamis-settings"
+  },
+  "backupCopied": {
+    "message": "JSON des réglages copié."
+  },
+  "backupExported": {
+    "message": "Réglages exportés dans tamis-settings.json."
+  },
+  "backupImported": {
+    "message": "Réglages importés."
+  },
+  "backupInvalid": {
+    "message": "Fichier de sauvegarde Tamis non valide."
+  },
+  "rulesActiveCount": {
+    "message": "$COUNT$ actives",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

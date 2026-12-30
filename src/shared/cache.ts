@@ -18,9 +18,10 @@ export function hasLocationSignal(user: UserRecord): boolean {
 /**
  * Merge a newer sighting over an older one. Fields the newer one carries win; missing (null)
  * fields keep the old value. An empty location is a value: X sent it blank, so it was cleared.
+ * `following` is kept in memory only and stripped before persisting to chrome.storage.local.
  */
 export function mergeUser(prev: UserRecord | undefined, next: UserRecord): UserRecord {
-  return {
+  const merged: UserRecord = {
     userId: next.userId,
     screenName: next.screenName ?? prev?.screenName ?? null,
     location: next.location ?? prev?.location ?? null,
@@ -29,6 +30,16 @@ export function mergeUser(prev: UserRecord | undefined, next: UserRecord): UserR
     lang: next.lang ?? prev?.lang ?? null,
     locationAccurate: next.locationAccurate ?? prev?.locationAccurate ?? null,
   };
+  const following = next.following ?? prev?.following;
+  if (typeof following === "boolean") merged.following = following;
+  return merged;
+}
+
+/** Drop per-tab volatile fields (`following`) so `userCache` stores strictly public profile data. */
+export function stripVolatileUser(row: StoredUser): StoredUser {
+  if (!("following" in row)) return row;
+  const { following: _drop, ...clean } = row;
+  return clean;
 }
 
 function sameFields(a: UserRecord, b: UserRecord): boolean {
@@ -90,7 +101,7 @@ export class UserCache {
     if (canonical.replacedId) this.rows.delete(canonical.replacedId);
     this.insert(row);
     this.evict();
-    return worthSaving ? row : null;
+    return worthSaving ? stripVolatileUser(row) : null;
   }
 
   /**
@@ -217,6 +228,7 @@ export function mergeStoredRows(
   }
   return [...byId.values()]
     .filter(hasLocationSignal)
+    .map(stripVolatileUser)
     .sort((a, b) => a.seenAt - b.seenAt)
     .slice(-limit);
 }

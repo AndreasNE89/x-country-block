@@ -2,7 +2,18 @@ import { feedbackUrl, uiLang } from "../shared/feedback.ts";
 import { localizeDom, t } from "../shared/i18n.ts";
 import { FOCUS_TRIAL_KEY, parseFocusDays } from "../shared/rate-card.ts";
 import { hasPurchaseConsent, requestPurchaseConsent } from "../shared/data-consent.ts";
-import { parseSettings, SETTINGS_KEYS, type SettingsKey } from "../shared/settings.ts";
+import {
+  ALL_SURFACES,
+  effectiveExemptFollowing,
+  effectiveFilterQuotes,
+  effectiveFilterReposts,
+  effectiveMatchLogic,
+  exportSettingsBackup,
+  parseSettings,
+  parseSettingsBackup,
+  SETTINGS_KEYS,
+  type SettingsKey,
+} from "../shared/settings.ts";
 import { siblingLinks } from "../shared/siblings.ts";
 import { STRIPE_PAYMENT_LINK } from "../shared/stripe.ts";
 import {
@@ -24,7 +35,7 @@ import {
   type VerifyState,
   type VerifyStatus,
 } from "../shared/verify.ts";
-import type { FilterMode, Settings } from "../shared/types.ts";
+import type { FilterMode, FilterSurface, MatchLogic, Settings } from "../shared/types.ts";
 import { addHandle, removeHandle } from "./accounts.ts";
 import { catalogRows, PICK_KINDS, type PickKind } from "./catalog.ts";
 import { visibleOptionRows } from "./option-rows.ts";
@@ -40,8 +51,9 @@ import {
   tabName,
   toggleCode,
 } from "./picks.ts";
+import { applyPresetPatch, presetMatchesSettings, removePreset, savePreset } from "./presets.ts";
 import { mountRateCard, type RateCardHandle } from "./rate-card.ts";
-import { FOCUS_BODY, priceLine, proView, trialButtonLabel, unlockLabel } from "./pro.ts";
+import { FOCUS_BODY, priceLine, type ProContext, proContextCopy, proView, trialButtonLabel, unlockLabel } from "./pro.ts";
 import { countText, highlightHelp, type PageState, pageNote, statusSummary, statusText } from "./status.ts";
 
 export type PopupOptions = {
@@ -109,8 +121,11 @@ export function startPopup(options: PopupOptions): PopupHandle {
     proExpand: $<HTMLButtonElement>("pro-expand"),
     proCard: $("pro-card"),
     proTitle: $("pro-title"),
+    proTitleText: doc.getElementById("pro-title-text"),
     proClose: $<HTMLButtonElement>("pro-close"),
     proEnded: $("pro-ended"),
+    proPreview: doc.getElementById("pro-preview"),
+    proSuite: doc.getElementById("pro-suite"),
     proFreeNote: doc.getElementById("pro-free-note"),
     proBody: $("pro-body"),
     proPrice: $("pro-price"),
@@ -133,6 +148,41 @@ export function startPopup(options: PopupOptions): PopupHandle {
     verifyRetry: $<HTMLButtonElement>("verify-retry"),
     verifyConfirm: $<HTMLButtonElement>("verify-confirm"),
     verifyDismiss: $<HTMLButtonElement>("verify-dismiss"),
+    presetBar: doc.getElementById("preset-bar"),
+    presetChips: doc.getElementById("preset-chips") as HTMLUListElement | null,
+    presetAdd: doc.getElementById("preset-add") as HTMLButtonElement | null,
+    presetAddPill: doc.getElementById("preset-add-pill"),
+    presetForm: doc.getElementById("preset-form") as HTMLFormElement | null,
+    presetInput: doc.getElementById("preset-input") as HTMLInputElement | null,
+    presetCancel: doc.getElementById("preset-cancel") as HTMLButtonElement | null,
+    presetError: doc.getElementById("preset-error"),
+    logicBar: doc.getElementById("logic-bar"),
+    logicGroup: doc.getElementById("logic-group"),
+    logicOr: doc.getElementById("logic-or") as HTMLButtonElement | null,
+    logicAnd: doc.getElementById("logic-and") as HTMLButtonElement | null,
+    logicAndPill: doc.getElementById("logic-and-pill"),
+    logicPreview: doc.getElementById("logic-preview"),
+    rulesDetails: doc.getElementById("rules") as HTMLDetailsElement | null,
+    rulesPill: doc.getElementById("rules-pill"),
+    rulesBadge: doc.getElementById("rules-badge"),
+    exemptFollowing: doc.getElementById("exempt-following") as HTMLButtonElement | null,
+    followPreview: doc.getElementById("follow-preview"),
+    surfacePills: doc.getElementById("surface-pills"),
+    filterQuotes: doc.getElementById("filter-quotes") as HTMLButtonElement | null,
+    quotesPreview: doc.getElementById("quotes-preview"),
+    filterReposts: doc.getElementById("filter-reposts") as HTMLButtonElement | null,
+    repostsPreview: doc.getElementById("reposts-preview"),
+    backupExport: doc.getElementById("backup-export") as HTMLButtonElement | null,
+    backupCopy: doc.getElementById("backup-copy") as HTMLButtonElement | null,
+    backupImportToggle: doc.getElementById("backup-import-toggle") as HTMLButtonElement | null,
+    backupImportBox: doc.getElementById("backup-import-box"),
+    backupFile: doc.getElementById("backup-file") as HTMLInputElement | null,
+    backupChoose: doc.getElementById("backup-choose") as HTMLButtonElement | null,
+    backupApply: doc.getElementById("backup-apply") as HTMLButtonElement | null,
+    backupPaste: doc.getElementById("backup-paste") as HTMLTextAreaElement | null,
+    backupStatus: doc.getElementById("backup-status"),
+    accountsDetails: doc.getElementById("accounts") as HTMLDetailsElement | null,
+    accountsFollowHint: doc.getElementById("accounts-follow-hint") as HTMLButtonElement | null,
     markOnly: $<HTMLButtonElement>("mark-only"),
     markHelp: $("mark-help"),
     tray: $("tray"),
@@ -164,7 +214,14 @@ export function startPopup(options: PopupOptions): PopupHandle {
   let rendered = new Map<string, { li: HTMLLIElement; box: HTMLInputElement }>();
   let chipsKey: string | null = null;
   let handlesKey: string | null = null;
+  let presetsKey: string | null = null;
   let cardOpen = false;
+  let proContext: ProContext = "focus";
+  let pendingProAction: { patch?: Raw; openPresetForm?: boolean } | null = null;
+  let presetFormOpen = false;
+  let presetMessage: string | null = null;
+  let backupImportOpen = false;
+  let backupMessage: { text: string; error: boolean } | null = null;
   let restoreOpen = false;
   let hideConfirmOpen = false;
   let page: PageState = { kind: "checking" };
@@ -284,11 +341,14 @@ export function startPopup(options: PopupOptions): PopupHandle {
     doc.body.classList.toggle("is-paused", !settings.enabled);
     paintStatus();
     paintMode();
+    paintPresets();
+    paintLogic();
     paintPro();
     paintVerify();
     paintTray();
     paintTabs();
     paintRows();
+    paintRules();
     paintAccounts();
     rateCard?.paint();
   }
@@ -352,6 +412,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
       cardOpen = false;
       restoreOpen = false;
       hideConfirmOpen = false;
+      pendingProAction = null;
     }
     // One line under the mode switch: the trial's days left, or (Only show stuck on a
     // locked mode) a reminder with the way into the card.
@@ -362,6 +423,16 @@ export function startPopup(options: PopupOptions): PopupHandle {
     ui.proExpand.hidden = view.stuckChip === null;
     ui.proCard.hidden = view.card === null;
     doc.body.classList.toggle("card-open", view.card !== null);
+    const preview = page.kind === "ready" ? (page.preview ?? null) : null;
+    const tabCount = page.kind === "ready" ? page.count : undefined;
+    const ctxCopy = proContextCopy(proContext, preview, tabCount);
+    if (ui.proTitleText) ui.proTitleText.textContent = ctxCopy.title;
+    ui.proBody.textContent = ctxCopy.body;
+    if (ui.proPreview) {
+      ui.proPreview.hidden = !view.card || !ctxCopy.previewLine;
+      ui.proPreview.textContent = ctxCopy.previewLine ?? "";
+    }
+    if (ui.proSuite) ui.proSuite.hidden = Boolean(view.card?.ended);
     ui.proEnded.hidden = !view.card?.notice;
     ui.proEnded.textContent = view.card?.notice ?? "";
     ui.proHint.hidden = !view.card || !paidPageBlocked;
@@ -393,6 +464,149 @@ export function startPopup(options: PopupOptions): PopupHandle {
     );
     ui.restoreSubmit.disabled = verifying;
     ui.restoreSubmit.textContent = verifying ? t("checking") : t("restore");
+  }
+
+  function paintPresets(): void {
+    if (!ui.presetBar || !ui.presetChips || !ui.presetAdd) return;
+    const unlocked = settings.onlyShowUnlocked;
+    const showBar = settings.presets.length > 0 || pickTotal(settings) > 0;
+    ui.presetBar.hidden = !showBar;
+    if (ui.presetAddPill) ui.presetAddPill.hidden = unlocked;
+    if (ui.presetForm) {
+      ui.presetForm.hidden = !presetFormOpen || !unlocked;
+      if (!unlocked) presetFormOpen = false;
+    }
+    if (ui.presetError) {
+      ui.presetError.hidden = !presetMessage;
+      ui.presetError.textContent = presetMessage ?? "";
+    }
+    const key =
+      `${unlocked}|${settings.activePresetId ?? ""}|` +
+      settings.presets
+        .map((p) => `${p.id}:${p.name}:${presetMatchesSettings(p, settings) ? 1 : 0}`)
+        .join("|");
+    if (key === presetsKey) return;
+    presetsKey = key;
+    ui.presetChips.replaceChildren(
+      ...settings.presets.map((preset) => {
+        const li = doc.createElement("li");
+        const active =
+          unlocked && settings.activePresetId === preset.id && presetMatchesSettings(preset, settings);
+        li.className = active ? "preset-chip is-active" : "preset-chip";
+        const btn = doc.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-chip-btn";
+        btn.textContent = preset.name;
+        btn.title = preset.name;
+        on(btn, "click", () => {
+          if (!loaded) return;
+          if (!settings.onlyShowUnlocked) {
+            openCard(false, "presets", { patch: applyPresetPatch(preset) });
+            return;
+          }
+          undo = null;
+          void write(applyPresetPatch(preset));
+          say(t("presetApplied", preset.name));
+        });
+        const del = doc.createElement("button");
+        del.type = "button";
+        del.className = "preset-chip-x";
+        del.setAttribute("aria-label", t("removePresetLabel", preset.name));
+        del.textContent = "×";
+        on(del, "click", () => {
+          if (!loaded) return;
+          const next = removePreset(settings.presets, preset.id, settings.activePresetId);
+          void write(next);
+          say(t("presetRemoved", preset.name));
+        });
+        li.append(btn, del);
+        return li;
+      }),
+    );
+  }
+
+  function paintLogic(): void {
+    if (!ui.logicBar || !ui.logicOr || !ui.logicAnd) return;
+    const hasGeo = settings.hiddenCountryCodes.length > 0 || settings.hiddenRegionIds.length > 0;
+    const hasLang = settings.hiddenLanguageCodes.length > 0;
+    const show = hasGeo && hasLang;
+    ui.logicBar.hidden = !show;
+    if (!show) return;
+    const unlocked = settings.onlyShowUnlocked;
+    const activeLogic = effectiveMatchLogic(settings);
+    setRadio(ui.logicOr, activeLogic === "or");
+    setRadio(ui.logicAnd, activeLogic === "and");
+    if (ui.logicAndPill) ui.logicAndPill.hidden = unlocked;
+    if (ui.logicPreview) {
+      if (page.kind === "ready" && !unlocked && page.preview && page.preview.andCount !== null) {
+        ui.logicPreview.hidden = false;
+        ui.logicPreview.textContent = t("previewAndShort", [page.count, page.preview.andCount]);
+      } else {
+        ui.logicPreview.hidden = true;
+        ui.logicPreview.textContent = "";
+      }
+    }
+  }
+
+  function paintRules(): void {
+    if (!ui.rulesDetails) return;
+    const unlocked = settings.onlyShowUnlocked;
+    const preview = page.kind === "ready" ? page.preview : undefined;
+    if (ui.rulesPill) ui.rulesPill.hidden = unlocked;
+
+    const followingOn = effectiveExemptFollowing(settings);
+    const quotesOn = effectiveFilterQuotes(settings);
+    const repostsOn = effectiveFilterReposts(settings);
+    const activeSurfaces = unlocked ? settings.enabledSurfaces : ALL_SURFACES;
+
+    if (ui.exemptFollowing) ui.exemptFollowing.setAttribute("aria-checked", String(followingOn));
+    if (ui.filterQuotes) ui.filterQuotes.setAttribute("aria-checked", String(quotesOn));
+    if (ui.filterReposts) ui.filterReposts.setAttribute("aria-checked", String(repostsOn));
+
+    if (ui.surfacePills) {
+      for (const btn of ui.surfacePills.querySelectorAll<HTMLButtonElement>("[data-surface]")) {
+        const surface = btn.dataset.surface as FilterSurface;
+        btn.setAttribute("aria-pressed", String(activeSurfaces.includes(surface)));
+      }
+    }
+
+    // Live preview-while-locked counts inside Rules accordion and summary badge.
+    const followCount = !followingOn && preview ? preview.followedFiltered : 0;
+    if (ui.followPreview) {
+      ui.followPreview.hidden = followCount <= 0;
+      ui.followPreview.textContent = followCount > 0 ? t("previewHiddenShort", followCount) : "";
+    }
+    const quoteCount = !unlocked && preview ? preview.quoteFiltered : 0;
+    if (ui.quotesPreview) {
+      ui.quotesPreview.hidden = quoteCount <= 0;
+      ui.quotesPreview.textContent = quoteCount > 0 ? t("previewHiddenShort", quoteCount) : "";
+    }
+    const repostCount = !unlocked && preview ? preview.repostFiltered : 0;
+    if (ui.repostsPreview) {
+      ui.repostsPreview.hidden = repostCount <= 0;
+      ui.repostsPreview.textContent = repostCount > 0 ? t("previewHiddenShort", repostCount) : "";
+    }
+
+    if (ui.rulesBadge) {
+      if (!unlocked) {
+        ui.rulesBadge.textContent = followCount > 0 ? `· ${t("previewFollowingShort", followCount)}` : "";
+      } else {
+        let customCount = 0;
+        if (followingOn) customCount += 1;
+        if (!quotesOn) customCount += 1;
+        if (!repostsOn) customCount += 1;
+        if (activeSurfaces.length < ALL_SURFACES.length) customCount += 1;
+        ui.rulesBadge.textContent = customCount > 0 ? `· ${t("rulesActiveCount", customCount)}` : "";
+      }
+    }
+
+    if (ui.backupImportBox) ui.backupImportBox.hidden = !backupImportOpen;
+    if (ui.backupImportToggle) ui.backupImportToggle.setAttribute("aria-expanded", String(backupImportOpen));
+    if (ui.backupStatus) {
+      ui.backupStatus.hidden = !backupMessage;
+      ui.backupStatus.textContent = backupMessage?.text ?? "";
+      ui.backupStatus.className = backupMessage?.error ? "error" : "help";
+    }
   }
 
   function paintVerify(): void {
@@ -519,6 +733,15 @@ export function startPopup(options: PopupOptions): PopupHandle {
   function paintAccounts(): void {
     const handles = settings.allowedHandles;
     ui.accountsCount.textContent = handles.length > 0 ? `· ${handles.length}` : "";
+    if (ui.accountsFollowHint) {
+      const followCount =
+        !settings.onlyShowUnlocked && page.kind === "ready" ? (page.preview?.followedFiltered ?? 0) : 0;
+      ui.accountsFollowHint.hidden = followCount <= 0;
+      if (followCount > 0) {
+        ui.accountsFollowHint.textContent =
+          followCount === 1 ? t("accountsFollowHintOne") : t("accountsFollowHintMany", followCount);
+      }
+    }
     const key = handles.join("|");
     if (key === handlesKey) return;
     handlesKey = key;
@@ -663,8 +886,14 @@ export function startPopup(options: PopupOptions): PopupHandle {
     };
   }
 
-  function openCard(confirmHide = false): void {
+  function openCard(
+    confirmHide = false,
+    context: ProContext = "focus",
+    pending: { patch?: Raw; openPresetForm?: boolean } | null = null,
+  ): void {
     cardOpen = true;
+    proContext = context;
+    pendingProAction = pending;
     restoreOpen = false;
     hideConfirmOpen = confirmHide;
     paint();
@@ -807,7 +1036,11 @@ export function startPopup(options: PopupOptions): PopupHandle {
   });
   on(ui.proTrial, "click", () => {
     if (!loaded) return;
-    void enqueue(["trialStartedAt", "filterMode"], async () => {
+    const context = proContext;
+    const pending = pendingProAction;
+    const extraPatch = context === "focus" ? { filterMode: "only" } : (pending?.patch ?? {});
+    const keys = ["trialStartedAt", ...Object.keys(extraPatch)];
+    void enqueue(keys, async () => {
       const fresh = await readFresh(["trialStartedAt"]);
       // A trial started in another popup or window is never restarted.
       if (parseSettings(fresh, now()).trialStartedAt !== null) {
@@ -816,12 +1049,18 @@ export function startPopup(options: PopupOptions): PopupHandle {
         refocusAfter(ui.proTrial);
         return;
       }
-      const items = { trialStartedAt: now(), filterMode: "only" };
+      const items: Raw = { trialStartedAt: now(), ...extraPatch };
       cardOpen = false;
+      pendingProAction = null;
+      if (pending?.openPresetForm) {
+        presetFormOpen = true;
+        presetMessage = null;
+      }
       apply(items);
       paint();
-      refocusAfter(ui.proTrial);
-      say(t("trialStarted"));
+      if (pending?.openPresetForm && ui.presetInput) ui.presetInput.focus();
+      else refocusAfter(ui.proTrial);
+      say(context === "focus" ? t("trialStarted") : t("proTrialStarted"));
       await api.storage.local.set(items);
     });
   });
@@ -926,6 +1165,239 @@ export function startPopup(options: PopupOptions): PopupHandle {
       if (!loaded) return;
       cardOpen = false;
       void write({ onlyShowPaid: true, filterMode: "only" });
+    });
+  }
+
+  // --- Presets, compound AND, rules & local JSON backup --------------------
+
+  if (ui.presetAdd) {
+    on(ui.presetAdd, "click", () => {
+      if (!loaded) return;
+      if (!settings.onlyShowUnlocked) {
+        openCard(false, "presets", { openPresetForm: true });
+        return;
+      }
+      presetFormOpen = !presetFormOpen;
+      presetMessage = null;
+      paint();
+      if (presetFormOpen && ui.presetInput) {
+        ui.presetInput.value = "";
+        ui.presetInput.focus();
+      }
+    });
+  }
+  if (ui.presetCancel) {
+    on(ui.presetCancel, "click", () => {
+      presetFormOpen = false;
+      presetMessage = null;
+      paint();
+      ui.presetAdd?.focus();
+    });
+  }
+  if (ui.presetForm && ui.presetInput) {
+    on(ui.presetForm, "submit", (event) => {
+      event.preventDefault();
+      if (!loaded || !settings.onlyShowUnlocked) return;
+      const result = savePreset(settings, ui.presetInput!.value, now());
+      if (!result.ok) {
+        presetMessage = result.error;
+        paint();
+        say(result.error);
+        return;
+      }
+      presetFormOpen = false;
+      presetMessage = null;
+      ui.presetInput!.value = "";
+      void write({ presets: result.presets, activePresetId: result.preset.id });
+      say(t("presetSaved", result.preset.name));
+    });
+  }
+
+  function chooseLogic(next: MatchLogic): void {
+    if (!loaded) return;
+    if (next === "and" && !settings.onlyShowUnlocked) {
+      openCard(false, "and", { patch: { matchLogic: "and" } });
+      return;
+    }
+    if (settings.matchLogic !== next) void write({ matchLogic: next });
+  }
+  if (ui.logicOr) on(ui.logicOr, "click", () => chooseLogic("or"));
+  if (ui.logicAnd) on(ui.logicAnd, "click", () => chooseLogic("and"));
+  if (ui.logicGroup) {
+    on(ui.logicGroup, "keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+      event.preventDefault();
+      const target = doc.activeElement === ui.logicAnd ? ui.logicOr : ui.logicAnd;
+      target?.focus();
+      chooseLogic(target === ui.logicAnd ? "and" : "or");
+    });
+  }
+
+  if (ui.rulesDetails && ui.accountsDetails) {
+    ui.rulesDetails.addEventListener(
+      "toggle",
+      () => {
+        if (ui.rulesDetails?.open && ui.accountsDetails?.open) ui.accountsDetails.open = false;
+      },
+      { signal: events.signal },
+    );
+    ui.accountsDetails.addEventListener(
+      "toggle",
+      () => {
+        if (ui.accountsDetails?.open && ui.rulesDetails?.open) ui.rulesDetails.open = false;
+      },
+      { signal: events.signal },
+    );
+  }
+
+  if (ui.exemptFollowing) {
+    on(ui.exemptFollowing, "click", () => {
+      if (!loaded) return;
+      if (!settings.onlyShowUnlocked) {
+        openCard(false, "rules", { patch: { exemptFollowing: true } });
+        return;
+      }
+      void write({ exemptFollowing: !settings.exemptFollowing });
+    });
+  }
+  if (ui.accountsFollowHint) {
+    on(ui.accountsFollowHint, "click", () => {
+      if (!loaded) return;
+      openCard(false, "rules", { patch: { exemptFollowing: true } });
+    });
+  }
+  if (ui.filterQuotes) {
+    on(ui.filterQuotes, "click", () => {
+      if (!loaded) return;
+      if (!settings.onlyShowUnlocked) {
+        openCard(false, "rules", { patch: { filterQuotes: false } });
+        return;
+      }
+      void write({ filterQuotes: !settings.filterQuotes });
+    });
+  }
+  if (ui.filterReposts) {
+    on(ui.filterReposts, "click", () => {
+      if (!loaded) return;
+      if (!settings.onlyShowUnlocked) {
+        openCard(false, "rules", { patch: { filterReposts: false } });
+        return;
+      }
+      void write({ filterReposts: !settings.filterReposts });
+    });
+  }
+  if (ui.surfacePills) {
+    on(ui.surfacePills, "click", (event) => {
+      if (!loaded) return;
+      const target = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-surface]");
+      const surface = target?.dataset.surface as FilterSurface | undefined;
+      if (!surface || !ALL_SURFACES.includes(surface)) return;
+      const current = settings.onlyShowUnlocked ? settings.enabledSurfaces : [...ALL_SURFACES];
+      const next = current.includes(surface)
+        ? current.filter((item) => item !== surface)
+        : ALL_SURFACES.filter((item) => item === surface || current.includes(item));
+      if (!settings.onlyShowUnlocked) {
+        openCard(false, "rules", { patch: { enabledSurfaces: next } });
+        return;
+      }
+      void write({ enabledSurfaces: next });
+    });
+  }
+
+  function applyImportedJson(text: string): void {
+    const parsed = parseSettingsBackup(text);
+    if (!parsed) {
+      backupMessage = { text: t("backupInvalid"), error: true };
+      paint();
+      say(backupMessage.text);
+      return;
+    }
+    backupImportOpen = false;
+    backupMessage = { text: t("backupImported"), error: false };
+    if (ui.backupPaste) ui.backupPaste.value = "";
+    undo = null;
+    void write(parsed);
+    renderList();
+    say(backupMessage.text);
+  }
+
+  if (ui.backupExport) {
+    on(ui.backupExport, "click", () => {
+      if (!loaded) return;
+      if (!settings.onlyShowUnlocked) {
+        openCard(false, "presets");
+        return;
+      }
+      const json = JSON.stringify(exportSettingsBackup(settings), null, 2);
+      try {
+        const blob = new Blob([json], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = doc.createElement("a");
+        link.href = url;
+        link.download = "tamis-settings.json";
+        doc.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        backupMessage = { text: t("backupExported"), error: false };
+        paint();
+        say(backupMessage.text);
+      } catch {
+        backupMessage = { text: t("backupInvalid"), error: true };
+        paint();
+      }
+    });
+  }
+  if (ui.backupCopy) {
+    on(ui.backupCopy, "click", () => {
+      if (!loaded) return;
+      if (!settings.onlyShowUnlocked) {
+        openCard(false, "presets");
+        return;
+      }
+      const json = JSON.stringify(exportSettingsBackup(settings), null, 2);
+      void Promise.resolve(doc.defaultView?.navigator?.clipboard?.writeText?.(json)).then(
+        () => {
+          if (disposed) return;
+          backupMessage = { text: t("backupCopied"), error: false };
+          paint();
+          say(backupMessage.text);
+        },
+        () => undefined,
+      );
+    });
+  }
+  if (ui.backupImportToggle) {
+    on(ui.backupImportToggle, "click", () => {
+      if (!loaded) return;
+      if (!settings.onlyShowUnlocked) {
+        openCard(false, "presets");
+        return;
+      }
+      backupImportOpen = !backupImportOpen;
+      backupMessage = null;
+      paint();
+      if (backupImportOpen) ui.backupPaste?.focus();
+    });
+  }
+  if (ui.backupChoose && ui.backupFile) {
+    on(ui.backupChoose, "click", () => ui.backupFile?.click());
+    on(ui.backupFile, "change", () => {
+      const file = ui.backupFile?.files?.[0];
+      if (!file) return;
+      void file.text().then(
+        (text) => {
+          if (!disposed) applyImportedJson(text);
+        },
+        () => undefined,
+      );
+      ui.backupFile!.value = "";
+    });
+  }
+  if (ui.backupApply && ui.backupPaste) {
+    on(ui.backupApply, "click", () => {
+      if (!loaded || !settings.onlyShowUnlocked) return;
+      applyImportedJson(ui.backupPaste!.value);
     });
   }
 

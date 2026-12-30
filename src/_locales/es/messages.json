@@ -497,6 +497,233 @@
     "message": "Enviar comentarios"
   },
   "focusFreeNote": {
-    "message": "El modo Ocultar, el resaltado y las cuentas protegidas siguen siendo gratuitos. Solo el modo Enfoque (Mostrar solo) requiere desbloqueo tras la prueba de 7 días."
+    "message": "El modo Ocultar, el resaltado y las cuentas protegidas siguen siendo gratuitos. Tamis Pro (modo Enfoque, ajustes guardados y reglas) requiere un pago único tras la prueba de 7 días."
+  },
+  "collapsePeek": {
+    "message": "Plegar"
+  },
+  "proTitle": {
+    "message": "Tamis Pro"
+  },
+  "proSuiteSummary": {
+    "message": "Incluye modo Enfoque, perfiles guardados, conservar cuentas seguidas, reglas por sección y citas/reposts, Lugar + Idioma (Y) y copia local JSON."
+  },
+  "proRulesBody": {
+    "message": "Conserva automáticamente cuentas que sigues, elige qué secciones de X filtrar y controla citas, reposts y copias locales JSON."
+  },
+  "proPresetsBody": {
+    "message": "Guarda perfiles separados para Ocultar y Enfoque y cambia en un toque, además de exportar e importar ajustes en JSON local."
+  },
+  "proAndBody": {
+    "message": "Exige que coincidan a la vez un lugar y un idioma marcados en la misma publicación, en lugar de cualquiera de los dos."
+  },
+  "proTrialStarted": {
+    "message": "Prueba gratuita de 7 días de Tamis Pro iniciada."
+  },
+  "presetsAria": {
+    "message": "Perfiles de filtro"
+  },
+  "savePreset": {
+    "message": "+ Guardar perfil"
+  },
+  "presetNamePlaceholder": {
+    "message": "Nombre del perfil (ej. Noticias)"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "presetSaved": {
+    "message": "Perfil «$NAME$» guardado.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetApplied": {
+    "message": "Cambiado al perfil «$NAME$».",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "presetRemoved": {
+    "message": "Perfil «$NAME$» eliminado.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "errPresetName": {
+    "message": "Escribe un nombre para este perfil."
+  },
+  "errPresetLimit": {
+    "message": "Puedes guardar hasta $COUNT$ perfiles.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "removePresetLabel": {
+    "message": "Eliminar perfil $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "matchLogicLabel": {
+    "message": "Coincidir"
+  },
+  "matchLogicOr": {
+    "message": "Cualquiera (O)"
+  },
+  "matchLogicAnd": {
+    "message": "Lugar + Idioma (Y)"
+  },
+  "previewAndShort": {
+    "message": "$FROM$ → $TO$",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      },
+      "to": {
+        "content": "$2"
+      }
+    }
+  },
+  "previewAndDelta": {
+    "message": "En esta pestaña: $FROM$ publicaciones con O → $TO$ con Lugar + Idioma (Y).",
+    "placeholders": {
+      "from": {
+        "content": "$1"
+      },
+      "to": {
+        "content": "$2"
+      }
+    }
+  },
+  "filterRules": {
+    "message": "Reglas de filtro"
+  },
+  "exemptFollowing": {
+    "message": "Mostrar siempre cuentas que sigo"
+  },
+  "previewFollowingOne": {
+    "message": "1 cuenta que sigues está filtrada en esta pestaña."
+  },
+  "previewFollowingMany": {
+    "message": "$COUNT$ cuentas que sigues están filtradas en esta pestaña.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewFollowingShort": {
+    "message": "$COUNT$ seguidas",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewHiddenShort": {
+    "message": "$COUNT$ en esta pestaña",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "accountsFollowHintOne": {
+    "message": "1 cuenta que sigues fue filtrada aquí — Conservar todas (PRO)"
+  },
+  "accountsFollowHintMany": {
+    "message": "$COUNT$ cuentas que sigues fueron filtradas aquí — Conservar todas (PRO)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "surfacesLabel": {
+    "message": "Filtrar en estas secciones de X"
+  },
+  "surfaceHome": {
+    "message": "Inicio"
+  },
+  "surfaceReplies": {
+    "message": "Respuestas"
+  },
+  "surfaceSearch": {
+    "message": "Búsqueda"
+  },
+  "surfaceNotifications": {
+    "message": "Notificaciones"
+  },
+  "surfaceProfiles": {
+    "message": "Perfiles"
+  },
+  "filterQuotesLabel": {
+    "message": "Incluir citas (modo Ocultar)"
+  },
+  "filterRepostsLabel": {
+    "message": "Incluir reposts (modo Ocultar)"
+  },
+  "previewQuotesOne": {
+    "message": "1 publicación de esta pestaña coincidió solo por una cita."
+  },
+  "previewQuotesMany": {
+    "message": "$COUNT$ publicaciones de esta pestaña coincidieron solo por citas.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupHeading": {
+    "message": "Copia local JSON"
+  },
+  "backupExport": {
+    "message": "Exportar JSON"
+  },
+  "backupCopy": {
+    "message": "Copiar JSON"
+  },
+  "backupImport": {
+    "message": "Importar JSON"
+  },
+  "backupChooseFile": {
+    "message": "Elegir archivo"
+  },
+  "backupApply": {
+    "message": "Aplicar"
+  },
+  "backupPastePlaceholder": {
+    "message": "O pega aquí el JSON de tamis-settings"
+  },
+  "backupCopied": {
+    "message": "JSON de ajustes copiado al portapapeles."
+  },
+  "backupExported": {
+    "message": "Ajustes exportados como tamis-settings.json."
+  },
+  "backupImported": {
+    "message": "Ajustes importados."
+  },
+  "backupInvalid": {
+    "message": "No es un archivo de copia válido de Tamis."
+  },
+  "rulesActiveCount": {
+    "message": "$COUNT$ activas",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

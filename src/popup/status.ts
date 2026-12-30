@@ -1,4 +1,5 @@
 import { t } from "../shared/i18n.ts";
+import type { TabPreview } from "../shared/messages.ts";
 import { filteringActive } from "../shared/settings.ts";
 import type { Settings } from "../shared/types.ts";
 import { pickTotal, selectedPicks, summarizeNames } from "./picks.ts";
@@ -10,7 +11,7 @@ export type PageState =
   | { kind: "not-x" }
   | { kind: "no-answer"; tabId: number }
   | { kind: "reloading"; tabId: number }
-  | { kind: "ready"; tabId: number; count: number };
+  | { kind: "ready"; tabId: number; count: number; preview?: TabPreview };
 
 /** The status sentence: a lead, then the picked names (shown in bold). */
 export type StatusSummary = { lead: string; names: string };

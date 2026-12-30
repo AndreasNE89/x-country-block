@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultCountryIndex } from "../src/shared/countries.ts";
+import { emptySettings } from "../src/shared/settings.ts";
 import { LANGUAGES, languageCodeFromName, languageName } from "../src/shared/languages.ts";
 import { foldText } from "../src/shared/normalize.ts";
 import { actionReason, cardDecision, countriesFromLocation, tweetDecision } from "../src/shared/match.ts";
@@ -46,17 +47,14 @@ function settings(
   filterMode: FilterMode = "hide",
 ): Settings {
   return {
-    enabled: true,
+    ...emptySettings(),
     hiddenCountryCodes: countries,
     hiddenLanguageCodes: languages,
     hiddenRegionIds: regions,
-    allowedHandles: [],
     markOnly: true,
     filterMode,
     onlyShowPaid: filterMode === "only",
-    trialStartedAt: null,
     onlyShowUnlocked: filterMode === "only",
-    trialExpired: false,
   };
 }
 

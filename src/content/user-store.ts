@@ -1,4 +1,4 @@
-import { hasLocationSignal, mergeStoredRows, type StoredUser } from "../shared/cache.ts";
+import { hasLocationSignal, mergeStoredRows, stripVolatileUser, type StoredUser } from "../shared/cache.ts";
 import { parseStoredUsers, storedSeenAt } from "./records.ts";
 
 /** At most one userCache write per this many ms from a tab. */
@@ -75,10 +75,11 @@ export class UserPersister {
     if ([...this.sent.values()].some((row) => lostFrom(seen, row))) this.arm();
   }
 
-  /** Queue a row that UserCache.put() reported as worth saving. */
+  /** Queue a row that UserCache.put() reported as worth saving (volatile fields stripped). */
   note(row: StoredUser | null): void {
     if (!row || !this.allowed || !this.worthWriting(row)) return;
-    this.pending.set(row.userId, row);
+    const clean = stripVolatileUser(row);
+    this.pending.set(clean.userId, clean);
     this.arm();
   }
 

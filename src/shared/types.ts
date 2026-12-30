@@ -4,7 +4,7 @@ export const HOOK_SOURCE = "x-country-block" as const;
  * records a hook from an older build posts (Firefox leaves it running in a tab open across an
  * update) are not merged in. Raise it when the records' meaning changes.
  */
-export const HOOK_VERSION = 2 as const;
+export const HOOK_VERSION = 3 as const;
 /** Posted once by a hook when it installs, so hooks of earlier builds in the same page stand down. */
 export const HOOK_INSTALLED = "hook-installed" as const;
 /** Posted by the content script once its window message listener is attached. */
@@ -15,6 +15,25 @@ export const HOOK_ACK = "hook-ack" as const;
 export const HOOK_LOOKUP = "lookup-about" as const;
 
 export type FilterMode = "hide" | "only";
+
+export type MatchLogic = "or" | "and";
+
+export type FilterSurface = "home" | "replies" | "search" | "notifications" | "profiles";
+
+export type FilterPreset = {
+  id: string;
+  name: string;
+  filterMode: FilterMode;
+  markOnly: boolean;
+  hiddenCountryCodes: string[];
+  hiddenLanguageCodes: string[];
+  hiddenRegionIds: string[];
+  matchLogic: MatchLogic;
+  exemptFollowing: boolean;
+  enabledSurfaces: FilterSurface[];
+  filterQuotes: boolean;
+  filterReposts: boolean;
+};
 
 export type Settings = {
   /** Master switch. false = paused: nothing hidden or marked, picks kept. */
@@ -33,6 +52,20 @@ export type Settings = {
   onlyShowUnlocked: boolean;
   /** Derived: trial was started and has run out, and not paid. */
   trialExpired: boolean;
+  /** Pro: automatically keep posts from accounts the viewer follows (in-memory GraphQL flag). */
+  exemptFollowing: boolean;
+  /** Pro: X surfaces where filtering runs. */
+  enabledSurfaces: FilterSurface[];
+  /** Pro: whether Hide mode also filters a card because of its quoted post. */
+  filterQuotes: boolean;
+  /** Pro: whether Hide mode also filters reposts. */
+  filterReposts: boolean;
+  /** Pro: "or" (any pick) vs "and" (place AND language when both are ticked). */
+  matchLogic: MatchLogic;
+  /** Pro: saved filter presets (separate Hide / Focus configurations). */
+  presets: FilterPreset[];
+  /** Pro: id of the active preset, if any. */
+  activePresetId: string | null;
 };
 
 export type UserRecord = {
@@ -45,6 +78,8 @@ export type UserRecord = {
   lang: string | null;
   /** X's about_profile.location_accurate: false when X says "based in" may be wrong (VPN, travel). */
   locationAccurate?: boolean | null;
+  /** Viewer follows this account (passive GraphQL). In-memory per tab ONLY — never persisted. */
+  following?: boolean;
 };
 
 export type TweetRecord = {

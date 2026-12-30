@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ONLY_SHOW_TRIAL_MS } from "../src/shared/license.ts";
 import {
+  ALL_SURFACES,
   emptySettings,
   filteringActive,
   normalizeHandle,
@@ -23,6 +24,13 @@ describe("parseSettings", () => {
       trialStartedAt: null,
       onlyShowUnlocked: false,
       trialExpired: false,
+      exemptFollowing: false,
+      enabledSurfaces: [...ALL_SURFACES],
+      filterQuotes: true,
+      filterReposts: true,
+      matchLogic: "or",
+      presets: [],
+      activePresetId: null,
     });
     expect(parseSettings({ hiddenCountryCodes: "IN" })).toEqual(emptySettings());
   });
@@ -35,17 +43,10 @@ describe("parseSettings", () => {
         hiddenRegionIds: ["south-asia", "ASIA", "nope"],
       }),
     ).toEqual({
-      enabled: true,
+      ...emptySettings(),
       hiddenCountryCodes: ["IN", "US"],
       hiddenLanguageCodes: ["hi", "en"],
       hiddenRegionIds: ["SOUTH_ASIA", "ASIA"],
-      allowedHandles: [],
-      markOnly: false,
-      filterMode: "hide",
-      onlyShowPaid: false,
-      trialStartedAt: null,
-      onlyShowUnlocked: false,
-      trialExpired: false,
     });
   });
 

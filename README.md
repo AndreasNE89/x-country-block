@@ -29,10 +29,21 @@ straight away, with no reload.
 - Pause filtering with one switch; your picks are kept. Accounts you add
   to "Always show these accounts" are never hidden or highlighted.
 - Works on the home timeline, search, profiles and notifications.
-- **Focus mode** (Pro, $5.99 once, 7-day free trial): show only posts from
-  the places and languages you tick and set the rest aside; each set-aside
-  post folds to a one-line "Tamis · Not in your Focus picks". Payment is a
-  Stripe Payment Link; there is no Tamis account.
+- **Tamis Pro** ($5.99 once, 7-day free trial, up to 3 devices):
+  - **Focus mode (Only show)**: show only posts from the places and languages
+    you tick and fold the rest to a clickable one-line "Tamis · Not in your
+    Focus picks" row (click to peek or tap "Always show @handle").
+  - **Auto-exempt following & Filter rules**: automatically keep posts from
+    accounts you follow (read in memory on open X tabs only — never persisted
+    to disk), choose which X feeds to filter (`Home`, `Replies`, `Search`,
+    `Notifications`, `Profiles`), and toggle Hide-mode quote-tweet and repost
+    filtering.
+  - **Saved presets, Place + Language (AND) & Local JSON backup**: save
+    separate Hide and Focus profiles for one-tap switching, require both a
+    picked place and a picked language on the same post, and export/import
+    settings locally as JSON.
+  - Payment is a Stripe Payment Link; there is no Tamis account. Hide and
+    Highlight modes stay free forever.
 
 ## How it decides
 
@@ -66,11 +77,14 @@ only to you, saying why they matched.
 
 Everything runs in your browser. Tamis has no analytics; its only server
 checks a Focus mode purchase (worker/) when you buy or restore.
-Your picks, your Focus mode status and a cache of public profile data for
-accounts already shown stay in `chrome.storage.local` on your device, and
-uninstalling removes them. The cache keeps only accounts with a location
-signal, at most 5,000, each for 30 days; it is trimmed every time you open
-X in a normal window, even while filtering is paused, and the larger cache
+Your picks, filter rules, saved presets, Tamis Pro status and a cache of
+public profile data for accounts already shown stay in `chrome.storage.local`
+on your device, and uninstalling removes them. Following state (used only when
+"Always show accounts I follow" is enabled) is read in memory on open X tabs
+and is never saved to disk or written to the 30-day profile cache. Local JSON
+export/import stays on your device. The cache keeps only accounts with a
+location signal, at most 5,000, each for 30 days; it is trimmed every time you
+open X in a normal window, even while filtering is paused, and the larger cache
 from 0.1.x is cleared on the first run. Private windows add nothing to it.
 See the [privacy policy](docs/privacy.html).
 
@@ -100,9 +114,9 @@ Focus mode. Never upload them.
 
 | Command | Output | Upload to |
 |---------|--------|-----------|
-| `npm run build:prod` | `release/x-country-block-0.5.1-chrome.zip` | Chrome Web Store, Edge Add-ons |
-| `npm run build:firefox:prod` | `release/x-country-block-0.5.1-firefox.zip` | Firefox Add-ons |
-| `npm run source:zip` | `release/x-country-block-0.5.1-source.zip` | Firefox Add-ons (source code) |
+| `npm run build:prod` | `release/x-country-block-0.6.0-chrome.zip` | Chrome Web Store, Edge Add-ons |
+| `npm run build:firefox:prod` | `release/x-country-block-0.6.0-firefox.zip` | Firefox Add-ons |
+| `npm run source:zip` | `release/x-country-block-0.6.0-source.zip` | Firefox Add-ons (source code) |
 
 Mozilla reviewers: [BUILD.md](BUILD.md) explains how to rebuild the Firefox
 package from the source archive.

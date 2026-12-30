@@ -68,9 +68,10 @@ export async function probePage(api: TabApi, timeoutMs = PING_TIMEOUT_MS): Promi
     (async () => api.ping(tab.id as number))(),
     timeoutMs,
   );
-  return isPingResponse(reply)
-    ? { kind: "ready", tabId: tab.id, count: reply.count }
-    : { kind: "no-answer", tabId: tab.id };
+  if (!isPingResponse(reply)) return { kind: "no-answer", tabId: tab.id };
+  return reply.preview
+    ? { kind: "ready", tabId: tab.id, count: reply.count, preview: reply.preview }
+    : { kind: "ready", tabId: tab.id, count: reply.count };
 }
 
 /**
@@ -102,6 +103,6 @@ export function extensionTabApi(api: typeof chrome): TabApi {
       const [tab] = await api.tabs.query({ active: true, currentWindow: true });
       return tab ?? null;
     },
-    ping: (tabId) => api.tabs.sendMessage(tabId, { type: PING_MSG }),
+    ping: (tabId) => api.tabs.sendMessage(tabId, { type: PING_MSG, preview: true }),
   };
 }

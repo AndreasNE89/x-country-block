@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultCountryIndex } from "../src/shared/countries.ts";
 import { actionReason, cardDecision, tweetDecision } from "../src/shared/match.ts";
+import { emptySettings } from "../src/shared/settings.ts";
 import type { CountryIndex, FilterMode, Settings, TweetRecord, UserRecord } from "../src/shared/types.ts";
 
 const index = defaultCountryIndex();
@@ -10,17 +11,13 @@ function settings(
   filterMode: FilterMode = "hide",
 ): Settings {
   return {
-    enabled: true,
+    ...emptySettings(),
     hiddenCountryCodes: picks.countries ?? [],
     hiddenLanguageCodes: picks.languages ?? [],
     hiddenRegionIds: picks.regions ?? [],
-    allowedHandles: [],
-    markOnly: false,
     filterMode,
     onlyShowPaid: filterMode === "only",
-    trialStartedAt: null,
     onlyShowUnlocked: filterMode === "only",
-    trialExpired: false,
   };
 }
 

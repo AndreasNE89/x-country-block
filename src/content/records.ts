@@ -35,11 +35,11 @@ function userIdValue(value: unknown): string | null {
   return HANDLE_ID.test(value) ? value.toLowerCase() : null;
 }
 
-export function sanitizeUser(raw: unknown): UserRecord | null {
+export function sanitizeUser(raw: unknown, allowVolatile = true): UserRecord | null {
   if (!isObject(raw)) return null;
   const userId = userIdValue(raw.userId);
   if (!userId) return null;
-  return {
+  const user: UserRecord = {
     userId,
     screenName: typeof raw.screenName === "string" && SCREEN_NAME.test(raw.screenName) ? raw.screenName : null,
     location: text(raw.location),
@@ -48,6 +48,8 @@ export function sanitizeUser(raw: unknown): UserRecord | null {
     lang: lang(raw.lang),
     locationAccurate: typeof raw.locationAccurate === "boolean" ? raw.locationAccurate : null,
   };
+  if (allowVolatile && typeof raw.following === "boolean") user.following = raw.following;
+  return user;
 }
 
 export function sanitizeTweet(raw: unknown, depth = 0): TweetRecord | null {
@@ -90,7 +92,7 @@ export function parseStoredUsers(raw: unknown, now: number, ttlMs = USER_TTL_MS)
   const out: StoredUser[] = [];
   for (const row of raw) {
     if (!isObject(row) || typeof row.seenAt !== "number" || !Number.isFinite(row.seenAt)) continue;
-    const user = sanitizeUser(row);
+    const user = sanitizeUser(row, false);
     if (!user) continue;
     const seenAt = Math.min(row.seenAt, now);
     if (now - seenAt > ttlMs) continue;

@@ -1,8 +1,10 @@
 import { t } from "../shared/i18n.ts";
 import { ONLY_SHOW_TRIAL_DAYS, PRO_PRICE_LABEL, trialDaysLeft } from "../shared/license.ts";
+import type { TabPreview } from "../shared/messages.ts";
 import type { Settings } from "../shared/types.ts";
 
 export type ProState = "paid" | "trial" | "ended" | "locked";
+export type ProContext = "focus" | "rules" | "presets" | "and";
 
 export type ProCard = {
   /** The free trial was used up (or its start date is not believable). */
@@ -89,4 +91,41 @@ export function priceLine(): string {
 
 export function trialButtonLabel(): string {
   return t("tryFreeDays", ONLY_SHOW_TRIAL_DAYS);
+}
+
+/** Context-specific description and live preview line for the unified Tamis Pro card. */
+export function proContextCopy(
+  context: ProContext,
+  preview?: TabPreview | null,
+  tabCount?: number,
+): { title: string; body: string; previewLine: string | null } {
+  switch (context) {
+    case "rules": {
+      let previewLine: string | null = null;
+      if (preview && preview.followedFiltered > 0) {
+        previewLine =
+          preview.followedFiltered === 1
+            ? t("previewFollowingOne")
+            : t("previewFollowingMany", preview.followedFiltered);
+      } else if (preview && preview.quoteFiltered > 0) {
+        previewLine =
+          preview.quoteFiltered === 1
+            ? t("previewQuotesOne")
+            : t("previewQuotesMany", preview.quoteFiltered);
+      }
+      return { title: t("proTitle"), body: t("proRulesBody"), previewLine };
+    }
+    case "presets":
+      return { title: t("proTitle"), body: t("proPresetsBody"), previewLine: null };
+    case "and": {
+      const previewLine =
+        preview && preview.andCount !== null && tabCount !== undefined
+          ? t("previewAndDelta", [tabCount, preview.andCount])
+          : null;
+      return { title: t("proTitle"), body: t("proAndBody"), previewLine };
+    }
+    case "focus":
+    default:
+      return { title: t("focusMode"), body: FOCUS_BODY, previewLine: null };
+  }
 }

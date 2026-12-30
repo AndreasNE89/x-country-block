@@ -1,5 +1,5 @@
 import { uninstallUrl } from "../shared/feedback.ts";
-import { onlyShowAllowed, trialStartedAtFromUnknown } from "../shared/license.ts";
+import { hasActiveProFeature, parseSettings, SETTINGS_KEYS } from "../shared/settings.ts";
 import {
   addFocusDay,
   FOCUS_TRIAL_KEY,
@@ -55,7 +55,7 @@ export function createWinRecorder(deps: Deps): (count: number) => void {
 }
 
 /**
- * Notes a day on which Focus mode set posts aside during the free trial (not after buying).
+ * Notes a day on which a Tamis Pro feature acted during the free trial (not after buying).
  * Same once-a-day pattern as the win recorder; read by the popup's trial-ended notice.
  */
 export function createFocusRecorder(deps: Deps): (count: number) => void {
@@ -69,10 +69,9 @@ export function createFocusRecorder(deps: Deps): (count: number) => void {
     running = running.then(async () => {
       if (day === lastDay) return;
       try {
-        const stored = await deps.storage.get(["filterMode", "onlyShowPaid", "trialStartedAt", FOCUS_TRIAL_KEY]);
-        if (stored.filterMode !== "only" || stored.onlyShowPaid === true) return;
-        const started = trialStartedAtFromUnknown(stored.trialStartedAt);
-        if (!onlyShowAllowed(false, started, now())) return;
+        const stored = await deps.storage.get([...SETTINGS_KEYS, FOCUS_TRIAL_KEY]);
+        const settings = parseSettings(stored, now());
+        if (settings.onlyShowPaid || !settings.onlyShowUnlocked || !hasActiveProFeature(settings)) return;
         lastDay = day;
         const next = addFocusDay(stored[FOCUS_TRIAL_KEY], day);
         if (next) await deps.storage.set({ [FOCUS_TRIAL_KEY]: next });

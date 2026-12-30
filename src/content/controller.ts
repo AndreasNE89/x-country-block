@@ -7,6 +7,7 @@ import {
   type AboutSignals,
   type CardPaint,
   clearAllPaint,
+  COLLAPSE_ATTR,
   ensureMarkStyles,
   findNotificationRows,
   findProfileIdentity,
@@ -16,21 +17,31 @@ import {
   handleFromProfileHeader,
   HIDE_ATTR,
   isPainted,
+  KEY_ATTR,
   layoutBox,
   MARK_LABEL_CLASS,
   NO_PAINT,
   paintCard,
+  PEEK_ATTR,
   screenNameFromElement,
   screenNameFromPath,
   SLIM_ATTR,
+  surfaceForPath,
   syncThemeFlag,
   tweetIdFromArticle,
   userIdFromElement,
   viewerHandle,
 } from "../shared/hide-dom.ts";
 import { uiLanguage } from "../shared/i18n.ts";
-import { isPingMessage, type PingResponse } from "../shared/messages.ts";
-import { SETTINGS_KEYS } from "../shared/settings.ts";
+import { isPingMessage, type PingResponse, type TabPreview } from "../shared/messages.ts";
+import {
+  ALL_SURFACES,
+  effectiveExemptFollowing,
+  effectiveFilterQuotes,
+  effectiveFilterReposts,
+  SETTINGS_KEYS,
+  surfaceEnabled,
+} from "../shared/settings.ts";
 import {
   type CountryIndex,
   HOOK_ACK,
@@ -95,6 +106,7 @@ const NO_USER_CELL_ROUTES = /^\/(?:messages|i\/chat|settings|compose|i\/flow)(?:
 function heightClass(el: HTMLElement): string {
   if (el.hasAttribute(SLIM_ATTR)) return "slim";
   if (el.hasAttribute(HIDE_ATTR)) return "hidden";
+  if (el.hasAttribute(PEEK_ATTR)) return "labelled";
   for (const child of el.children) if (child.classList.contains(MARK_LABEL_CLASS)) return "labelled";
   return "shown";
 }
@@ -107,6 +119,8 @@ function paintHeightClass(paint: CardPaint): string {
       return "hidden";
     case "slim":
       return "slim";
+    case "peek":
+      return "labelled";
     case "mark":
       return paint.label ? "labelled" : "shown";
     default: {
@@ -133,6 +147,11 @@ export class ContentController {
   private readonly raf: (cb: () => void) => unknown;
   private hookPort: MessagePort | null = null;
   private readonly lookupRequested = new Set<string>();
+  private readonly peekedKeys = new Set<string>();
+  private readonly followedFilteredKeys = new Set<string>();
+  private readonly quoteFilteredKeys = new Set<string>();
+  private readonly repostFilteredKeys = new Set<string>();
+  private readonly andMatchKeys = new Set<string>();
   private gen = 0;
   private scheduled = false;
   private stopped = false;
@@ -307,8 +326,17 @@ export class ContentController {
   private settingsChanged(): void {
     this.gen += 1;
     this.counter.reset();
+    this.resetPreview();
+    this.peekedKeys.clear();
     this.persister.setAllowed(!this.deps.incognito && this.active());
     this.schedule();
+  }
+
+  private resetPreview(): void {
+    this.followedFilteredKeys.clear();
+    this.quoteFilteredKeys.clear();
+    this.repostFilteredKeys.clear();
+    this.andMatchKeys.clear();
   }
 
   private refreshSettings(): void {
@@ -438,12 +466,46 @@ export class ContentController {
 
   private readonly onClick = (event: Event): void => {
     try {
+      const target = event.target;
+      const el = target instanceof Element ? target : null;
       const handle = allowButtonHandle(event);
-      const area = this.deps.area;
-      if (!handle || !area) return;
-      addAllowedHandle(area, handle).catch(() => {
-        // extension context gone: nothing to update
-      });
+      if (handle) {
+        const card = el?.closest(`[${KEY_ATTR}]`);
+        const key = card?.getAttribute(KEY_ATTR);
+        if (key) this.peekedKeys.delete(key);
+        const area = this.deps.area;
+        if (area) {
+          addAllowedHandle(area, handle).catch(() => {
+            // extension context gone: nothing to update
+          });
+        }
+        return;
+      }
+      if (!el) return;
+      const collapseBtn = el.closest(`[${COLLAPSE_ATTR}]`);
+      if (collapseBtn) {
+        const card = collapseBtn.closest(`[${PEEK_ATTR}]`);
+        if (card instanceof HTMLElement) {
+          event.preventDefault();
+          event.stopPropagation();
+          const key = card.getAttribute(KEY_ATTR);
+          if (key) this.peekedKeys.delete(key);
+          this.painted.delete(card);
+          this.schedule();
+        }
+        return;
+      }
+      const slim = el.closest(`[${SLIM_ATTR}]`);
+      if (slim instanceof HTMLElement) {
+        const key = slim.getAttribute(KEY_ATTR);
+        if (key) {
+          event.preventDefault();
+          event.stopPropagation();
+          this.peekedKeys.add(key);
+          this.painted.delete(slim);
+          this.schedule();
+        }
+      }
     } catch {
       // fail open on DOM click error
     }
@@ -466,6 +528,19 @@ export class ContentController {
     }
   };
 
+  private previewSnapshot(pathname: string): TabPreview {
+    const settings = this.state.current;
+    const hasGeo = settings.hiddenCountryCodes.length > 0 || settings.hiddenRegionIds.length > 0;
+    const hasLang = settings.hiddenLanguageCodes.length > 0;
+    return {
+      followedFiltered: this.followedFilteredKeys.size,
+      quoteFiltered: this.quoteFilteredKeys.size,
+      repostFiltered: this.repostFilteredKeys.size,
+      andCount: hasGeo && hasLang && this.active() ? this.andMatchKeys.size : null,
+      surface: surfaceForPath(pathname),
+    };
+  }
+
   private readonly onRuntimeMessage = (
     message: unknown,
     _sender: unknown,
@@ -479,6 +554,9 @@ export class ContentController {
       // context gone
     }
     const response: PingResponse = { ok: true, count: this.count, version };
+    if (message.preview === true) {
+      response.preview = this.previewSnapshot(this.deps.win.location.pathname);
+    }
     sendResponse(response);
   };
 
@@ -501,13 +579,27 @@ export class ContentController {
       if (!this.active()) {
         this.restoreAll();
         this.counter.reset();
+        this.resetPreview();
+        this.peekedKeys.clear();
         this.sendBadge();
         return;
       }
       // A style an earlier build left in this tab (Firefox updates under open tabs) is replaced.
       ensureMarkStyles(doc, false);
       const pathname = win.location.pathname;
-      if (this.counter.enterPage(pathname)) this.gen += 1;
+      if (this.counter.enterPage(pathname)) {
+        this.gen += 1;
+        this.resetPreview();
+        this.peekedKeys.clear();
+      }
+      const surface = surfaceForPath(pathname);
+      if (!surfaceEnabled(this.state.current, surface)) {
+        this.restoreAll();
+        this.counter.reset();
+        this.resetPreview();
+        this.sendBadge();
+        return;
+      }
       this.refreshAbout(pathname);
       const ctx: PageContext = {
         viewer: viewerHandle(doc)?.toLowerCase() ?? null,
@@ -565,6 +657,21 @@ export class ContentController {
 
   private paintCards(items: CardItem[], ctx: PageContext): void {
     const changes: Change[] = [];
+    const settings = this.state.current;
+    const hasGeo = settings.hiddenCountryCodes.length > 0 || settings.hiddenRegionIds.length > 0;
+    const hasLang = settings.hiddenLanguageCodes.length > 0;
+    const computeAndPreview = hasGeo && hasLang;
+    const andSettings: Settings | null = computeAndPreview
+      ? {
+          ...settings,
+          onlyShowUnlocked: true,
+          matchLogic: "and",
+          exemptFollowing: effectiveExemptFollowing(settings),
+          filterQuotes: effectiveFilterQuotes(settings),
+          filterReposts: effectiveFilterReposts(settings),
+          enabledSurfaces: [...ALL_SURFACES],
+        }
+      : null;
     for (const item of items) {
       try {
         const key = cardKey(item.el, item.kind);
@@ -573,9 +680,14 @@ export class ContentController {
         if (prev && prev.gen === this.gen && prev.key === key && isPainted(item.el, prev.paint, key)) {
           paint = prev.paint;
         } else {
-          paint = key ? paintFor(this.verdict(item, ctx), item.kind, this.state.current) : NO_PAINT;
+          const verdict = key ? this.verdict(item, ctx) : null;
+          const peeked = Boolean(key && this.peekedKeys.has(key));
+          paint = key && verdict ? paintFor(verdict, item.kind, settings, peeked) : NO_PAINT;
           this.painted.set(item.el, { key, gen: this.gen, paint });
           if (!isPainted(item.el, paint, key)) changes.push({ el: item.el, paint, key });
+          if (key && item.kind === "tweet" && verdict) {
+            this.trackPreview(key, item.el, verdict, paint, ctx, andSettings);
+          }
         }
         if (key && item.kind !== "user") this.counter.track(key, paint.kind !== "none");
         if (item.kind === "tweet") this.maybeRequestAboutLookup(item.el, paint, ctx);
@@ -584,6 +696,28 @@ export class ContentController {
       }
     }
     this.applyChanges(items, changes);
+  }
+
+  private trackPreview(
+    key: string,
+    el: HTMLElement,
+    verdict: Verdict,
+    paint: CardPaint,
+    ctx: PageContext,
+    andSettings: Settings | null,
+  ): void {
+    const filtered = paint.kind !== "none";
+    if (filtered && verdict.authorFollowing) this.followedFilteredKeys.add(key);
+    else this.followedFilteredKeys.delete(key);
+    if (filtered && verdict.quoteOnly) this.quoteFilteredKeys.add(key);
+    else this.quoteFilteredKeys.delete(key);
+    if (filtered && verdict.isRepost) this.repostFilteredKeys.add(key);
+    else this.repostFilteredKeys.delete(key);
+    if (andSettings) {
+      const andVerdict = tweetVerdict(el, ctx, this.sources(), andSettings, this.index);
+      if (andVerdict.reason) this.andMatchKeys.add(key);
+      else this.andMatchKeys.delete(key);
+    }
   }
 
   /**
@@ -609,6 +743,7 @@ export class ContentController {
       (userId ? this.users.peek(userId) : undefined) ??
       (domHandle ? this.users.byScreenName(domHandle) : undefined);
     if (author?.basedIn) return;
+    if (effectiveExemptFollowing(settings) && author?.following === true) return;
     const handle = author?.screenName || domHandle;
     if (!handle) return;
     const lower = handle.toLowerCase();
@@ -670,7 +805,7 @@ export class ContentController {
         // fail open for this card
       }
     }
-    if (changes.some((c) => c.paint.kind === "slim")) syncThemeFlag(doc);
+    if (changes.some((c) => c.paint.kind === "slim" || c.paint.kind === "peek")) syncThemeFlag(doc);
     if (anchor) holdAnchor(anchor, win, this.raf, 4, resized);
   }
 

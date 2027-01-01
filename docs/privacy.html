@@ -174,7 +174,7 @@
       </div>
 
       <h1>Privacy policy</h1>
-      <p class="meta">Effective 30 December 2026. Tamis was previously called X Country Block.</p>
+      <p class="meta">Effective 1 January 2027. Tamis was previously called X Country Block.</p>
 
       <div class="summary">
         <ul>
@@ -218,14 +218,16 @@
           <strong>Your settings:</strong> the countries, regions and languages you pick, the filter mode,
           whether matches are highlighted instead of hidden, whether filtering is paused, the accounts
           you choose to always show, and any Tamis Pro filter rules (auto-exempt following preference,
-          active X feeds, quote/repost toggles, Place + Language AND mode) and saved filter presets.
+          active X feeds, quote/repost toggles, VPN/inaccurate-location and bio-vs-X mismatch rules,
+          Place + Language AND mode) and saved filter presets.
         </li>
         <li>
           <strong>A cache of public profile data</strong> about accounts whose posts appeared on pages you
-          opened: account ID, handle, profile location, "Account based in" or "Connected via", and account
+          opened: account ID, handle, profile location, "Account based in" or "Connected via", X's
+          location-accuracy flag (<code>location_accurate</code>), and account
           language. It lets matching keep working as you scroll without asking X again. It is used only for
           matching and is never sent anywhere. Whether you follow an account is never written to this cache.
-          Only accounts that carry a location signal are kept, at most
+          Only accounts that carry a location or location-accuracy signal are kept, at most
           5,000 of them, and each entry expires after 30 days. Nothing new is cached in private or incognito
           windows, or while no filter is active. Each time you open X in a normal window, Tamis trims the
           stored cache to these limits, even while filtering is paused or nothing is ticked. The first time

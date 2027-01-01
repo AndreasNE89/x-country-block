@@ -29,6 +29,8 @@ describe("parseSettings", () => {
       filterQuotes: true,
       filterReposts: true,
       matchLogic: "or",
+      filterInaccurateLocation: false,
+      filterLocationMismatch: false,
       presets: [],
       activePresetId: null,
     });

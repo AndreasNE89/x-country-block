@@ -253,7 +253,7 @@ body.is-paused {
 .verify-row,
 .rate-card,
 .pro-card {
-  margin: 4px 12px 6px;
+  margin: 2px 12px 4px;
 }
 
 .status-card {
@@ -331,8 +331,8 @@ body.is-paused {
 .mode-band {
   position: relative;
   flex: none;
-  margin-bottom: 13px;
-  padding: 0 12px 9px;
+  margin-bottom: 10px;
+  padding: 0 12px 8px;
   background: var(--band);
 }
 
@@ -777,7 +777,7 @@ body.is-paused {
 
 .panel {
   flex: 1 1 0;
-  min-height: 120px;
+  min-height: 92px;
   display: flex;
   flex-direction: column;
 }
@@ -790,11 +790,58 @@ body.card-open .panel {
 /* And drop what has nothing to do with the offer, so the band above it stays whole. */
 body.card-open .switch-row,
 body.card-open .rules,
+body.card-open .starter-card,
+body.card-open .starter-undo,
 body.card-open .preset-bar,
 body.card-open .preset-form,
 body.card-open .logic-bar,
 body.card-open .footer-siblings {
   display: none;
+}
+
+/* Free 1-Click Starter Packs (empty state only, compact within 340x520px) */
+
+.starter-card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0 12px 6px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.starter-heading {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.starter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.starter-actions .btn {
+  flex: 1 1 auto;
+  background: var(--bg);
+}
+
+.starter-undo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 12px 5px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--selected);
+  font-size: 11px;
+  color: var(--text);
 }
 
 /* Presets strip & compound AND bar */
@@ -804,8 +851,8 @@ body.card-open .footer-siblings {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0 12px 4px;
-  min-height: 24px;
+  margin: 0 12px 3px;
+  min-height: 22px;
 }
 
 .preset-chips {
@@ -920,7 +967,7 @@ body.card-open .footer-siblings {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0 12px 4px;
+  margin: 0 12px 3px;
   font-size: 11px;
 }
 

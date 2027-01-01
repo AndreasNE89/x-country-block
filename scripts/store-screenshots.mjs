@@ -26,6 +26,8 @@ import { decodePng, encodePng } from "./lib/png.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const at = (...parts) => join(root, ...parts);
 const show = (path) => relative(root, path).split("\\").join("/");
+const iconAt = process.argv.indexOf("--icon");
+const brandIconPath = iconAt > 0 ? process.argv[iconAt + 1] : at("store/edge-logo-300.png");
 
 const WIDTH = 1280;
 const HEIGHT = 800;
@@ -76,8 +78,8 @@ const SHOTS = [
     slug: "focus",
     scheme: "light",
     headline: "Focus mode: only the places you pick.",
-    sub: "Great for local news and match day.\n$5.99 once · 7-day free trial.",
-    points: ["Mix countries, regions and languages", "Everything else folds to one line", "No subscription, no Tamis account"],
+    sub: "Presets, following rules, VPN & mismatch filters.\n$5.99 once · 7-day free trial.",
+    points: ["Combine places & languages (OR / AND)", "Click any collapsed row to peek", "No subscription, no Tamis account"],
     storage: {
       hiddenCountryCodes: ["NO"],
       hiddenLanguageCodes: ["no"],
@@ -105,10 +107,10 @@ const SHOTS = [
     slug: "privacy",
     scheme: "light",
     headline: "Private by design.",
-    sub: "Tamis only uses what X already loaded in your tab.",
+    sub: "Runs locally in your browser with zero accounts.",
     points: [
       "Runs in your browser",
-      "No extra requests to X",
+      "Rate-limited local lookups, cached 30d",
       "No Tamis account, no analytics",
       "No flags on anyone's name",
       "Pause anytime",
@@ -232,13 +234,16 @@ function seed(storage) {
   return Object.fromEntries(Object.entries(storage).map(([key, value]) => [key, typeof value === "function" ? value() : value]));
 }
 
-/** Tile mark and wordmark from brand/, side by side. */
-function brandMark(wm, theme) {
+/** Studio app icon PNG and wordmark from brand/, side by side. */
+function brandMark(wm, theme, brandIconDataUri) {
   const tile = 52;
   const cap = 25;
   const word = wordmarkAt(wm, { x: tile + 16, y: tile / 2 + cap / 2, cap, color: theme.word, dot: theme.dot });
   const width = Math.ceil(word.box.right);
-  return `<svg width="${width}" height="${tile}" viewBox="0 0 ${width} ${tile}" aria-hidden="true">${tileMarkup({ id: "brand", x: 0, y: 0, size: tile })}${word.markup}</svg>`;
+  const iconEl = brandIconDataUri
+    ? `<image href="${brandIconDataUri}" x="0" y="0" width="${tile}" height="${tile}"/>`
+    : tileMarkup({ id: "brand", x: 0, y: 0, size: tile });
+  return `<svg width="${width}" height="${tile}" viewBox="0 0 ${width} ${tile}" aria-hidden="true">${iconEl}${word.markup}</svg>`;
 }
 
 /**
@@ -296,7 +301,7 @@ function captureSide(theme, capture) {
  * transparent layer (will-change) so Chrome draws it with greyscale
  * antialiasing instead of coloured subpixel fringes.
  */
-function composition(shot, side, { wm }) {
+function composition(shot, side, { wm, brandIconDataUri }) {
   const theme = THEMES[shot.scheme];
   const sub = shot.sub.split("\n").map(escapeHtml).join("<br>");
   const points = shot.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("");
@@ -317,7 +322,7 @@ ${side.css}
 .fine{position:absolute;left:88px;bottom:32px;font-weight:500;font-size:14px;color:${theme.muted}}
 </style></head><body>
 ${side.under}
-<div class="brand">${brandMark(wm, theme)}</div>
+<div class="brand">${brandMark(wm, theme, brandIconDataUri)}</div>
 <div class="copy">
   <h1>${escapeHtml(shot.headline)}</h1>
   <p class="sub">${sub}</p>
@@ -396,6 +401,7 @@ const version = JSON.parse(await readFile(at("package.json"), "utf8")).version;
 const [html, css, js] = await Promise.all(["popup.html", "popup.css", "popup.js"].map((file) => readFile(at("dist", file), "utf8")));
 const wm = parseWordmark(await readFile(at("brand/wordmark.svg"), "utf8"));
 const icon = await readFile(at("dist/icons/icon48.png"));
+const brandIconDataUri = existsSync(brandIconPath) ? pngSrc(await readFile(brandIconPath)) : null;
 
 await withChrome(async (page) => {
   for (const shot of SHOTS) {
@@ -419,7 +425,7 @@ await withChrome(async (page) => {
       side = popupSide(shot, THEMES[shot.scheme], capture, { icon, band });
     }
 
-    await page.load(composition(shot, side, { wm }), { width: WIDTH, height: HEIGHT, fonts: INTER_FONTS });
+    await page.load(composition(shot, side, { wm, brandIconDataUri }), { width: WIDTH, height: HEIGHT, fonts: INTER_FONTS });
     const png = encodePng(decodePng(await page.screenshot({ width: WIDTH, height: HEIGHT })), { alpha: false });
     const out = at("store/screenshots", `screenshot-${shot.n}-${shot.slug}-1280x800.png`);
     await mkdir(dirname(out), { recursive: true });

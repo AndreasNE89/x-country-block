@@ -178,13 +178,25 @@ describe("UserCache", () => {
 });
 
 describe("hasLocationSignal", () => {
-  it("is true only for location, based-in or connected-via", () => {
+  it("is true only for location, based-in, connected-via, or locationAccurate=false", () => {
     expect(hasLocationSignal(user({ userId: "a" }))).toBe(false);
     expect(hasLocationSignal(user({ userId: "a", lang: "en", screenName: "x" }))).toBe(false);
     expect(hasLocationSignal(user({ userId: "a", location: "" }))).toBe(false);
+    expect(hasLocationSignal(user({ userId: "a", locationAccurate: true }))).toBe(false);
+    expect(hasLocationSignal(user({ userId: "a", locationAccurate: false }))).toBe(true);
     expect(hasLocationSignal(user({ userId: "a", location: "Oslo" }))).toBe(true);
     expect(hasLocationSignal(user({ userId: "a", basedIn: "Norway" }))).toBe(true);
     expect(hasLocationSignal(user({ userId: "a", connectedVia: "Norway App Store" }))).toBe(true);
+  });
+
+  it("persists locationAccurate=false rows in mergeStoredRows even without a place string", () => {
+    const merged = mergeStoredRows(
+      [],
+      [stored({ userId: "vpn-only", screenName: "vpn", locationAccurate: false })],
+      NOW,
+    );
+    expect(merged.map((r) => r.userId)).toEqual(["vpn-only"]);
+    expect(merged[0]?.locationAccurate).toBe(false);
   });
 });
 

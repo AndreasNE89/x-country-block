@@ -31,6 +31,8 @@ export function presetFromSettings(settings: Settings, name: string, id: string)
     enabledSurfaces: [...settings.enabledSurfaces],
     filterQuotes: settings.filterQuotes,
     filterReposts: settings.filterReposts,
+    filterInaccurateLocation: settings.filterInaccurateLocation,
+    filterLocationMismatch: settings.filterLocationMismatch,
   };
 }
 
@@ -74,6 +76,8 @@ export function applyPresetPatch(preset: FilterPreset): Record<string, unknown> 
     enabledSurfaces: [...preset.enabledSurfaces],
     filterQuotes: preset.filterQuotes,
     filterReposts: preset.filterReposts,
+    filterInaccurateLocation: preset.filterInaccurateLocation,
+    filterLocationMismatch: preset.filterLocationMismatch,
     activePresetId: preset.id,
   };
 }
@@ -105,6 +109,8 @@ export function presetMatchesSettings(preset: FilterPreset, settings: Settings):
     preset.exemptFollowing === settings.exemptFollowing &&
     preset.filterQuotes === settings.filterQuotes &&
     preset.filterReposts === settings.filterReposts &&
+    preset.filterInaccurateLocation === settings.filterInaccurateLocation &&
+    preset.filterLocationMismatch === settings.filterLocationMismatch &&
     sameSet(preset.hiddenCountryCodes, settings.hiddenCountryCodes) &&
     sameSet(preset.hiddenLanguageCodes, settings.hiddenLanguageCodes) &&
     sameSet(preset.hiddenRegionIds, settings.hiddenRegionIds) &&

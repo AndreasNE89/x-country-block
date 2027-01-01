@@ -37,6 +37,8 @@ import { isPingMessage, type PingResponse, type TabPreview } from "../shared/mes
 import {
   ALL_SURFACES,
   effectiveExemptFollowing,
+  effectiveFilterInaccurateLocation,
+  effectiveFilterLocationMismatch,
   effectiveFilterQuotes,
   effectiveFilterReposts,
   SETTINGS_KEYS,
@@ -151,6 +153,8 @@ export class ContentController {
   private readonly followedFilteredKeys = new Set<string>();
   private readonly quoteFilteredKeys = new Set<string>();
   private readonly repostFilteredKeys = new Set<string>();
+  private readonly inaccurateKeys = new Set<string>();
+  private readonly mismatchKeys = new Set<string>();
   private readonly andMatchKeys = new Set<string>();
   private gen = 0;
   private scheduled = false;
@@ -336,6 +340,8 @@ export class ContentController {
     this.followedFilteredKeys.clear();
     this.quoteFilteredKeys.clear();
     this.repostFilteredKeys.clear();
+    this.inaccurateKeys.clear();
+    this.mismatchKeys.clear();
     this.andMatchKeys.clear();
   }
 
@@ -536,6 +542,8 @@ export class ContentController {
       followedFiltered: this.followedFilteredKeys.size,
       quoteFiltered: this.quoteFilteredKeys.size,
       repostFiltered: this.repostFilteredKeys.size,
+      inaccurateCount: this.inaccurateKeys.size,
+      mismatchCount: this.mismatchKeys.size,
       andCount: hasGeo && hasLang && this.active() ? this.andMatchKeys.size : null,
       surface: surfaceForPath(pathname),
     };
@@ -669,6 +677,8 @@ export class ContentController {
           exemptFollowing: effectiveExemptFollowing(settings),
           filterQuotes: effectiveFilterQuotes(settings),
           filterReposts: effectiveFilterReposts(settings),
+          filterInaccurateLocation: effectiveFilterInaccurateLocation(settings),
+          filterLocationMismatch: effectiveFilterLocationMismatch(settings),
           enabledSurfaces: [...ALL_SURFACES],
         }
       : null;
@@ -713,6 +723,10 @@ export class ContentController {
     else this.quoteFilteredKeys.delete(key);
     if (filtered && verdict.isRepost) this.repostFilteredKeys.add(key);
     else this.repostFilteredKeys.delete(key);
+    if (verdict.authorInaccurate) this.inaccurateKeys.add(key);
+    else this.inaccurateKeys.delete(key);
+    if (verdict.authorMismatch) this.mismatchKeys.add(key);
+    else this.mismatchKeys.delete(key);
     if (andSettings) {
       const andVerdict = tweetVerdict(el, ctx, this.sources(), andSettings, this.index);
       if (andVerdict.reason) this.andMatchKeys.add(key);
@@ -729,7 +743,12 @@ export class ContentController {
     const port = this.hookPort;
     if (!port || !ctx.viewer) return;
     const settings = this.state.current;
-    if (settings.hiddenCountryCodes.length === 0 && settings.hiddenRegionIds.length === 0) return;
+    const wantsAbout =
+      settings.hiddenCountryCodes.length > 0 ||
+      settings.hiddenRegionIds.length > 0 ||
+      effectiveFilterInaccurateLocation(settings) ||
+      effectiveFilterLocationMismatch(settings);
+    if (!wantsAbout) return;
     const needsCheck =
       paint.kind === "none" ||
       (paint.kind === "slim" && paint.reason.includes("unknown"));
@@ -742,7 +761,7 @@ export class ContentController {
     const author =
       (userId ? this.users.peek(userId) : undefined) ??
       (domHandle ? this.users.byScreenName(domHandle) : undefined);
-    if (author?.basedIn) return;
+    if (author?.basedIn || typeof author?.locationAccurate === "boolean") return;
     if (effectiveExemptFollowing(settings) && author?.following === true) return;
     const handle = author?.screenName || domHandle;
     if (!handle) return;

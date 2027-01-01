@@ -725,5 +725,79 @@
         "content": "$1"
       }
     }
+  },
+  "starterHeading": {
+    "message": "Démarrage rapide · Gratuit"
+  },
+  "starterKeepMyLang": {
+    "message": "Garder seulement $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "starterHighlight": {
+    "message": "Tester en surbrillance"
+  },
+  "starterAppliedLang": {
+    "message": "Autres grandes langues masquées. Annulable en un clic."
+  },
+  "starterAppliedHighlight": {
+    "message": "Régions globales surlignées pour apercevoir les filtres."
+  },
+  "starterUndone": {
+    "message": "Démarrage rapide annulé."
+  },
+  "filterInaccurateLabel": {
+    "message": "Masquer VPN / lieu imprécis"
+  },
+  "filterMismatchLabel": {
+    "message": "Masquer l'écart pays bio vs X"
+  },
+  "proInaccurateBody": {
+    "message": "Filtrez les posts dont X signale le pays comme pouvant être imprécis (VPN ou voyage), même sans pays coché."
+  },
+  "proMismatchBody": {
+    "message": "Filtrez les posts dont le lieu de profil indique un autre pays que « Compte basé en » sur X (les textes fantaisistes sont ignorés)."
+  },
+  "previewInaccurateOne": {
+    "message": "1 post sur cet onglet est signalé par X comme pouvant être imprécis."
+  },
+  "previewInaccurateMany": {
+    "message": "$COUNT$ posts sur cet onglet sont signalés par X comme pouvant être imprécis.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewMismatchOne": {
+    "message": "1 post sur cet onglet présente un écart entre la bio et « Compte basé en »."
+  },
+  "previewMismatchMany": {
+    "message": "$COUNT$ posts sur cet onglet présentent un écart entre la bio et « Compte basé en ».",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewFlaggedShort": {
+    "message": "$COUNT$ signalés",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusInaccurate": {
+    "message": "lieux imprécis"
+  },
+  "statusMismatch": {
+    "message": "écarts bio vs X"
+  },
+  "statusSettingAside": {
+    "message": "Mis de côté :"
   }
 }

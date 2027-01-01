@@ -345,6 +345,8 @@ describe("Auto-exempt Following, Surfaces, Reposts, Click-to-Peek & Live Preview
       followedFiltered: 1,
       quoteFiltered: 1,
       repostFiltered: 1,
+      inaccurateCount: 0,
+      mismatchCount: 0,
       andCount: 1,
       surface: "home",
     });
@@ -710,5 +712,280 @@ describe("Presets, JSON Backup & Unified Tamis Pro Trial ($5.99)", () => {
     createFocusRecorder({ storage: freeHide, now: () => NOW })(2);
     await flush();
     expect(freeHide.data[FOCUS_TRIAL_KEY]).toBeUndefined();
+  });
+});
+
+describe("F3b: Standalone VPN / location-accuracy & bio-vs-X mismatch rules", () => {
+  it("matches locationAccurate=false standalone in Hide, Highlight, and Focus (overriding nominal country unless exempt)", async () => {
+    document.body.innerHTML = `
+      <nav><a data-testid="AppTabBar_Profile_Link" href="/me">Profile</a></nav>
+      <div data-testid="cellInnerDiv"><article id="a1"><a href="/vpnuser/status/1">x</a></article></div>
+      <div data-testid="cellInnerDiv"><article id="a2"><a href="/cleanuser/status/2">x</a></article></div>
+      <div data-testid="cellInnerDiv"><article id="a3"><a href="/vpnfriend/status/3">x</a></article></div>
+    `;
+    // Standalone Hide mode: ZERO country/region/language picks!
+    const h = await setupController({
+      filterInaccurateLocation: true,
+      onlyShowPaid: true,
+      exemptFollowing: true,
+    });
+    activeController = h.controller;
+    h.post(
+      [
+        user({ userId: "1", screenName: "vpnuser", basedIn: "United States", locationAccurate: false }),
+        user({ userId: "2", screenName: "cleanuser", basedIn: "United States", locationAccurate: true }),
+        user({ userId: "3", screenName: "vpnfriend", basedIn: "United States", locationAccurate: false, following: true }),
+      ],
+      [
+        tweet({ tweetId: "1", authorId: "1", lang: "en" }),
+        tweet({ tweetId: "2", authorId: "2", lang: "en" }),
+        tweet({ tweetId: "3", authorId: "3", lang: "en" }),
+      ],
+    );
+    await h.frame();
+
+    expect(document.getElementById("a1")!.getAttribute(HIDE_ATTR)).toBe(
+      "Location flagged as possibly inaccurate (VPN/travel)",
+    );
+    expect(document.getElementById("a2")!.hasAttribute(HIDE_ATTR)).toBe(false);
+    // Followed author is still exempted when exemptFollowing=true.
+    expect(document.getElementById("a3")!.hasAttribute(HIDE_ATTR)).toBe(false);
+
+    // Highlight mode shows clear internal note without doubling "(may be inaccurate)".
+    await h.area.set({ markOnly: true });
+    await h.frame();
+    expect(document.getElementById("a1")!.getAttribute("data-xcb-mark")).toBe(
+      "Location flagged as possibly inaccurate (VPN/travel)",
+    );
+
+    // Focus mode with US ticked still excludes vpnuser into clickable slim row, while keeping cleanuser & vpnfriend.
+    await h.area.set({ markOnly: false, filterMode: "only", hiddenCountryCodes: ["US"] });
+    await h.frame();
+    expect(document.getElementById("a1")!.hasAttribute(SLIM_ATTR)).toBe(true);
+    expect(document.getElementById("a1")!.getAttribute(HIDE_ATTR)).toBe(
+      "Location flagged as possibly inaccurate (VPN/travel)",
+    );
+    expect(document.getElementById("a2")!.hasAttribute(HIDE_ATTR)).toBe(false);
+    expect(document.getElementById("a3")!.hasAttribute(HIDE_ATTR)).toBe(false);
+  });
+
+  it("matches bio-vs-X mismatch ONLY when both bio and basedIn resolve to distinct canonical ISO countries (never vanity text)", async () => {
+    document.body.innerHTML = `
+      <nav><a data-testid="AppTabBar_Profile_Link" href="/me">Profile</a></nav>
+      <div data-testid="cellInnerDiv"><article id="a1"><a href="/mismatch/status/1">x</a></article></div>
+      <div data-testid="cellInnerDiv"><article id="a2"><a href="/same/status/2">x</a></article></div>
+      <div data-testid="cellInnerDiv"><article id="a3"><a href="/vanity/status/3">x</a></article></div>
+      <div data-testid="cellInnerDiv"><article id="a4"><a href="/regiononly/status/4">x</a></article></div>
+      <div data-testid="cellInnerDiv"><article id="a5"><a href="/missing/status/5">x</a></article></div>
+    `;
+    // Standalone with zero country/region/language picks!
+    const h = await setupController({
+      filterLocationMismatch: true,
+      onlyShowPaid: true,
+    });
+    activeController = h.controller;
+    h.post(
+      [
+        user({ userId: "1", screenName: "mismatch", location: "Austin, TX", basedIn: "India" }),
+        user({ userId: "2", screenName: "same", location: "Boston, MA", basedIn: "United States" }),
+        user({ userId: "3", screenName: "vanity", location: "Mar-a-Lago", basedIn: "Nigeria" }),
+        user({ userId: "4", screenName: "regiononly", location: "London, UK", basedIn: "Europe" }),
+        user({ userId: "5", screenName: "missing", location: null, basedIn: "India" }),
+      ],
+      [
+        tweet({ tweetId: "1", authorId: "1", lang: "en" }),
+        tweet({ tweetId: "2", authorId: "2", lang: "en" }),
+        tweet({ tweetId: "3", authorId: "3", lang: "en" }),
+        tweet({ tweetId: "4", authorId: "4", lang: "en" }),
+        tweet({ tweetId: "5", authorId: "5", lang: "en" }),
+      ],
+    );
+    await h.frame();
+
+    expect(document.getElementById("a1")!.getAttribute(HIDE_ATTR)).toContain("Bio location differs from Account based in");
+    expect(document.getElementById("a2")!.hasAttribute(HIDE_ATTR)).toBe(false);
+    expect(document.getElementById("a3")!.hasAttribute(HIDE_ATTR)).toBe(false);
+    expect(document.getElementById("a4")!.hasAttribute(HIDE_ATTR)).toBe(false);
+    expect(document.getElementById("a5")!.hasAttribute(HIDE_ATTR)).toBe(false);
+  });
+
+  it("requests AboutAccountQuery when F3b is active standalone, falls back to false when locked, and reports live preview counts", async () => {
+    document.body.innerHTML = `<nav><a data-testid="AppTabBar_Profile_Link" href="/me">Profile</a></nav>`;
+    const h = await setupController({
+      filterInaccurateLocation: true,
+      filterLocationMismatch: true,
+      onlyShowPaid: true,
+    });
+    activeController = h.controller;
+
+    const lookups: string[] = [];
+    const channel = new MessageChannel();
+    channel.port1.onmessage = (event) => {
+      const msg = event.data as { type?: string; screenName?: string };
+      if (msg.type === HOOK_LOOKUP && msg.screenName) lookups.push(msg.screenName);
+    };
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: { source: HOOK_SOURCE, type: HOOK_INSTALLED, token: "t-f3b" },
+        origin: window.location.origin,
+        source: window,
+        ports: [channel.port2],
+      }),
+    );
+    await h.frame();
+    channel.port1.postMessage({
+      source: HOOK_SOURCE,
+      type: "graphql",
+      v: HOOK_VERSION,
+      users: [
+        user({ userId: "30", screenName: "needs_about", location: "Austin, TX" }),
+        user({ userId: "31", screenName: "vpn_known", basedIn: "Nigeria", locationAccurate: false }),
+        user({ userId: "32", screenName: "mismatch_known", location: "London, UK", basedIn: "India" }),
+      ],
+      tweets: [
+        tweet({ tweetId: "301", authorId: "30", lang: "en" }),
+        tweet({ tweetId: "302", authorId: "31", lang: "en" }),
+        tweet({ tweetId: "303", authorId: "32", lang: "en" }),
+      ],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div data-testid="cellInnerDiv"><article id="a301"><a href="/needs_about/status/301">x</a></article></div>` +
+        `<div data-testid="cellInnerDiv"><article id="a302"><a href="/vpn_known/status/302">x</a></article></div>` +
+        `<div data-testid="cellInnerDiv"><article id="a303"><a href="/mismatch_known/status/303">x</a></article></div>`,
+    );
+    await h.frame();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(lookups).toEqual(["needs_about"]);
+
+    // When unpaid/locked (with a free language pick active), neither F3b rule hides posts,
+    // yet preview reports live inaccurateCount and mismatchCount on the tab!
+    await h.area.set({ onlyShowPaid: false, hiddenLanguageCodes: ["fr"] });
+    await h.frame();
+    expect(document.getElementById("a302")!.hasAttribute(HIDE_ATTR)).toBe(false);
+    expect(document.getElementById("a303")!.hasAttribute(HIDE_ATTR)).toBe(false);
+    expect(h.ping(true).preview).toMatchObject({
+      inaccurateCount: 1,
+      mismatchCount: 1,
+    });
+    channel.port1.close();
+  });
+
+  it("round-trips filterInaccurateLocation and filterLocationMismatch in presets and JSON backup", () => {
+    const s = parseSettings(
+      {
+        filterInaccurateLocation: true,
+        filterLocationMismatch: true,
+        onlyShowPaid: true,
+      },
+      NOW,
+    );
+    const saved = savePreset(s, "Signal Guard", NOW);
+    expect(saved.ok).toBe(true);
+    if (!saved.ok) return;
+    expect(saved.preset.filterInaccurateLocation).toBe(true);
+    expect(saved.preset.filterLocationMismatch).toBe(true);
+    const patch = applyPresetPatch(saved.preset);
+    expect(patch.filterInaccurateLocation).toBe(true);
+    expect(patch.filterLocationMismatch).toBe(true);
+
+    const json = JSON.stringify(exportSettingsBackup(s));
+    const imported = parseSettingsBackup(json);
+    expect(imported?.filterInaccurateLocation).toBe(true);
+    expect(imported?.filterLocationMismatch).toBe(true);
+  });
+
+  it("shows free 1-click Starter Packs in empty state with 1-click Undo, hides when F3b is active, and shows live F3b locked previews", async () => {
+    document.body.innerHTML = BODY;
+    const store = memoryArea({});
+    const api = {
+      i18n: { getUILanguage: () => "de-DE" },
+      storage: { local: store },
+      tabs: {
+        query: vi.fn(async () => [{ id: 7, url: "https://x.com/home" }]),
+        sendMessage: vi.fn(async () => ({
+          ok: true,
+          count: 5,
+          version: "0.6.0",
+          preview: {
+            followedFiltered: 0,
+            quoteFiltered: 0,
+            repostFiltered: 0,
+            inaccurateCount: 2,
+            mismatchCount: 3,
+            andCount: null,
+            surface: "home",
+          },
+        })),
+        reload: vi.fn(),
+        create: vi.fn(),
+      },
+      permissions: { contains: vi.fn(async () => true), request: vi.fn(async () => true) },
+      action: {},
+      runtime: {},
+    };
+    activePopup = startPopup({
+      api: api as unknown as typeof chrome,
+      doc: document,
+      now: () => NOW,
+      prod: true,
+      pollMs: 0,
+      firefox: false,
+    });
+    await activePopup.ready;
+    await new Promise((r) => setTimeout(r, 10));
+
+    // Empty state: Starter Packs visible, zero paywall, detects German UI language.
+    expect(document.getElementById("starter-card")!.hidden).toBe(false);
+    expect(document.getElementById("starter-lang")!.textContent).toBe("Keep only German");
+    expect(document.getElementById("pro-card")!.hidden).toBe(true);
+
+    // Locked F3b preview badges show exact tab counts.
+    expect(document.getElementById("inaccurate-preview")!.textContent).toBe("2 on this tab");
+    expect(document.getElementById("mismatch-preview")!.textContent).toBe("3 on this tab");
+    expect(document.getElementById("rules-badge")!.textContent).toContain("5 flagged");
+
+    // 1-click "Keep only German" (100% FREE Hide mode) hides other major languages & shows Undo.
+    document.getElementById("starter-lang")!.click();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(document.getElementById("pro-card")!.hidden).toBe(true);
+    expect(store.data.filterMode).toBe("hide");
+    expect(store.data.markOnly).toBe(false);
+    expect(store.data.hiddenLanguageCodes as string[]).toContain("en");
+    expect(store.data.hiddenLanguageCodes as string[]).not.toContain("de");
+    expect(document.getElementById("starter-card")!.hidden).toBe(true);
+    expect(document.getElementById("starter-undo")!.hidden).toBe(false);
+
+    // 1-click Undo restores clean empty state.
+    document.getElementById("starter-undo-btn")!.click();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(store.data.hiddenLanguageCodes).toEqual([]);
+    expect(document.getElementById("starter-card")!.hidden).toBe(false);
+    expect(document.getElementById("starter-undo")!.hidden).toBe(true);
+
+    // 1-click "Preview with Highlight" (100% FREE Highlight mode) marks global regions.
+    document.getElementById("starter-highlight")!.click();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(store.data.markOnly).toBe(true);
+    expect(store.data.hiddenRegionIds).toEqual(["EUROPE", "NORTH_AMERICA", "ASIA"]);
+    expect(document.getElementById("pro-card")!.hidden).toBe(true);
+    document.getElementById("starter-undo-btn")!.click();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(store.data.markOnly).toBe(false);
+    expect(store.data.hiddenRegionIds).toEqual([]);
+
+    // Clicking locked F3b mismatch switch opens Pro card with exact live mismatch preview;
+    // starting 7-day trial activates mismatch standalone in Hide mode and hides Starter Packs!
+    document.getElementById("filter-mismatch")!.click();
+    expect(document.getElementById("pro-card")!.hidden).toBe(false);
+    expect(document.getElementById("pro-preview")!.textContent).toContain("3 posts on this tab");
+    document.getElementById("pro-trial")!.click();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(store.data.filterLocationMismatch).toBe(true);
+    expect(store.data.filterMode).toBe("hide");
+    expect(document.getElementById("starter-card")!.hidden).toBe(true);
+    expect(document.getElementById("status")!.textContent).toBe("Hiding bio vs X mismatches");
+    expect(document.getElementById("status-count")!.textContent).toBe("5 on this tab");
   });
 });

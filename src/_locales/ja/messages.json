@@ -725,5 +725,79 @@
         "content": "$1"
       }
     }
+  },
+  "starterHeading": {
+    "message": "クイックスタート・無料"
+  },
+  "starterKeepMyLang": {
+    "message": "$LANG$のみ残す",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "starterHighlight": {
+    "message": "ハイライトで試す"
+  },
+  "starterAppliedLang": {
+    "message": "他の主要言語を非表示にしました。いつでも戻せます。"
+  },
+  "starterAppliedHighlight": {
+    "message": "一致表示を試すため主要地域をハイライト中です。"
+  },
+  "starterUndone": {
+    "message": "クイックスタートを取り消しました。"
+  },
+  "filterInaccurateLabel": {
+    "message": "VPN / 不正確な所在地を非表示"
+  },
+  "filterMismatchLabel": {
+    "message": "プロフィールとX所在国の不一致を非表示"
+  },
+  "proInaccurateBody": {
+    "message": "Xが所在地を不正確の可能性あり（VPN・旅行）と示すアカウントのポストを、国未選択でも単体でフィルターします。"
+  },
+  "proMismatchBody": {
+    "message": "プロフィールの場所とXの「アカウントの所在地」が異なる国のポストをフィルターします（架空の地名は無視します）。"
+  },
+  "previewInaccurateOne": {
+    "message": "このタブで1件がXにより不正確の可能性ありと示されています。"
+  },
+  "previewInaccurateMany": {
+    "message": "このタブで$COUNT$件がXにより不正確の可能性ありと示されています。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewMismatchOne": {
+    "message": "このタブで1件がプロフィールと所在国の不一致です。"
+  },
+  "previewMismatchMany": {
+    "message": "このタブで$COUNT$件がプロフィールと所在国の不一致です。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewFlaggedShort": {
+    "message": "$COUNT$ 件検出",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusInaccurate": {
+    "message": "不正確な所在地"
+  },
+  "statusMismatch": {
+    "message": "所在国の不一致"
+  },
+  "statusSettingAside": {
+    "message": "折りたたみ中:"
   }
 }

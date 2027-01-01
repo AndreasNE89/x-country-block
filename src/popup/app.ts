@@ -5,6 +5,8 @@ import { hasPurchaseConsent, requestPurchaseConsent } from "../shared/data-conse
 import {
   ALL_SURFACES,
   effectiveExemptFollowing,
+  effectiveFilterInaccurateLocation,
+  effectiveFilterLocationMismatch,
   effectiveFilterQuotes,
   effectiveFilterReposts,
   effectiveMatchLogic,
@@ -54,6 +56,12 @@ import {
 import { applyPresetPatch, presetMatchesSettings, removePreset, savePreset } from "./presets.ts";
 import { mountRateCard, type RateCardHandle } from "./rate-card.ts";
 import { FOCUS_BODY, priceLine, type ProContext, proContextCopy, proView, trialButtonLabel, unlockLabel } from "./pro.ts";
+import {
+  keepOnlyMyLanguagePatch,
+  previewHighlightPatch,
+  showStarterPacks,
+  starterLanguageLabel,
+} from "./starters.ts";
 import { countText, highlightHelp, type PageState, pageNote, statusSummary, statusText } from "./status.ts";
 
 export type PopupOptions = {
@@ -148,6 +156,12 @@ export function startPopup(options: PopupOptions): PopupHandle {
     verifyRetry: $<HTMLButtonElement>("verify-retry"),
     verifyConfirm: $<HTMLButtonElement>("verify-confirm"),
     verifyDismiss: $<HTMLButtonElement>("verify-dismiss"),
+    starterCard: doc.getElementById("starter-card"),
+    starterLang: doc.getElementById("starter-lang") as HTMLButtonElement | null,
+    starterHighlight: doc.getElementById("starter-highlight") as HTMLButtonElement | null,
+    starterUndo: doc.getElementById("starter-undo"),
+    starterUndoText: doc.getElementById("starter-undo-text"),
+    starterUndoBtn: doc.getElementById("starter-undo-btn") as HTMLButtonElement | null,
     presetBar: doc.getElementById("preset-bar"),
     presetChips: doc.getElementById("preset-chips") as HTMLUListElement | null,
     presetAdd: doc.getElementById("preset-add") as HTMLButtonElement | null,
@@ -172,6 +186,10 @@ export function startPopup(options: PopupOptions): PopupHandle {
     quotesPreview: doc.getElementById("quotes-preview"),
     filterReposts: doc.getElementById("filter-reposts") as HTMLButtonElement | null,
     repostsPreview: doc.getElementById("reposts-preview"),
+    filterInaccurate: doc.getElementById("filter-inaccurate") as HTMLButtonElement | null,
+    inaccuratePreview: doc.getElementById("inaccurate-preview"),
+    filterMismatch: doc.getElementById("filter-mismatch") as HTMLButtonElement | null,
+    mismatchPreview: doc.getElementById("mismatch-preview"),
     backupExport: doc.getElementById("backup-export") as HTMLButtonElement | null,
     backupCopy: doc.getElementById("backup-copy") as HTMLButtonElement | null,
     backupImportToggle: doc.getElementById("backup-import-toggle") as HTMLButtonElement | null,
@@ -228,6 +246,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
   let reloadUntil = 0;
   // What the tray's Undo writes back: the cleared picks, plus the mode when clearing also changed it.
   let undo: Raw | null = null;
+  let starterUndo: { prev: Raw; text: string } | null = null;
   let changedEarly = false;
   // Tamis may not run on its thank-you page, so a payment would not unlock on its own.
   let paidPageBlocked = false;
@@ -341,6 +360,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
     doc.body.classList.toggle("is-paused", !settings.enabled);
     paintStatus();
     paintMode();
+    paintStarters();
     paintPresets();
     paintLogic();
     paintPro();
@@ -466,6 +486,27 @@ export function startPopup(options: PopupOptions): PopupHandle {
     ui.restoreSubmit.textContent = verifying ? t("checking") : t("restore");
   }
 
+  function detectedUiLanguage(): string | undefined {
+    try {
+      return api.i18n?.getUILanguage?.() ?? doc.defaultView?.navigator?.language;
+    } catch {
+      return undefined;
+    }
+  }
+
+  function paintStarters(): void {
+    if (!ui.starterCard) return;
+    const show = showStarterPacks(settings) && !undo && !starterUndo && !cardOpen;
+    ui.starterCard.hidden = !show;
+    if (ui.starterLang) {
+      ui.starterLang.textContent = t("starterKeepMyLang", starterLanguageLabel(detectedUiLanguage()));
+    }
+    if (ui.starterUndo && ui.starterUndoText) {
+      ui.starterUndo.hidden = !starterUndo || cardOpen;
+      ui.starterUndoText.textContent = starterUndo?.text ?? "";
+    }
+  }
+
   function paintPresets(): void {
     if (!ui.presetBar || !ui.presetChips || !ui.presetAdd) return;
     const unlocked = settings.onlyShowUnlocked;
@@ -557,11 +598,15 @@ export function startPopup(options: PopupOptions): PopupHandle {
     const followingOn = effectiveExemptFollowing(settings);
     const quotesOn = effectiveFilterQuotes(settings);
     const repostsOn = effectiveFilterReposts(settings);
+    const inaccurateOn = effectiveFilterInaccurateLocation(settings);
+    const mismatchOn = effectiveFilterLocationMismatch(settings);
     const activeSurfaces = unlocked ? settings.enabledSurfaces : ALL_SURFACES;
 
     if (ui.exemptFollowing) ui.exemptFollowing.setAttribute("aria-checked", String(followingOn));
     if (ui.filterQuotes) ui.filterQuotes.setAttribute("aria-checked", String(quotesOn));
     if (ui.filterReposts) ui.filterReposts.setAttribute("aria-checked", String(repostsOn));
+    if (ui.filterInaccurate) ui.filterInaccurate.setAttribute("aria-checked", String(inaccurateOn));
+    if (ui.filterMismatch) ui.filterMismatch.setAttribute("aria-checked", String(mismatchOn));
 
     if (ui.surfacePills) {
       for (const btn of ui.surfacePills.querySelectorAll<HTMLButtonElement>("[data-surface]")) {
@@ -586,15 +631,33 @@ export function startPopup(options: PopupOptions): PopupHandle {
       ui.repostsPreview.hidden = repostCount <= 0;
       ui.repostsPreview.textContent = repostCount > 0 ? t("previewHiddenShort", repostCount) : "";
     }
+    const inaccurateCount = !inaccurateOn && preview ? (preview.inaccurateCount ?? 0) : 0;
+    if (ui.inaccuratePreview) {
+      ui.inaccuratePreview.hidden = inaccurateCount <= 0;
+      ui.inaccuratePreview.textContent = inaccurateCount > 0 ? t("previewHiddenShort", inaccurateCount) : "";
+    }
+    const mismatchCount = !mismatchOn && preview ? (preview.mismatchCount ?? 0) : 0;
+    if (ui.mismatchPreview) {
+      ui.mismatchPreview.hidden = mismatchCount <= 0;
+      ui.mismatchPreview.textContent = mismatchCount > 0 ? t("previewHiddenShort", mismatchCount) : "";
+    }
 
     if (ui.rulesBadge) {
       if (!unlocked) {
-        ui.rulesBadge.textContent = followCount > 0 ? `· ${t("previewFollowingShort", followCount)}` : "";
+        const flagged = inaccurateCount + mismatchCount;
+        ui.rulesBadge.textContent =
+          followCount > 0
+            ? `· ${t("previewFollowingShort", followCount)}`
+            : flagged > 0
+              ? `· ${t("previewFlaggedShort", flagged)}`
+              : "";
       } else {
         let customCount = 0;
         if (followingOn) customCount += 1;
         if (!quotesOn) customCount += 1;
         if (!repostsOn) customCount += 1;
+        if (inaccurateOn) customCount += 1;
+        if (mismatchOn) customCount += 1;
         if (activeSurfaces.length < ALL_SURFACES.length) customCount += 1;
         ui.rulesBadge.textContent = customCount > 0 ? `· ${t("rulesActiveCount", customCount)}` : "";
       }
@@ -780,11 +843,13 @@ export function startPopup(options: PopupOptions): PopupHandle {
   function togglePick(kind: PickKind, id: string, ticked: boolean): void {
     if (!loaded) return;
     undo = null;
+    starterUndo = null;
     void updateList(PICK_FIELD[kind], (list) => toggleCode(list, id, ticked));
   }
 
   function removePick(pick: Pick): void {
     undo = null;
+    starterUndo = null;
     void updateList(PICK_FIELD[pick.kind], (list) => toggleCode(list, pick.id, false));
   }
 
@@ -1168,6 +1233,47 @@ export function startPopup(options: PopupOptions): PopupHandle {
     });
   }
 
+  // --- Free 1-Click Starter Packs (empty state) ----------------------------
+
+  function applyStarter(patch: Raw, appliedText: string): void {
+    if (!loaded) return;
+    starterUndo = {
+      prev: {
+        ...currentPicks(),
+        filterMode: settings.filterMode,
+        markOnly: settings.markOnly,
+      },
+      text: appliedText,
+    };
+    undo = null;
+    void write(patch);
+    renderList();
+    say(appliedText);
+    ui.starterUndoBtn?.focus();
+  }
+
+  if (ui.starterLang) {
+    on(ui.starterLang, "click", () => {
+      applyStarter(keepOnlyMyLanguagePatch(detectedUiLanguage()), t("starterAppliedLang"));
+    });
+  }
+  if (ui.starterHighlight) {
+    on(ui.starterHighlight, "click", () => {
+      applyStarter(previewHighlightPatch(), t("starterAppliedHighlight"));
+    });
+  }
+  if (ui.starterUndoBtn) {
+    on(ui.starterUndoBtn, "click", () => {
+      if (!loaded || !starterUndo) return;
+      const restore = starterUndo.prev;
+      starterUndo = null;
+      void write(restore);
+      renderList();
+      say(t("starterUndone"));
+      ui.search.focus();
+    });
+  }
+
   // --- Presets, compound AND, rules & local JSON backup --------------------
 
   if (ui.presetAdd) {
@@ -1284,6 +1390,26 @@ export function startPopup(options: PopupOptions): PopupHandle {
         return;
       }
       void write({ filterReposts: !settings.filterReposts });
+    });
+  }
+  if (ui.filterInaccurate) {
+    on(ui.filterInaccurate, "click", () => {
+      if (!loaded) return;
+      if (!settings.onlyShowUnlocked) {
+        openCard(false, "inaccurate", { patch: { filterInaccurateLocation: true } });
+        return;
+      }
+      void write({ filterInaccurateLocation: !settings.filterInaccurateLocation });
+    });
+  }
+  if (ui.filterMismatch) {
+    on(ui.filterMismatch, "click", () => {
+      if (!loaded) return;
+      if (!settings.onlyShowUnlocked) {
+        openCard(false, "mismatch", { patch: { filterLocationMismatch: true } });
+        return;
+      }
+      void write({ filterLocationMismatch: !settings.filterLocationMismatch });
     });
   }
   if (ui.surfacePills) {
@@ -1403,6 +1529,7 @@ export function startPopup(options: PopupOptions): PopupHandle {
 
   on(ui.clearAll, "click", () => {
     if (!loaded) return;
+    starterUndo = null;
     undo = currentPicks();
     void write(Object.fromEntries(PICK_FIELDS.map((field) => [field, []])));
     ui.undoClear.focus();

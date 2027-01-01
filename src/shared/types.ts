@@ -33,6 +33,8 @@ export type FilterPreset = {
   enabledSurfaces: FilterSurface[];
   filterQuotes: boolean;
   filterReposts: boolean;
+  filterInaccurateLocation: boolean;
+  filterLocationMismatch: boolean;
 };
 
 export type Settings = {
@@ -62,6 +64,10 @@ export type Settings = {
   filterReposts: boolean;
   /** Pro: "or" (any pick) vs "and" (place AND language when both are ticked). */
   matchLogic: MatchLogic;
+  /** Pro: filter posts whose author X flags as location_accurate === false (VPN/travel). */
+  filterInaccurateLocation: boolean;
+  /** Pro: filter posts whose bio location country differs from X's Account based in country. */
+  filterLocationMismatch: boolean;
   /** Pro: saved filter presets (separate Hide / Focus configurations). */
   presets: FilterPreset[];
   /** Pro: id of the active preset, if any. */

@@ -948,5 +948,101 @@
         "example": "2"
       }
     }
+  },
+  "starterHeading": {
+    "message": "Quick start · Free",
+    "description": "Heading above the free 1-click starter pack buttons in empty state."
+  },
+  "starterKeepMyLang": {
+    "message": "Keep only $LANG$",
+    "description": "Free 1-click starter button that hides other major X languages while keeping the user's language.",
+    "placeholders": {
+      "lang": {
+        "content": "$1",
+        "example": "English"
+      }
+    }
+  },
+  "starterHighlight": {
+    "message": "Preview with Highlight",
+    "description": "Free 1-click starter button that outlines global regions so new users see how Tamis matches."
+  },
+  "starterAppliedLang": {
+    "message": "Hiding other major languages. You can undo anytime.",
+    "description": "Status banner after clicking Keep only my language."
+  },
+  "starterAppliedHighlight": {
+    "message": "Highlighting global regions to preview matches.",
+    "description": "Status banner after clicking Preview with Highlight."
+  },
+  "starterUndone": {
+    "message": "Starter pack undone.",
+    "description": "Announcement after undoing a starter pack."
+  },
+  "filterInaccurateLabel": {
+    "message": "Hide VPN / inaccurate location",
+    "description": "Pro switch filtering posts whose author X flags as possibly inaccurate."
+  },
+  "filterMismatchLabel": {
+    "message": "Hide bio vs X country mismatch",
+    "description": "Pro switch filtering posts where profile location country differs from X's Account based in."
+  },
+  "proInaccurateBody": {
+    "message": "Filter posts where X flags the author's country as possibly inaccurate (VPN or travel), even standalone with no country picks.",
+    "description": "Pro card body when opened from the inaccurate location switch."
+  },
+  "proMismatchBody": {
+    "message": "Filter posts where an author's profile location names a different country than X's Account based in label (vanity bios are ignored).",
+    "description": "Pro card body when opened from the bio vs X country mismatch switch."
+  },
+  "previewInaccurateOne": {
+    "message": "1 post on this tab is flagged as possibly inaccurate by X.",
+    "description": "Live preview line when 1 post on the tab has locationAccurate=false."
+  },
+  "previewInaccurateMany": {
+    "message": "$COUNT$ posts on this tab are flagged as possibly inaccurate by X.",
+    "description": "Live preview line when multiple posts on the tab have locationAccurate=false.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "previewMismatchOne": {
+    "message": "1 post on this tab has a bio vs Account based in mismatch.",
+    "description": "Live preview line when 1 post on the tab has a bio vs basedIn country mismatch."
+  },
+  "previewMismatchMany": {
+    "message": "$COUNT$ posts on this tab have a bio vs Account based in mismatch.",
+    "description": "Live preview line when multiple posts on the tab have bio vs basedIn country mismatches.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "previewFlaggedShort": {
+    "message": "$COUNT$ flagged",
+    "description": "Short summary badge on Filter rules when inaccurate or mismatch posts appear on this tab.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "statusInaccurate": {
+    "message": "inaccurate locations",
+    "description": "Status name when standalone inaccurate-location filter is active."
+  },
+  "statusMismatch": {
+    "message": "bio vs X mismatches",
+    "description": "Status name when standalone bio vs X mismatch filter is active."
+  },
+  "statusSettingAside": {
+    "message": "Setting aside",
+    "description": "Status lead in Focus mode when only standalone integrity rules are active."
   }
 }

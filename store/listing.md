@@ -102,7 +102,7 @@ Dashboard: item `gbealimmmdpllngehcjmgaifdmodijhm`.
 
 ### Package
 
-`release/x-country-block-0.6.0-chrome.zip`, built by `npm run build:prod`.
+`release/x-country-block-0.7.0-chrome.zip`, built by `npm run build:prod`.
 `manifest.json` is at the zip root.
 
 ### Store listing tab
@@ -187,9 +187,9 @@ slug stays).
 
 ### Files
 
-- Add-on: `release/x-country-block-0.6.0-firefox.zip`, built by
+- Add-on: `release/x-country-block-0.7.0-firefox.zip`, built by
   `npm run build:firefox:prod`.
-- Source code: `release/x-country-block-0.6.0-source.zip`, built by
+- Source code: `release/x-country-block-0.7.0-source.zip`, built by
   `npm run source:zip`. Rebuild steps are in `BUILD.md`.
 
 ### Listing fields
@@ -235,19 +235,18 @@ Feedback: after a week and 5 days on which the filter acted, the popup shows a o
 **Release notes** (the version's "What's new" field)
 
 ```
-Tamis Pro expansion ($5.99 one-time, 7-day free trial — Hide and Highlight stay free):
+New in Tamis 0.7.0 ($5.99 one-time Pro unchanged, zero new permissions — Hide, Highlight & Starter Packs stay free):
 
-• Auto-exempt followed accounts (Pro): keep posts from accounts you follow visible using passive in-memory GraphQL signals (never saved to disk), also reducing About-this-account lookups.
-• Per-surface & quote/repost rules (Pro): choose which X feeds to filter (Home, Replies, Search, Notifications, Profiles) and toggle Hide-mode quote and repost filtering.
-• Click-to-Peek on Focus mode rows: click any collapsed Focus row to peek at the post, tap "Always show @handle", or collapse it again.
-• Saved filter presets, Place + Language (AND) matching, and local JSON backup (Pro): keep separate Hide and Focus profiles and transfer settings across devices with zero accounts.
+• Free 1-Click Starter Packs: get started immediately from an empty state with "Keep only my language" or "Preview with Highlight", with 1-click Undo.
+• VPN / inaccurate-location & bio-vs-X mismatch rules (Pro): filter posts flagged by X as possibly inaccurate (VPN/travel) or where profile location and "Account based in" resolve to different countries — works standalone even with zero country picks.
+• Refreshed extension icon and store artwork, plus improved popup layout spacing.
 ```
 
 ---
 
 ## Microsoft Edge Add-ons
 
-New listing. Upload the Chrome package: `release/x-country-block-0.6.0-chrome.zip`.
+New listing. Upload the Chrome package: `release/x-country-block-0.7.0-chrome.zip`.
 
 | Field | Value |
 |-------|-------|

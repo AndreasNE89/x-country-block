@@ -4,7 +4,7 @@ import type { TabPreview } from "../shared/messages.ts";
 import type { Settings } from "../shared/types.ts";
 
 export type ProState = "paid" | "trial" | "ended" | "locked";
-export type ProContext = "focus" | "rules" | "presets" | "and";
+export type ProContext = "focus" | "rules" | "presets" | "and" | "inaccurate" | "mismatch";
 
 export type ProCard = {
   /** The free trial was used up (or its start date is not believable). */
@@ -114,6 +114,18 @@ export function proContextCopy(
             : t("previewQuotesMany", preview.quoteFiltered);
       }
       return { title: t("proTitle"), body: t("proRulesBody"), previewLine };
+    }
+    case "inaccurate": {
+      const count = preview?.inaccurateCount ?? 0;
+      const previewLine =
+        count > 0 ? (count === 1 ? t("previewInaccurateOne") : t("previewInaccurateMany", count)) : null;
+      return { title: t("proTitle"), body: t("proInaccurateBody"), previewLine };
+    }
+    case "mismatch": {
+      const count = preview?.mismatchCount ?? 0;
+      const previewLine =
+        count > 0 ? (count === 1 ? t("previewMismatchOne") : t("previewMismatchMany", count)) : null;
+      return { title: t("proTitle"), body: t("proMismatchBody"), previewLine };
     }
     case "presets":
       return { title: t("proTitle"), body: t("proPresetsBody"), previewLine: null };

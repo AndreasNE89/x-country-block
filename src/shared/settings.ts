@@ -32,6 +32,8 @@ export const SETTINGS_KEYS = [
   "filterQuotes",
   "filterReposts",
   "matchLogic",
+  "filterInaccurateLocation",
+  "filterLocationMismatch",
   "presets",
   "activePresetId",
 ] as const;
@@ -58,6 +60,8 @@ export function emptySettings(): Settings {
     filterQuotes: true,
     filterReposts: true,
     matchLogic: "or",
+    filterInaccurateLocation: false,
+    filterLocationMismatch: false,
     presets: [],
     activePresetId: null,
   };
@@ -89,6 +93,8 @@ export function parseSettings(raw: unknown, now = Date.now()): Settings {
     filterQuotes: obj.filterQuotes !== false,
     filterReposts: obj.filterReposts !== false,
     matchLogic: parseMatchLogic(obj.matchLogic),
+    filterInaccurateLocation: obj.filterInaccurateLocation === true,
+    filterLocationMismatch: obj.filterLocationMismatch === true,
     presets,
     activePresetId,
   };
@@ -115,6 +121,18 @@ export function effectiveFilterReposts(settings: Settings): boolean {
   return settings.onlyShowUnlocked ? settings.filterReposts : true;
 }
 
+export function effectiveFilterInaccurateLocation(settings: Settings): boolean {
+  return settings.onlyShowUnlocked && settings.filterInaccurateLocation;
+}
+
+export function effectiveFilterLocationMismatch(settings: Settings): boolean {
+  return settings.onlyShowUnlocked && settings.filterLocationMismatch;
+}
+
+export function hasStandaloneIntegrityFilter(settings: Settings): boolean {
+  return effectiveFilterInaccurateLocation(settings) || effectiveFilterLocationMismatch(settings);
+}
+
 export function surfaceEnabled(settings: Settings, surface: FilterSurface | null): boolean {
   if (!surface || !settings.onlyShowUnlocked) return true;
   return settings.enabledSurfaces.includes(surface);
@@ -126,6 +144,7 @@ export function hasActiveProFeature(settings: Settings): boolean {
   if (settings.exemptFollowing) return true;
   if (settings.matchLogic === "and") return true;
   if (!settings.filterQuotes || !settings.filterReposts) return true;
+  if (settings.filterInaccurateLocation || settings.filterLocationMismatch) return true;
   if (settings.enabledSurfaces.length < ALL_SURFACES.length) return true;
   if (settings.activePresetId !== null) return true;
   return false;
@@ -199,6 +218,8 @@ export function normalizePresets(value: unknown): FilterPreset[] {
       enabledSurfaces: normalizeSurfaces(obj.enabledSurfaces),
       filterQuotes: obj.filterQuotes !== false,
       filterReposts: obj.filterReposts !== false,
+      filterInaccurateLocation: obj.filterInaccurateLocation === true,
+      filterLocationMismatch: obj.filterLocationMismatch === true,
     });
   }
   return out;
@@ -222,6 +243,8 @@ export type SettingsBackup = {
   filterQuotes: boolean;
   filterReposts: boolean;
   matchLogic: MatchLogic;
+  filterInaccurateLocation: boolean;
+  filterLocationMismatch: boolean;
   presets: FilterPreset[];
   activePresetId: string | null;
 };
@@ -241,6 +264,8 @@ export function exportSettingsBackup(settings: Settings): SettingsBackup {
     filterQuotes: settings.filterQuotes,
     filterReposts: settings.filterReposts,
     matchLogic: settings.matchLogic,
+    filterInaccurateLocation: settings.filterInaccurateLocation,
+    filterLocationMismatch: settings.filterLocationMismatch,
     presets: settings.presets.map((p) => ({
       ...p,
       hiddenCountryCodes: [...p.hiddenCountryCodes],
@@ -281,6 +306,8 @@ export function parseSettingsBackup(rawText: string): BackupImportFields | null 
     filterQuotes: obj.filterQuotes,
     filterReposts: obj.filterReposts,
     matchLogic: obj.matchLogic,
+    filterInaccurateLocation: obj.filterInaccurateLocation,
+    filterLocationMismatch: obj.filterLocationMismatch,
     presets: obj.presets,
     activePresetId: obj.activePresetId,
   });
@@ -296,6 +323,8 @@ export function parseSettingsBackup(rawText: string): BackupImportFields | null 
     filterQuotes: normalized.filterQuotes,
     filterReposts: normalized.filterReposts,
     matchLogic: normalized.matchLogic,
+    filterInaccurateLocation: normalized.filterInaccurateLocation,
+    filterLocationMismatch: normalized.filterLocationMismatch,
     presets: normalized.presets,
     activePresetId: normalized.activePresetId,
   };

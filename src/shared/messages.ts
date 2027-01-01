@@ -13,6 +13,10 @@ export type TabPreview = {
   quoteFiltered: number;
   /** Filtered posts on this tab that are reposts in Hide mode. */
   repostFiltered: number;
+  /** Visible posts on this tab whose author X flags as location_accurate === false. */
+  inaccurateCount: number;
+  /** Visible posts on this tab whose bio location country differs from X's Account based in. */
+  mismatchCount: number;
   /** Posts on this tab that would be filtered under Place + Language (AND) logic, when both are ticked. */
   andCount: number | null;
   /** Current X surface for the tab, if classified. */
@@ -43,6 +47,8 @@ export function isTabPreview(value: unknown): value is TabPreview {
     validNum(obj.followedFiltered) &&
     validNum(obj.quoteFiltered) &&
     validNum(obj.repostFiltered) &&
+    (obj.inaccurateCount === undefined || validNum(obj.inaccurateCount)) &&
+    (obj.mismatchCount === undefined || validNum(obj.mismatchCount)) &&
     (obj.andCount === null || validNum(obj.andCount)) &&
     (obj.surface === null || (typeof obj.surface === "string" && SURFACES.has(obj.surface)))
   );

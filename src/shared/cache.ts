@@ -10,9 +10,9 @@ export const PERSIST_LIMIT = 5_000;
 /** A user row as kept in memory and in storage: seenAt is when it was last worth saving. */
 export type StoredUser = UserRecord & { seenAt: number };
 
-/** Only rows that can decide a location match are worth saving. */
+/** Only rows that can decide a location or location-accuracy match are worth saving. */
 export function hasLocationSignal(user: UserRecord): boolean {
-  return Boolean(user.location || user.basedIn || user.connectedVia);
+  return Boolean(user.location || user.basedIn || user.connectedVia) || user.locationAccurate === false;
 }
 
 /**

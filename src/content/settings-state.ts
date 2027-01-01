@@ -1,4 +1,4 @@
-import { filteringActive, parseSettings, SETTINGS_KEYS } from "../shared/settings.ts";
+import { filteringActive, hasStandaloneIntegrityFilter, parseSettings, SETTINGS_KEYS } from "../shared/settings.ts";
 import type { Settings } from "../shared/types.ts";
 
 type Changes = Record<string, { oldValue?: unknown; newValue?: unknown }>;
@@ -11,9 +11,9 @@ export function hasPicks(settings: Settings): boolean {
   );
 }
 
-/** Whether the content script has any matching to do: not paused, not locked, something ticked. */
+/** Whether the content script has any matching to do: not paused, not locked, picks or standalone F3b active. */
 export function matchingActive(settings: Settings): boolean {
-  return filteringActive(settings) && hasPicks(settings);
+  return filteringActive(settings) && (hasPicks(settings) || hasStandaloneIntegrityFilter(settings));
 }
 
 export function sameSettings(a: Settings, b: Settings): boolean {

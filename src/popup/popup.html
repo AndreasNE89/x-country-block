@@ -60,6 +60,20 @@
         </div>
       </div>
 
+      <section id="starter-card" class="starter-card" aria-label="Quick start · Free" data-i18n-aria="starterHeading" hidden>
+        <span class="starter-heading" data-i18n="starterHeading">Quick start · Free</span>
+        <div class="starter-actions">
+          <button type="button" id="starter-lang" class="btn btn-small btn-ghost" disabled data-needs-load></button>
+          <button type="button" id="starter-highlight" class="btn btn-small btn-ghost" disabled data-needs-load
+            data-i18n="starterHighlight">Preview with Highlight</button>
+        </div>
+      </section>
+
+      <div id="starter-undo" class="starter-undo" hidden>
+        <span id="starter-undo-text"></span>
+        <button type="button" id="starter-undo-btn" class="link" data-i18n="undo">Undo</button>
+      </div>
+
       <section id="preset-bar" class="preset-bar" aria-label="Filter presets" data-i18n-aria="presetsAria" hidden>
         <ul id="preset-chips" class="preset-chips"></ul>
         <button type="button" id="preset-add" class="preset-add" disabled data-needs-load data-i18n="savePreset">+ Save preset <span id="preset-add-pill" class="pill" aria-hidden="true">PRO</span></button>
@@ -216,6 +230,22 @@
             <span id="reposts-preview" class="preview-inline" hidden></span>
           </label>
           <button type="button" id="filter-reposts" class="switch" role="switch" aria-checked="true" disabled data-needs-load></button>
+        </div>
+
+        <div class="rule-row">
+          <label class="switch-text" for="filter-inaccurate">
+            <span data-i18n="filterInaccurateLabel">Hide VPN / inaccurate location</span>
+            <span id="inaccurate-preview" class="preview-inline" hidden></span>
+          </label>
+          <button type="button" id="filter-inaccurate" class="switch" role="switch" aria-checked="false" disabled data-needs-load></button>
+        </div>
+
+        <div class="rule-row">
+          <label class="switch-text" for="filter-mismatch">
+            <span data-i18n="filterMismatchLabel">Hide bio vs X country mismatch</span>
+            <span id="mismatch-preview" class="preview-inline" hidden></span>
+          </label>
+          <button type="button" id="filter-mismatch" class="switch" role="switch" aria-checked="false" disabled data-needs-load></button>
         </div>
 
         <div class="rule-group backup-group">

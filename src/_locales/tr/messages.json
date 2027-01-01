@@ -725,5 +725,79 @@
         "content": "$1"
       }
     }
+  },
+  "starterHeading": {
+    "message": "Hızlı başlangıç · Ücretsiz"
+  },
+  "starterKeepMyLang": {
+    "message": "Yalnızca $LANG$ kalsın",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "starterHighlight": {
+    "message": "Vurgulama ile dene"
+  },
+  "starterAppliedLang": {
+    "message": "Diğer büyük diller gizleniyor. İstediğiniz zaman geri alabilirsiniz."
+  },
+  "starterAppliedHighlight": {
+    "message": "Eşleşmeleri görmek için küresel bölgeler vurgulanıyor."
+  },
+  "starterUndone": {
+    "message": "Hızlı başlangıç geri alındı."
+  },
+  "filterInaccurateLabel": {
+    "message": "VPN / belirsiz konumu gizle"
+  },
+  "filterMismatchLabel": {
+    "message": "Biyo ve X ülke uyumsuzluğunu gizle"
+  },
+  "proInaccurateBody": {
+    "message": "X'in konumu kesin olmayabilir (VPN veya seyahat) diye işaretlediği hesapların gönderilerini tek başına ülke seçmeden de filtreleyin."
+  },
+  "proMismatchBody": {
+    "message": "Profil konumundaki ülke ile X'in «Hesabın bulunduğu yer» ülkesi farklı olan gönderileri filtreleyin (hayali yer adları yoksayılır)."
+  },
+  "previewInaccurateOne": {
+    "message": "Bu sekmedeki 1 gönderi X tarafından kesin olmayabilir olarak işaretlendi."
+  },
+  "previewInaccurateMany": {
+    "message": "Bu sekmedeki $COUNT$ gönderi X tarafından kesin olmayabilir olarak işaretlendi.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewMismatchOne": {
+    "message": "Bu sekmedeki 1 gönderide biyo ve «Hesabın bulunduğu yer» uyumsuz."
+  },
+  "previewMismatchMany": {
+    "message": "Bu sekmedeki $COUNT$ gönderide biyo ve «Hesabın bulunduğu yer» uyumsuz.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewFlaggedShort": {
+    "message": "$COUNT$ işaretli",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusInaccurate": {
+    "message": "belirsiz konumlar"
+  },
+  "statusMismatch": {
+    "message": "biyo ve X uyumsuzlukları"
+  },
+  "statusSettingAside": {
+    "message": "Kenara alınıyor:"
   }
 }

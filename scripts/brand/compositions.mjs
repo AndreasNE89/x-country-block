@@ -31,15 +31,19 @@ export function heroSize(wm, gap) {
   return { glyph, cap, width: glyph + 3 * gap + (wm.width * cap) / wm.capHeight };
 }
 
-export function heroMarkup(wm, { id, x, cy, gap, lineEnd }) {
+export function heroMarkup(wm, { id, x, cy, gap, lineEnd, iconDataUri }) {
   const { glyph, cap } = heroSize(wm, gap);
   const rowH = 2 * gap;
   const top = cy - glyph / 2;
   const rowTop = (i) => top + i * 3 * gap;
   const word = wordmarkAt(wm, { x: x + glyph + 3 * gap, y: rowTop(2) - 1.1 * gap, cap, color: "#FFFFFF" });
-  // The drawing fills 8..81 x 14..91 of its 96 unit box; scale that part up to `glyph`.
-  const box = (glyph * 96) / 77;
-  const art = glyphMarkup({ id, x: x - box * 0.083, y: top - box * 0.145, size: box });
+  const art = iconDataUri
+    ? `<image href="${iconDataUri}" x="${r2(x)}" y="${r2(top)}" width="${r2(glyph)}" height="${r2(glyph)}" style="filter:drop-shadow(0 ${r2(gap * 0.45)}px ${r2(gap * 1.1)}px rgba(8,36,40,0.38))"/>`
+    : (() => {
+        // The drawing fills 8..81 x 14..91 of its 96 unit box; scale that part up to `glyph`.
+        const box = (glyph * 96) / 77;
+        return glyphMarkup({ id, x: x - box * 0.083, y: top - box * 0.145, size: box });
+      })();
   const underline = `<rect x="${r2(word.box.left)}" y="${r2(rowTop(2))}" width="${r2((lineEnd ?? word.box.right) - word.box.left)}" height="${r2(rowH)}" rx="${r2(gap)}" fill="${COLORS.marigold}"/>`;
   return {
     markup: `${art}${underline}${word.markup}`,
@@ -58,12 +62,12 @@ const faintRows = (rows) =>
     .join("");
 
 /** CWS small promo tile, 440x280: text-free apart from the wordmark. */
-export function promoTile(wm) {
+export function promoTile(wm, iconDataUri = null) {
   const width = 440;
   const height = 280;
   const gap = 10.5;
   const size = heroSize(wm, gap);
-  const hero = heroMarkup(wm, { id: "promo", x: Math.round((width - size.width) / 2), cy: height / 2, gap });
+  const hero = heroMarkup(wm, { id: "promo", x: Math.round((width - size.width) / 2), cy: height / 2, gap, iconDataUri });
   // Faint feed rows below the marigold line.
   const rows = faintRows([
     { x: hero.textLeft, y: hero.rowTop(3), width: hero.textRight - hero.textLeft - 20, height: hero.rowH },
@@ -77,7 +81,7 @@ export function promoTile(wm) {
 }
 
 /** CWS marquee and Edge large promo tile, 1400x560. */
-export function marquee(wm) {
+export function marquee(wm, iconDataUri = null) {
   const width = 1400;
   const height = 560;
   const gap = 18;
@@ -86,7 +90,7 @@ export function marquee(wm) {
   // row running on from the underline straight through it.
   const feedX = 1000;
   const feedRight = 1300;
-  const hero = heroMarkup(wm, { id: "marquee", x, cy: height / 2, gap, lineEnd: feedRight });
+  const hero = heroMarkup(wm, { id: "marquee", x, cy: height / 2, gap, lineEnd: feedRight, iconDataUri });
   const keptTop = hero.rowTop(2);
   const feed = [0, 1, 3, 4]
     .map((i) => ({ x: feedX, y: hero.rowTop(i), width: [260, 300, 300, 210][[0, 1, 3, 4].indexOf(i)], height: hero.rowH }))
@@ -105,12 +109,12 @@ export function marquee(wm) {
 }
 
 /** GitHub social preview, 1280x640: the promo motif plus the descriptor. */
-export function socialPreview(wm) {
+export function socialPreview(wm, iconDataUri = null) {
   const width = 1280;
   const height = 640;
   const gap = 19;
   const size = heroSize(wm, gap);
-  const hero = heroMarkup(wm, { id: "social", x: Math.round((width - size.width) / 2), cy: height / 2 - 8, gap });
+  const hero = heroMarkup(wm, { id: "social", x: Math.round((width - size.width) / 2), cy: height / 2 - 8, gap, iconDataUri });
   const text = `<text x="${r2(hero.textLeft + 2)}" y="${r2(hero.rowTop(2) + hero.rowH + 50)}" fill="#FFFFFF" fill-opacity=".86" style="font-weight:500;font-size:27px">Country &amp; language filter for X</text>`;
   return { width, height, html: page(width, height, `${field("bg", width, height)}${hero.markup}${text}`) };
 }

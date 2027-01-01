@@ -29,6 +29,9 @@ straight away, with no reload.
 - Pause filtering with one switch; your picks are kept. Accounts you add
   to "Always show these accounts" are never hidden or highlighted.
 - Works on the home timeline, search, profiles and notifications.
+- **1-Click Starter Packs (Free)**: when nothing is ticked yet, apply
+  "Keep only my language" (Hide mode) or "Preview with Highlight" in one tap,
+  with 1-click Undo.
 - **Tamis Pro** ($5.99 once, 7-day free trial, up to 3 devices):
   - **Focus mode (Only show)**: show only posts from the places and languages
     you tick and fold the rest to a clickable one-line "Tamis · Not in your
@@ -38,6 +41,10 @@ straight away, with no reload.
     to disk), choose which X feeds to filter (`Home`, `Replies`, `Search`,
     `Notifications`, `Profiles`), and toggle Hide-mode quote-tweet and repost
     filtering.
+  - **VPN / inaccurate-location & bio-vs-X mismatch rules**: filter posts
+    where X flags the author's country as possibly inaccurate (VPN/travel) or
+    where bio location and X's "Account based in" resolve to different
+    countries — works standalone even with zero country or language picks.
   - **Saved presets, Place + Language (AND) & Local JSON backup**: save
     separate Hide and Focus profiles for one-tap switching, require both a
     picked place and a picked language on the same post, and export/import
@@ -83,9 +90,10 @@ on your device, and uninstalling removes them. Following state (used only when
 "Always show accounts I follow" is enabled) is read in memory on open X tabs
 and is never saved to disk or written to the 30-day profile cache. Local JSON
 export/import stays on your device. The cache keeps only accounts with a
-location signal, at most 5,000, each for 30 days; it is trimmed every time you
-open X in a normal window, even while filtering is paused, and the larger cache
-from 0.1.x is cleared on the first run. Private windows add nothing to it.
+location or location-accuracy signal, at most 5,000, each for 30 days; it is
+trimmed every time you open X in a normal window, even while filtering is
+paused, and the larger cache from 0.1.x is cleared on the first run. Private
+windows add nothing to it.
 See the [privacy policy](docs/privacy.html).
 
 ## Develop
@@ -114,9 +122,9 @@ Focus mode. Never upload them.
 
 | Command | Output | Upload to |
 |---------|--------|-----------|
-| `npm run build:prod` | `release/x-country-block-0.6.0-chrome.zip` | Chrome Web Store, Edge Add-ons |
-| `npm run build:firefox:prod` | `release/x-country-block-0.6.0-firefox.zip` | Firefox Add-ons |
-| `npm run source:zip` | `release/x-country-block-0.6.0-source.zip` | Firefox Add-ons (source code) |
+| `npm run build:prod` | `release/x-country-block-0.7.0-chrome.zip` | Chrome Web Store, Edge Add-ons |
+| `npm run build:firefox:prod` | `release/x-country-block-0.7.0-firefox.zip` | Firefox Add-ons |
+| `npm run source:zip` | `release/x-country-block-0.7.0-source.zip` | Firefox Add-ons (source code) |
 
 Mozilla reviewers: [BUILD.md](BUILD.md) explains how to rebuild the Firefox
 package from the source archive.

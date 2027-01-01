@@ -17,6 +17,8 @@ import {
   actionReason,
   cardDecision,
   effectiveFilterMode,
+  isLocationInaccurate,
+  locationMismatchCountries,
   type MatchDecision,
   tweetDecision,
 } from "../shared/match.ts";
@@ -63,6 +65,10 @@ export type Verdict = {
   authorFollowing?: boolean;
   /** True when Hide mode matched solely because of a quoted post. */
   quoteOnly?: boolean;
+  /** True when X flags this author's location as possibly inaccurate (VPN/travel). */
+  authorInaccurate?: boolean;
+  /** True when bio location country differs unambiguously from X's Account based in country. */
+  authorMismatch?: boolean;
 };
 
 const SHOW: Verdict = { reason: null, handle: null, focal: false };
@@ -172,7 +178,7 @@ function reasonWithDoubt(
 ): string | null {
   const decision = decide(false);
   const reason = actionReason(decision, settings);
-  if (!reason || !anyDoubted) return reason;
+  if (!reason || !anyDoubted || reason.includes("inaccurate")) return reason;
   const without = decide(true);
   return without.hit !== decision.hit || without.decided !== decision.decided ? withDoubtNote(reason) : reason;
 }
@@ -199,9 +205,13 @@ export function tweetVerdict(
   const handle = author?.screenName || domHandle;
   const focal = !!id && id === ctx.focalId;
   const authorFollowing = author?.following === true;
-  if (isExempt(handle, author, ctx, settings)) return { reason: null, handle, focal, isRepost, authorFollowing };
+  const authorInaccurate = isLocationInaccurate(author);
+  const authorMismatch = locationMismatchCountries(author, index) !== null;
+  if (isExempt(handle, author, ctx, settings)) {
+    return { reason: null, handle, focal, isRepost, authorFollowing, authorInaccurate, authorMismatch };
+  }
   if (isRepost && effectiveFilterMode(settings) === "hide" && !effectiveFilterReposts(settings)) {
-    return { reason: null, handle, focal, isRepost, authorFollowing };
+    return { reason: null, handle, focal, isRepost, authorFollowing, authorInaccurate, authorMismatch };
   }
 
   const place = record?.place ?? visiblePlaceFromCard(card);
@@ -232,7 +242,7 @@ export function tweetVerdict(
   };
   const reason = reasonWithDoubt(decide, doubted(author) || (!!quoted && doubted(quotedAuthor)), settings);
   const quoteOnly = Boolean(reason && reason.startsWith("Quotes a match:"));
-  return { reason, handle, focal, isRepost, authorFollowing, quoteOnly };
+  return { reason, handle, focal, isRepost, authorFollowing, quoteOnly, authorInaccurate, authorMismatch };
 }
 
 function accountReason(author: UserRecord | undefined, settings: Settings, index: CountryIndex): MatchDecision {

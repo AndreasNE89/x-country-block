@@ -66,4 +66,11 @@ describe("popup layout", () => {
     expect((POPUP_HEIGHT * top) / (top + rules)).toBeLessThan(1);
     expect(rule(".rules")["overflow-y"]).toBe("auto");
   });
+
+  it("should keep empty-state starter packs inside .top and hidden when the Pro card opens", () => {
+    expect(CSS).toContain(".starter-card");
+    expect(CSS).toContain("body.card-open .starter-card");
+    expect(rule("body").width).toBe("340px");
+    expect(rule("body").height).toBe(`${POPUP_HEIGHT}px`);
+  });
 });

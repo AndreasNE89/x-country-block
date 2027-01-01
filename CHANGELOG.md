@@ -3,6 +3,15 @@
 All notable changes to Tamis (formerly X Country Block). Versions match
 `package.json` and both manifests; `npm run check-version` enforces this.
 
+## 0.7.0 - 2027-01-01
+
+Standalone VPN / bio-mismatch rules (Pro), free 1-click Starter Packs, and refreshed studio icons & store visuals ($5.99 one-time unchanged, zero new permissions).
+
+- **VPN / location-accuracy & bio-vs-X mismatch rules (Pro).** Filter posts where X flags the author's country as possibly inaccurate (`location_accurate === false`, VPN/travel) or where the profile location and X's "Account based in" resolve unambiguously to different countries (vanity text ignored). Works standalone even with zero country/region/language picks, overrides Focus inclusion unless exempted via `Always show` or `Accounts I follow`, persists `location_accurate === false` in the 30-day local cache, round-trips in saved presets & JSON backup, and shows live locked preview counts per tab.
+- **1-Click Starter Packs (Free).** Empty-state quick start offers "Keep only my language" (free Hide mode tailored to your browser language) and "Preview with Highlight" (free Highlight mode across broad regions), both with 1-click Undo.
+- **Refreshed studio icons & store visuals.** Updated extension icons, store promo tiles, marquee, GitHub social preview, and `1280x800` screenshots, plus tightened popup vertical spacing so Focus trial controls fit cleanly within `340x520px`.
+- **Translations & privacy policy.** Updated all 7 UI locales with full key parity and documented `location_accurate` local caching in `docs/privacy.html`.
+
 ## 0.6.0 - 2026-12-30
 
 Unified Tamis Pro ($5.99 one-time, 7-day free trial, up to 3 devices — same price, zero new permissions; Hide and Highlight stay free forever).

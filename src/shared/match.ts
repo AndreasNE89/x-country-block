@@ -24,7 +24,13 @@ import {
   regionsForCountry,
   regionsFromLocation,
 } from "./regions.ts";
-import { effectiveFilterQuotes, effectiveMatchLogic } from "./settings.ts";
+import {
+  effectiveFilterInaccurateLocation,
+  effectiveFilterLocationMismatch,
+  effectiveFilterQuotes,
+  effectiveMatchLogic,
+  hasStandaloneIntegrityFilter,
+} from "./settings.ts";
 import type { CountryIndex, FilterMode, Settings, TweetRecord, UserRecord } from "./types.ts";
 
 const NOT_IN_PICKS = "Not in your Focus picks";
@@ -43,9 +49,12 @@ export type MatchDecision = {
   noLanguage?: boolean;
   /** In AND mode, narrows which dimension was missing for Focus mode's unknown note. */
   missing?: "location" | "language" | "location and language";
+  /** Pro F3b integrity exclusion reason (applies in Hide AND overrides Focus inclusion). */
+  exclude?: string | null;
 };
 
 export function actionReason(decision: MatchDecision, settings: Settings): string | null {
+  if (decision.exclude) return decision.exclude;
   if (hideListsEmpty(settings)) return null;
   const mode = effectiveFilterMode(settings);
   switch (mode) {
@@ -1008,13 +1017,62 @@ function hideListsEmpty(settings: Settings): boolean {
   );
 }
 
+export const INACCURATE_LOCATION_REASON = "Location flagged as possibly inaccurate (VPN/travel)";
+
+export function isLocationInaccurate(author: UserRecord | undefined): boolean {
+  return author?.locationAccurate === false;
+}
+
+/**
+ * Resolves bio vs Account-based-in mismatch strictly when BOTH `basedIn` and `location`
+ * resolve unambiguously to canonical ISO country codes and those country codes differ.
+ * Never fires on missing text, vanity bios ("Mar-a-Lago"), or region-only X labels ("Europe").
+ */
+export function locationMismatchCountries(
+  author: UserRecord | undefined,
+  index: CountryIndex,
+): { bioCountry: string; basedInCountry: string } | null {
+  if (!author?.basedIn || !author?.location) return null;
+  const basedInCountries = xLabelCountries(author.basedIn, index);
+  if (basedInCountries.length !== 1) return null;
+  const bioCountries = countriesFromLocation(author.location, index);
+  if (bioCountries.length !== 1) return null;
+  const bioCountry = bioCountries[0]!;
+  const basedInCountry = basedInCountries[0]!;
+  if (bioCountry === basedInCountry) return null;
+  return { bioCountry, basedInCountry };
+}
+
+export function integrityReason(
+  author: UserRecord | undefined,
+  settings: Settings,
+  index: CountryIndex,
+): string | null {
+  if (effectiveFilterInaccurateLocation(settings) && isLocationInaccurate(author)) {
+    return INACCURATE_LOCATION_REASON;
+  }
+  if (effectiveFilterLocationMismatch(settings)) {
+    const mismatch = locationMismatchCountries(author, index);
+    if (mismatch) {
+      return `Bio location differs from Account based in (${countryName(mismatch.bioCountry)} vs ${countryName(mismatch.basedInCountry)})`;
+    }
+  }
+  return null;
+}
+
 export function tweetDecision(
   tweet: TweetRecord,
   author: UserRecord | undefined,
   settings: Settings,
   index: CountryIndex,
 ): MatchDecision {
-  if (hideListsEmpty(settings)) return emptyDecision();
+  const integrity = integrityReason(author, settings, index);
+  if (integrity) {
+    return { hit: integrity, decided: true, exclude: integrity };
+  }
+  if (hideListsEmpty(settings)) {
+    return hasStandaloneIntegrityFilter(settings) ? emptyDecision() : emptyDecision();
+  }
   const hasGeo = geoPicks(settings);
   const hasLang = settings.hiddenLanguageCodes.length > 0;
   const useAnd = effectiveMatchLogic(settings) === "and" && hasGeo && hasLang;
@@ -1084,7 +1142,7 @@ export function cardDecision(
 ): MatchDecision {
   const author = tweet.authorId ? users.get(tweet.authorId) : undefined;
   const self = tweetDecision(tweet, author, settings, index);
-  if (self.hit) return self;
+  if (self.exclude || self.hit) return self;
   const mode = effectiveFilterMode(settings);
   switch (mode) {
     case "only":
@@ -1092,6 +1150,9 @@ export function cardDecision(
     case "hide": {
       if (!tweet.quoted || !effectiveFilterQuotes(settings)) return self;
       const quoted = cardDecision(tweet.quoted, users, settings, index);
+      if (quoted.exclude) {
+        return { hit: `Quotes a match: ${quoted.exclude}`, decided: true, exclude: `Quotes a match: ${quoted.exclude}` };
+      }
       if (quoted.hit) return { hit: `Quotes a match: ${quoted.hit}`, decided: true };
       return mergeDecision(self, quoted);
     }

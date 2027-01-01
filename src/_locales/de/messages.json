@@ -725,5 +725,79 @@
         "content": "$1"
       }
     }
+  },
+  "starterHeading": {
+    "message": "Schnellstart · Kostenlos"
+  },
+  "starterKeepMyLang": {
+    "message": "Nur $LANG$ behalten",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "starterHighlight": {
+    "message": "Mit Hervorheben testen"
+  },
+  "starterAppliedLang": {
+    "message": "Andere große Sprachen ausgeblendet. Rückgängig jederzeit möglich."
+  },
+  "starterAppliedHighlight": {
+    "message": "Globale Regionen werden zur Vorschau hervorgehoben."
+  },
+  "starterUndone": {
+    "message": "Schnellstart rückgängig gemacht."
+  },
+  "filterInaccurateLabel": {
+    "message": "VPN / ungenauen Standort ausblenden"
+  },
+  "filterMismatchLabel": {
+    "message": "Bio- vs. X-Landesabweichung ausblenden"
+  },
+  "proInaccurateBody": {
+    "message": "Filtere Posts, bei denen X den Kontostandort als möglicherweise ungenau markiert (VPN/Reise) – auch ganz ohne ausgewählte Länder."
+  },
+  "proMismatchBody": {
+    "message": "Filtere Posts, bei denen der Profilstandort ein anderes Land nennt als X unter „Konto basiert in“ (Fantasietexte werden ignoriert)."
+  },
+  "previewInaccurateOne": {
+    "message": "1 Post auf diesem Tab ist von X als möglicherweise ungenau markiert."
+  },
+  "previewInaccurateMany": {
+    "message": "$COUNT$ Posts auf diesem Tab sind von X als möglicherweise ungenau markiert.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewMismatchOne": {
+    "message": "1 Post auf diesem Tab hat eine Abweichung zwischen Bio und „Konto basiert in“."
+  },
+  "previewMismatchMany": {
+    "message": "$COUNT$ Posts auf diesem Tab haben eine Abweichung zwischen Bio und „Konto basiert in“.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewFlaggedShort": {
+    "message": "$COUNT$ markiert",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusInaccurate": {
+    "message": "ungenaue Standorte"
+  },
+  "statusMismatch": {
+    "message": "Bio- vs. X-Abweichungen"
+  },
+  "statusSettingAside": {
+    "message": "Zurückgestellt:"
   }
 }

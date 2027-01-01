@@ -725,5 +725,79 @@
         "content": "$1"
       }
     }
+  },
+  "starterHeading": {
+    "message": "Inicio rápido · Gratis"
+  },
+  "starterKeepMyLang": {
+    "message": "Solo $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "starterHighlight": {
+    "message": "Probar con resaltado"
+  },
+  "starterAppliedLang": {
+    "message": "Ocultando otros idiomas principales. Puedes deshacerlo."
+  },
+  "starterAppliedHighlight": {
+    "message": "Resaltando regiones globales para ver cómo coincide."
+  },
+  "starterUndone": {
+    "message": "Inicio rápido deshecho."
+  },
+  "filterInaccurateLabel": {
+    "message": "Ocultar VPN / ubicación inexacta"
+  },
+  "filterMismatchLabel": {
+    "message": "Ocultar país distinto entre bio y X"
+  },
+  "proInaccurateBody": {
+    "message": "Filtra publicaciones cuya ubicación X marca como posiblemente inexacta (VPN o viaje), incluso sin países seleccionados."
+  },
+  "proMismatchBody": {
+    "message": "Filtra publicaciones donde la ubicación del perfil nombra un país distinto al campo «Cuenta basada en» de X (se ignoran textos ficticios)."
+  },
+  "previewInaccurateOne": {
+    "message": "1 publicación de esta pestaña está marcada por X como posiblemente inexacta."
+  },
+  "previewInaccurateMany": {
+    "message": "$COUNT$ publicaciones de esta pestaña están marcadas por X como posiblemente inexactas.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewMismatchOne": {
+    "message": "1 publicación de esta pestaña tiene diferencia entre la bio y «Cuenta basada en»."
+  },
+  "previewMismatchMany": {
+    "message": "$COUNT$ publicaciones de esta pestaña tienen diferencia entre la bio y «Cuenta basada en».",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewFlaggedShort": {
+    "message": "$COUNT$ señaladas",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusInaccurate": {
+    "message": "ubicaciones inexactas"
+  },
+  "statusMismatch": {
+    "message": "diferencias bio vs X"
+  },
+  "statusSettingAside": {
+    "message": "Apartando"
   }
 }

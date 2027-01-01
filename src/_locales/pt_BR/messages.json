@@ -725,5 +725,79 @@
         "content": "$1"
       }
     }
+  },
+  "starterHeading": {
+    "message": "Início rápido · Grátis"
+  },
+  "starterKeepMyLang": {
+    "message": "Manter só $LANG$",
+    "placeholders": {
+      "lang": {
+        "content": "$1"
+      }
+    }
+  },
+  "starterHighlight": {
+    "message": "Testar com destaque"
+  },
+  "starterAppliedLang": {
+    "message": "Ocultando outros idiomas principais. Você pode desfazer."
+  },
+  "starterAppliedHighlight": {
+    "message": "Destacando regiões globais para testar correspondências."
+  },
+  "starterUndone": {
+    "message": "Início rápido desfeito."
+  },
+  "filterInaccurateLabel": {
+    "message": "Ocultar VPN / local impreciso"
+  },
+  "filterMismatchLabel": {
+    "message": "Ocultar divergência de país (bio vs X)"
+  },
+  "proInaccurateBody": {
+    "message": "Filtre posts cujo país o X marca como possivelmente impreciso (VPN ou viagem), mesmo sem países selecionados."
+  },
+  "proMismatchBody": {
+    "message": "Filtre posts em que a localização do perfil indica um país diferente de «Conta sediada em» no X (textos fictícios são ignorados)."
+  },
+  "previewInaccurateOne": {
+    "message": "1 post nesta aba foi sinalizado pelo X como possivelmente impreciso."
+  },
+  "previewInaccurateMany": {
+    "message": "$COUNT$ posts nesta aba foram sinalizados pelo X como possivelmente imprecisos.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewMismatchOne": {
+    "message": "1 post nesta aba tem divergência entre a bio e «Conta sediada em»."
+  },
+  "previewMismatchMany": {
+    "message": "$COUNT$ posts nesta aba têm divergência entre a bio e «Conta sediada em».",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewFlaggedShort": {
+    "message": "$COUNT$ sinalizados",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusInaccurate": {
+    "message": "locais imprecisos"
+  },
+  "statusMismatch": {
+    "message": "divergências bio vs X"
+  },
+  "statusSettingAside": {
+    "message": "Recolhendo"
   }
 }

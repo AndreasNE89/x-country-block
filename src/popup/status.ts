@@ -1,6 +1,11 @@
 import { t } from "../shared/i18n.ts";
 import type { TabPreview } from "../shared/messages.ts";
-import { filteringActive } from "../shared/settings.ts";
+import {
+  effectiveFilterInaccurateLocation,
+  effectiveFilterLocationMismatch,
+  filteringActive,
+  hasStandaloneIntegrityFilter,
+} from "../shared/settings.ts";
 import type { Settings } from "../shared/types.ts";
 import { pickTotal, selectedPicks, summarizeNames } from "./picks.ts";
 
@@ -29,7 +34,16 @@ export function statusSummary(settings: Settings): StatusSummary {
     };
   }
   const names = summarizeNames(selectedPicks(settings).map((pick) => pick.label));
-  if (!names) return { lead: t("statusNothingTicked"), names: "" };
+  if (!names) {
+    const integrityNames: string[] = [];
+    if (effectiveFilterInaccurateLocation(settings)) integrityNames.push(t("statusInaccurate"));
+    if (effectiveFilterLocationMismatch(settings)) integrityNames.push(t("statusMismatch"));
+    if (integrityNames.length === 0) return { lead: t("statusNothingTicked"), names: "" };
+    const joined = integrityNames.join(", ");
+    if (settings.markOnly) return { lead: t("statusHighlightingFor"), names: joined };
+    if (settings.filterMode === "only") return { lead: t("statusSettingAside"), names: joined };
+    return { lead: t("statusHiding"), names: joined };
+  }
   if (settings.filterMode === "only") {
     return { lead: settings.markOnly ? t("statusHighlightOutside") : t("statusShowingOnly"), names };
   }
@@ -43,7 +57,7 @@ export function statusText(summary: StatusSummary): string {
 /** "14 on this tab" / "38 set aside"; null when there is no honest number to show. */
 export function countText(settings: Settings, page: PageState): string | null {
   if (page.kind !== "ready") return null;
-  if (!filteringActive(settings) || pickTotal(settings) === 0) return null;
+  if (!filteringActive(settings) || (pickTotal(settings) === 0 && !hasStandaloneIntegrityFilter(settings))) return null;
   if (settings.filterMode === "only" && !settings.markOnly) return t("countSetAside", page.count);
   return t("countOnTab", page.count);
 }
